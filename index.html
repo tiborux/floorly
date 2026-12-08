@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vivienda V27.2 · Controles táctiles</title><style> *{box-sizing:border-box}body{margin:0;height:100dvh;min-height:520px;display:flex;flex-direction:column;background:#eae5dc;color:#39362f;font:14px system-ui}header{flex-shrink:0;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:20px;margin:0}small{color:#777}button,select{border:1px solid #c5bdb0;border-radius:8px;background:#fffdf8;padding:10px;font:inherit;color:inherit;cursor:pointer}button:active{background:#d8cab5}#stage{height:auto;flex:1 0 320px;min-height:320px;position:relative;background:#b8c5cb;overflow:hidden}#stage > canvas:not(#map){display:block;width:100%;height:100%;touch-action:none;position:absolute;inset:0;z-index:1}#map{position:absolute;right:12px;top:12px;width:135px !important;height:150px !important;display:block;background:#fffdf5e8;border-radius:8px;pointer-events:none;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.12)}#msg{position:absolute;top:12px;left:12px;background:#fffdf5e8;padding:8px;border-radius:6px;max-width:70%;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.08)}#planInfo{position:absolute;left:12px;bottom:12px;background:#fffdf5e8;padding:9px 10px;border-radius:8px;max-width:300px;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.08);font-size:12px;line-height:1.35}footer{flex-shrink:0;display:flex;gap:8px;align-items:center;padding:8px 14px;flex-wrap:wrap}.pad{display:flex;gap:4px}.pad button{touch-action:none;min-width:42px;font-size:18px}#fallback{padding:25px;max-width:600px;position:relative;z-index:4}
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vivienda V27.6 · Despachos sin solapes</title><style> *{box-sizing:border-box}body{margin:0;height:100dvh;min-height:520px;display:flex;flex-direction:column;background:#eae5dc;color:#39362f;font:14px system-ui}header{flex-shrink:0;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:20px;margin:0}small{color:#777}button,select{border:1px solid #c5bdb0;border-radius:8px;background:#fffdf8;padding:10px;font:inherit;color:inherit;cursor:pointer}button:active{background:#d8cab5}#stage{height:auto;flex:1 0 320px;min-height:320px;position:relative;background:#b8c5cb;overflow:hidden}#stage > canvas:not(#map){display:block;width:100%;height:100%;touch-action:none;position:absolute;inset:0;z-index:1}#map{position:absolute;right:12px;top:12px;width:135px !important;height:150px !important;display:block;background:#fffdf5e8;border-radius:8px;pointer-events:none;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.12)}#msg{position:absolute;top:12px;left:12px;background:#fffdf5e8;padding:8px;border-radius:6px;max-width:70%;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.08)}#planInfo{position:absolute;left:12px;bottom:12px;background:#fffdf5e8;padding:9px 10px;border-radius:8px;max-width:300px;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.08);font-size:12px;line-height:1.35}#extend,#poleMode,#poleCircle{display:none}#contextActions{position:absolute;right:14px;bottom:86px;display:flex;flex-direction:column;gap:10px;z-index:4;pointer-events:none}#contextActions button{pointer-events:auto;display:none;align-items:center;justify-content:center;padding:10px 14px;min-height:42px;border-radius:999px;border:1px solid rgba(110,98,83,.18);background:rgba(255,250,244,.94);box-shadow:0 10px 24px rgba(34,29,24,.18);color:#3d352c;font:600 13px/1.1 system-ui,-apple-system,sans-serif;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#contextActions button.show{display:inline-flex}#contextActions button.active{background:#6f6659;color:#fff;border-color:#6f6659;box-shadow:0 12px 28px rgba(60,51,43,.24)}body.touch-mode #contextActions{bottom:max(128px,calc(env(safe-area-inset-bottom) + 118px))}footer{flex-shrink:0;display:flex;gap:8px;align-items:center;padding:8px 14px;flex-wrap:wrap}.pad{display:flex;gap:4px}.pad button{touch-action:none;min-width:42px;font-size:18px}#fallback{padding:25px;max-width:600px;position:relative;z-index:4}
 /* V27.2: independent, multitouch movement and camera controls. */
 #touchToggle{padding:9px 11px}#mobileSettings{display:none}
 #touchControls{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}
@@ -20,8 +20,22 @@ body.touch-mode #msg{top:8px;left:8px;font-size:12px;max-width:65%}
  header>button:not(#air):not(#mobileSettings):not(#touchToggle){display:none}body.settings-open header>button{display:inline-block!important}
  #stage{flex:1 1 0;min-height:0}footer{display:none}body.settings-open footer{display:flex;max-height:25dvh;overflow:auto;padding:6px;gap:6px;font-size:11px}footer>span{display:none}footer input[type=range]{width:90px}footer button,footer select{padding:5px;font-size:11px}
  .joy{bottom:max(12px,env(safe-area-inset-bottom));width:clamp(90px,23vmin,132px)}
+ #contextActions{right:12px;bottom:max(120px,calc(env(safe-area-inset-bottom) + 110px));max-width:min(48vw,230px)}
+ #contextActions button{font-size:12px;padding:9px 12px;min-height:40px}
 }
-</style></head><body><header><div><h1>Vivienda V27.2</h1><small>78,04 m² útiles (dato original) · encuentros y marcos corregidos · geometría provisional</small></div><select id="room"></select><button id="air">Vista aérea</button><button id="night">Modo noche</button><button id="extend">Extender mesa</button><button id="poleMode">Modo pole · recoger silla</button><button id="poleCircle">Ver radio de 1,50 m</button><button id="toggleMap">Ocultar mapa</button><button id="full">Pantalla completa</button><button id="touchToggle" aria-pressed="false">Joysticks</button><button id="mobileSettings" aria-expanded="false">Ajustes</button></header><div id="stage"><div id="fallback">Cargando motor 3D… Necesita conexión a Internet para cargar Three.js.</div><canvas id="map" width="180" height="200"></canvas><div id="msg">Despacho 1</div><div id="planInfo"><strong>Medidas de referencia del PDF</strong><br>Bocetto · opción 2 · escala 1:50<br>Geometría 3D aún provisional<br><span id="dimInfo">Despacho 1 · aprox. 3,45 × 3,55 m</span></div><div id="touchControls"><div id="moveJoy" class="joy move" aria-label="Joystick de movimiento"><span id="moveLabel" class="joy-label">MOVER</span><span class="joy-knob"></span></div><div id="lookJoy" class="joy look" aria-label="Joystick de cámara"><span id="lookLabel" class="joy-label">MIRAR</span><span class="joy-knob"></span></div></div></div><footer><div class="pad"><button data-k="w">↑</button><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button><button data-k="q">↶</button><button data-k="e">↷</button></div><span>WASD · arrastra para mirar · Q/E para girar · rueda en vista aérea</span><label>Visión <input id="fov" type="range" min="55" max="100" value="65"></label><label>Exposición <input id="exposure" type="range" min="40" max="140" value="92"> <output id="exposureValue">0,92</output></label><button id="lamps">Encender luces</button><label>Calidad <select id="quality"><option value="high">Alta · sombras HD</option><option value="normal" selected>Normal · compatible</option></select></label><small id="qualityStatus"></small></footer><script type="module">
+
+/* Always reachable floating actions, independent of room selector. */
+header #extend,header #poleMode,header #poleCircle{display:none!important}
+#contextActions{z-index:15;top:48px;right:12px;bottom:auto;max-width:min(55vw,245px);gap:6px;align-items:flex-end}
+#contextActions button{font-size:13px;min-height:40px;padding:8px 12px;touch-action:manipulation;white-space:normal;text-align:center}
+#contextActions #floatMenu{display:inline-flex!important;background:#fffdf8;box-shadow:0 3px 12px #0004;border-color:#aaa090}
+#contextActions button.show{display:inline-flex}
+#contextActions button.active{background:#61574b;color:white}
+#map{top:auto;bottom:12px;right:12px}
+body.touch-mode #map{top:8px;right:8px;bottom:auto}
+body.touch-mode #contextActions{top:110px;bottom:auto;right:8px;max-width: min(57vw,245px)}
+@media (max-height:520px){body.touch-mode #contextActions{top:8px;right:100px;max-width: min(55vw,360px);flex-flow:row wrap;justify-content:flex-end} #contextActions button{font-size:11px;min-height:34px;padding:5px 9px}}
+</style></head><body><header><div><h1>Vivienda V27.6</h1><small>78,04 m² útiles (dato original) · encuentros y marcos corregidos · geometría provisional</small></div><select id="room"></select><button id="air">Vista aérea</button><button id="night">Modo noche</button><button id="extend">Extender mesa</button><button id="poleMode">Modo pole · recoger silla</button><button id="poleCircle">Ver radio de 1,50 m</button><button id="toggleMap">Ocultar mapa</button><button id="full">Pantalla completa</button><button id="touchToggle" aria-pressed="false">Joysticks</button><button id="mobileSettings" aria-expanded="false">Ajustes</button></header><div id="stage"><div id="fallback">Cargando motor 3D… Necesita conexión a Internet para cargar Three.js.</div><canvas id="map" width="180" height="200"></canvas><div id="msg">Despacho 1</div><div id="planInfo"><strong>Medidas de referencia del PDF</strong><br>Bocetto · opción 2 · escala 1:50<br>Geometría 3D aún provisional<br><span id="dimInfo">Despacho 1 · aprox. 3,45 × 3,55 m</span></div><div id="contextActions" aria-label="Acciones de mobiliario"><button id="floatMenu" type="button" aria-expanded="false">▦ Acciones</button><button id="floatExtend" type="button">Extender mesa</button><button id="floatOffice1Bed" type="button">Sacar cama · D1</button><button id="floatOffice1Desk" type="button">Mover escritorio · D1</button><button id="floatOffice2Bed" type="button">Sacar cama · D2</button><button id="floatPoleMode" type="button">Modo pole</button><button id="floatPoleCircle" type="button">Ver radio 1,50 m</button></div><div id="touchControls"><div id="moveJoy" class="joy move" aria-label="Joystick de movimiento"><span id="moveLabel" class="joy-label">MOVER</span><span class="joy-knob"></span></div><div id="lookJoy" class="joy look" aria-label="Joystick de cámara"><span id="lookLabel" class="joy-label">MIRAR</span><span class="joy-knob"></span></div></div></div><footer><div class="pad"><button data-k="w">↑</button><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button><button data-k="q">↶</button><button data-k="e">↷</button></div><span>WASD · arrastra para mirar · Q/E para girar · rueda en vista aérea</span><label>Visión <input id="fov" type="range" min="55" max="100" value="65"></label><label>Exposición <input id="exposure" type="range" min="40" max="140" value="92"> <output id="exposureValue">0,92</output></label><button id="lamps">Encender luces</button><label>Calidad <select id="quality"><option value="high">Alta · sombras HD</option><option value="normal" selected>Normal · compatible</option></select></label><small id="qualityStatus"></small></footer><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 const $=id=>document.getElementById(id), S=.019,H=2.55;const scene=new T.Scene();scene.background=new T.Color('#c7d7de');const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.domElement.style.position='absolute';renderer.domElement.style.inset='0';renderer.domElement.style.zIndex='1';renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;renderer.outputColorSpace=T.SRGBColorSpace;$('stage').prepend(renderer.domElement);$('fallback').style.display='none';const camera=new T.PerspectiveCamera(65,1,.045,100);const architecture=new T.Group(),upper=new T.Group(),furniture=new T.Group(),exterior=new T.Group();scene.add(architecture,upper,furniture,exterior);let group=furniture;const walls=[],obs=[];const P=(x,y,z)=>new T.Vector3(x*S,z,y*S);
 let seed=123;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}// V27.1: repairs to V26 geometry; PDF dimensions are reference labels, not a reconstruction. Materials remain embedded.
@@ -108,82 +122,53 @@ function pendant(x,y,z=2.05,r=9){group=upper;cylinder(x,y,.4,z+.17,H-z-.17,metal
 box(559,570,46,3,0,2.035,oak,true);box(595,568,7,1.4,1.03,.024,metal);soft(496,378,18,83,.06,.81,beige,.02,true);box(495.5,377.5,19,84,.87,.035,oak);plant(502,393,.91,4);soft(591,418,27,83,.33,.06,oak,.02,true);soft(592,419,25,81,.39,.115,fabric,.05);for(let xx of [594,613])for(let yy of [422,493])box(xx,yy,2,2,0,.33,oak);let mirror=mesh(new T.SphereGeometry(1,48,24),mat('#d6d9d7',.08,.85),618,461,1.38);mirror.scale.set(.018,.56,.42);mirror.name='hall-mirror-backup';soft(505,550,36,17,0,.83,oak,.02,true);plant(514,557,.865,4);group=upper;for(let [x,y,w,d] of [[495,363,125,10],[495,559,125,9],[495,373,9,186],[611,373,9,186]])box(x,y,w,d,2.4,.15,white);for(let [x,y,w,d] of [[505,373,105,1.2],[505,558,105,1.2],[504,374,1.2,184],[610,374,1.2,184]])box(x,y,w,d,2.48,.016,glow);group=furniture;pendant(557,467,2.38,11);
 // Dormitorio y despachos.
 // V25 · Despacho 1: mid-century, books, music and clearable pole practice area.
-let officeChair, officeChairObstacle, poleGuide;
+let officeChair, officeChairObstacle, poleGuide, office1Desk, office1DeskObstacle, office1Trundle, office1TrundleObstacle;
 {
  const oldSeed=seed;
  const walnut=mat('#9a6846',.63,0,veneer), walnutDark=mat('#68452f',.68,0,veneer), oliveWall=mat('#85836a',.91), oliveTextile=mat('#727b56',.96,0,clothtex), rustTextile=mat('#a75b39',.94,0,clothtex), linen=mat('#e1d3bb',.93,0,clothtex), cognac=mat('#885135',.69,0,leathertex), brass=mat('#b28b52',.36,.65), chrome=mat('#d5dbdf',.21,.86), paper=mat('#e0d4bd',.94);
  oliveWall.bumpMap=paintBump;oliveWall.bumpScale=.0006;
- // Accent finish lies directly against the existing inner face, without moving the wall.
  group=upper;box(132,109,204,.16,0,H,oliveWall);group=furniture;
- // Daybed parallel to the actual left-hand window; open underside/back, no closed drawer over radiator.
  const nx=136,ny=155,nw=38,nd=100;
  obs.push([nx,ny,nw,nd]);
- for(let xx of [nx+3,nx+nw-5])for(let yy of [ny+4,ny+nd-6]){
-  mesh(new T.CylinderGeometry(.022,.012,.27,12),walnutDark,xx+1,yy+1,.135);
- }
+ for(let xx of [nx+3,nx+nw-5])for(let yy of [ny+4,ny+nd-6]){ mesh(new T.CylinderGeometry(.022,.012,.27,12),walnutDark,xx+1,yy+1,.135); }
  box(nx,ny,nw,nd,.265,.07,walnut);box(nx+nw-2,ny,2,nd,.16,.11,walnut);
  for(let yy of [ny,ny+nd-1.6])box(nx,yy,nw,1.6,.24,.14,walnut);
  pillow(nx+.8,ny+1,nw-1.6,nd-2,.335,.15,linen);seam(nx+2,ny+2,nw-4,nd-4,.486,mat('#c5b69d'));
  for(let [yy,mm] of [[160,rustTextile],[174,oliveTextile],[224,linen],[238,oliveTextile]]){const q=pillow(nx+2,yy,10,14,.47,.25,mm);q.rotation.z=-.16;}
  for(let yy of [158,252]){let b=mesh(new T.CylinderGeometry(.073,.073,.48,24),linen,nx+16,yy,.55);b.rotation.z=Math.PI/2;}
- // Bookshelf towers at the ends of the daybed, not across the window.
+ office1Trundle=new T.Group();furniture.add(office1Trundle);group=office1Trundle;
+ const tx=nx+nw, ty=ny, tw=nw, td=nd;
+ box(tx,ty,tw,td,.265,.07,walnut);pillow(tx+.8,ty+1,tw-1.6,td-2,.335,.15,linen);seam(tx+2,ty+2,tw-4,td-4,.486,mat('#c5b69d'));for(let xx of [tx+3,tx+tw-5])for(let yy of [ty+4,ty+td-6])mesh(new T.CylinderGeometry(.022,.012,.27,12),walnutDark,xx+1,yy+1,.135);
+ box(tx+tw-.8,ty, .8,td,.21,.115,walnut);box(tx+tw,ty+td/2-2,.65,4,.245,.023,brass);
+ office1Trundle.visible=false;group=furniture;office1TrundleObstacle=[-999,-999,1,1];obs.push(office1TrundleObstacle);
  const bookColors=['#b5a58a','#d7c8ae','#554f42','#6c7764','#994f3d','#ded8ca','#47555e','#ab8860','#766653','#b5b5a6'].map(c=>mat(c,.92));
- function tower(x,y,w,d){
-  obs.push([x,y,w,d]);const ht=2.14;
-  box(x,y,1.3,d,0,ht,walnutDark);for(let yy of [y,y+d-1.4])box(x,yy,w,1.4,0,ht,walnut);
-  for(let i=0;i<6;i++){
-   let z=.12+i*.39;box(x,y,w,d,z,.035,walnut);if(i>0)box(x+w-1.5,y+1.6,.5,d-3.2,z-.01,.009,glow);
-   for(let j=0;j<Math.floor((d-4)/2.3);j++){let yy=y+2+j*2.3,hh=i===0?.31:.17+rnd()*.12;box(x+2,yy,w-4,2.1,z+.036,hh,bookColors[(j+i*3)%bookColors.length]);box(x+w-2.1,yy+.15,.12,1.8,z+.055+hh*.72,.008,brass);}
-  }
-  box(x,y,w,d,2.14,.04,walnut);plant(x+w*.52,y+d*.5,2.18,2.1);
- }
+ function tower(x,y,w,d){ obs.push([x,y,w,d]);const ht=2.14; box(x,y,1.3,d,0,ht,walnutDark);for(let yy of [y,y+d-1.4])box(x,yy,w,1.4,0,ht,walnut); for(let i=0;i<6;i++){ let z=.12+i*.39;box(x,y,w,d,z,.035,walnut);if(i>0)box(x+w-1.5,y+1.6,.5,d-3.2,z-.01,.009,glow); for(let j=0;j<Math.floor((d-4)/2.3);j++){let yy=y+2+j*2.3,hh=i===0?.31:.17+rnd()*.12;box(x+2,yy,w-4,2.1,z+.036,hh,bookColors[(j+i*3)%bookColors.length]);box(x+w-2.1,yy+.15,.12,1.8,z+.055+hh*.72,.008,brass);}} box(x,y,w,d,2.14,.04,walnut);plant(x+w*.52,y+d*.5,2.18,2.1); }
  tower(132,112,20,39);tower(121,259,21,34);
- // Desk along the rear wall, 2.20 x 0.59 m. Slim tapered legs and one drawer pedestal.
  const dx=209,dy=110,dw=116,dd=31;
- obs.push([dx,dy,dw,dd]);soft(dx,dy,dw,dd,.72,.045,walnut,.018);
- for(let xx of [dx+3,dx+dw-5])for(let yy of [dy+3,dy+dd-5])mesh(new T.CylinderGeometry(.022,.011,.72,12),walnutDark,xx,yy,.36);
- soft(210,112,22,27,.16,.55,walnut,.018);
- for(let i=0;i<3;i++){soft(211,138.3,20,1.3,.175+i*.173,.163,walnut,.008);box(218,139.5,6,.7,.25+i*.173,.016,brass);}
+ office1Desk=new T.Group();furniture.add(office1Desk);group=office1Desk;
+ soft(dx,dy,dw,dd,.72,.045,walnut,.018); for(let xx of [dx+3,dx+dw-5])for(let yy of [dy+3,dy+dd-5])mesh(new T.CylinderGeometry(.022,.011,.72,12),walnutDark,xx,yy,.36);
+ soft(210,112,22,27,.16,.55,walnut,.018); for(let i=0;i<3;i++){soft(211,138.3,20,1.3,.175+i*.173,.163,walnut,.008);box(218,139.5,6,.7,.25+i*.173,.016,brass);}
  const cx=270,cy=117,mw=.805,mh=.350,rad=1.8;
  function curved(g){let p=g.attributes.position;for(let i=0;i<p.count;i++){let xx=p.getX(i);p.setZ(i,p.getZ(i)+rad-Math.sqrt(rad*rad-xx*xx));}p.needsUpdate=true;g.computeVertexNormals();return g;}
  const screen=mat('#192126',.32,.1);
- mesh(curved(new T.BoxGeometry(mw,mh,.026,48,2,1)),black,cx,cy,1.18);
- mesh(curved(new T.PlaneGeometry(mw-.012,mh-.016,48,2)),screen,cx,cy+.8,1.18,false);
+ mesh(curved(new T.BoxGeometry(mw,mh,.026,48,2,1)),black,cx,cy,1.18); mesh(curved(new T.PlaneGeometry(mw-.012,mh-.016,48,2)),screen,cx,cy+.8,1.18,false);
  soft(cx-7,cy-3,14,10,.765,.02,black,.009);soft(cx-1.4,cy-1.8,2.8,2.2,.785,.30,black,.012);
- soft(cx-17,129,34,10,.765,.006,mat('#81786d',.94),.002);soft(cx-14,130,22,7,.771,.023,black,.006);
- for(let i=0;i<14;i++)for(let j=0;j<4;j++)box(cx-13.2+i*1.45,130.7+j*1.45,1.22,1.18,.794,.004,mat('#747574',.83));
- soft(cx+12,130,4,6,.771,.037,black,.016);
- // Speakers and music. Turntable at working height, record storage accessible on lower shelf.
+ soft(cx-17,129,34,10,.765,.006,mat('#81786d',.94),.002);soft(cx-14,130,22,7,.771,.023,black,.006); for(let i=0;i<14;i++)for(let j=0;j<4;j++)box(cx-13.2+i*1.45,130.7+j*1.45,1.22,1.18,.794,.004,mat('#747574',.83)); soft(cx+12,130,4,6,.771,.037,black,.016);
  for(let xx of [240,297]){soft(xx,113,8,7,.765,.23,walnutDark,.012);box(xx+.6,119.7,6.8,.4,.78,.20,black);for(let [z,r] of [[.83,.045],[.935,.026]]){let o=mesh(new T.CylinderGeometry(r,r,.009,32),mat('#b6a58c',.68),xx+4,120.2,z);o.rotation.x=Math.PI/2;let d=mesh(new T.CylinderGeometry(r*.55,r*.55,.011,24),black,xx+4,120.6,z);d.rotation.x=Math.PI/2;}}
- for(let [i,z] of [[0,1.53],[1,1.94]]){
-  box(207,109.2,116,15,z,.043,walnut);box(208,122.4,114,.7,z-.012,.009,glow);
-  for(let j=0;j<(i?29:19);j++){const xx=209+j*2.65,hh=.19+rnd()*.13;box(xx,111,2.4,10,z+.043,hh,bookColors[(j+i*4)%bookColors.length]);box(xx+.3,121,.15,.25,z+.10+hh*.5,.014,brass);}
-  if(i===0)for(let j=0;j<24;j++)box(272+j*1.5,110,1.25,12.5,z+.043,.32,bookColors[(j*3)%bookColors.length]);
- }
- soft(211,112,20,19,.765,.05,walnutDark,.008);cylinder(221,121,7,.815,.013,black);cylinder(221,121,1.8,.829,.004,brass);tube([[228,115,.83],[228,119,.85],[225,124,.85]],.004,metal);
- // Opal/mushroom table lamp in the spirit of mid-century design.
- cylinder(316,118,3,.765,.025,brass);cylinder(316,118,.8,.79,.19,brass);let shade=mesh(new T.SphereGeometry(.10,32,20,0,Math.PI*2,0,Math.PI/2),mat('#c77a32',.55),316,118,.98);cylinder(316,118,5.1,.971,.008,glow);
- plant(233,135,.765,3.3);
- // Chair: curved wood shell, upholstered seat, arms and five-wheel base, movable as one object.
+ group=furniture;for(let [i,z] of [[0,1.53],[1,1.94]]){ box(207,109.2,116,15,z,.043,walnut);box(208,122.4,114,.7,z-.012,.009,glow); for(let j=0;j<(i?29:19);j++){const xx=209+j*2.65,hh=.19+rnd()*.13;box(xx,111,2.4,10,z+.043,hh,bookColors[(j+i*4)%bookColors.length]);box(xx+.3,121,.15,.25,z+.10+hh*.5,.014,brass);} if(i===0)for(let j=0;j<24;j++)box(272+j*1.5,110,1.25,12.5,z+.043,.32,bookColors[(j*3)%bookColors.length]); }
+ group=office1Desk;soft(211,112,20,19,.765,.05,walnutDark,.008);cylinder(221,121,7,.815,.013,black);cylinder(221,121,1.8,.829,.004,brass);tube([[228,115,.83],[228,119,.85],[225,124,.85]],.004,metal);
+ cylinder(316,118,3,.765,.025,brass);cylinder(316,118,.8,.79,.19,brass);let shade=mesh(new T.SphereGeometry(.10,32,20,0,Math.PI*2,0,Math.PI/2),mat('#c77a32',.55),316,118,.98);cylinder(316,118,5.1,.971,.008,glow); plant(233,135,.765,3.3);
+ group=furniture;office1DeskObstacle=[dx,dy,dw,dd];obs.push(office1DeskObstacle);
  officeChair=new T.Group();furniture.add(officeChair);group=officeChair;
- cylinder(0,0,1.6,.045,.36,chrome);for(let i=0;i<5;i++){let a=i*2*Math.PI/5;line(0,0,11*Math.cos(a),11*Math.sin(a),.045,.035,chrome,1.4);cylinder(11*Math.cos(a),11*Math.sin(a),1.45,.012,.045,black);}
- soft(-12,-11,24,24,.39,.065,walnut,.035);pillow(-11,-10,22,22,.454,.085,cognac);
- soft(-12,10,24,3,.49,.43,walnut,.03);soft(-11,9,22,2.4,.51,.39,cognac,.024);
- for(let xx of [-12,11]){tube([[xx,5,.48],[xx,5,.64],[xx,-6,.65]],.014,chrome);soft(xx-.8,-7,2.6,14,.65,.038,cognac,.015);}
- group=furniture;officeChair.position.copy(P(270,150,0));officeChairObstacle=[257,137,26,26];obs.push(officeChairObstacle);
- // Wall-fixed slim mirror (simulated reflection; no offscreen render pass).
+ cylinder(0,0,1.6,.045,.36,chrome);for(let i=0;i<5;i++){let a=i*2*Math.PI/5;line(0,0,11*Math.cos(a),11*Math.sin(a),.045,.035,chrome,1.4);cylinder(11*Math.cos(a),11*Math.sin(a),1.45,.012,.045,black);} soft(-12,-11,24,24,.39,.065,walnut,.035);pillow(-11,-10,22,22,.454,.085,cognac); soft(-12,10,24,3,.49,.43,walnut,.03);soft(-11,9,22,2.4,.51,.39,cognac,.024); for(let xx of [-12,11]){tube([[xx,5,.48],[xx,5,.64],[xx,-6,.65]],.014,chrome);soft(xx-.8,-7,2.6,14,.65,.038,cognac,.015);} group=furniture;officeChair.position.copy(P(270,150,0));officeChairObstacle=[257,137,26,26];obs.push(officeChairObstacle);
  box(335.15,161,.8,129,.12,2.10,walnutDark);box(334.8,162,.35,127,.135,2.07,mat('#c0c5bf',.09,.86));
- // Geometric art on rear wall, flush to the finish, not in the practice area.
- box(165,109.3,29,1,1.12,.60,walnutDark);box(166,110.3,27,.3,1.14,.56,paper);
- for(let [xx,zz,cc] of [[169,1.19,'#b87138'],[180,1.19,'#77644a'],[169,1.43,'#795b43'],[180,1.43,'#b49054']])box(xx,110.6,10,.12,zz,.21,mat(cc));
- // Floor-to-ceiling pole, thin chrome tube, top plate attached to ceiling. No hanging luminaire in the clearance area.
+ box(165,109.3,29,1,1.12,.60,walnutDark);box(166,110.3,27,.3,1.14,.56,paper); for(let [xx,zz,cc] of [[169,1.19,'#b87138'],[180,1.19,'#77644a'],[169,1.43,'#795b43'],[180,1.43,'#b49054']])box(xx,110.6,10,.12,zz,.21,mat(cc));
  cylinder(254,221,5,0,.017,chrome);cylinder(254,221,1.18,.017,H-.034,chrome);cylinder(254,221,7,H-.017,.017,chrome);obs.push([252.7,219.7,2.6,2.6]);
  group=upper;cylinder(286,124,11,H-.10,.10,walnutDark);cylinder(286,124,10.4,H-.108,.014,glow);group=furniture;
- // Optional 1.50 m radius guide, visual planning aid, not a safety certification.
- poleGuide=new T.Group();furniture.add(poleGuide);group=poleGuide;
- const ring=mesh(new T.RingGeometry(1.49,1.51,96),new T.MeshBasicMaterial({color:'#789b83',transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}),254,221,.025,false);ring.rotation.x=-Math.PI/2;poleGuide.visible=false;
+ poleGuide=new T.Group();furniture.add(poleGuide);group=poleGuide; const ring=mesh(new T.RingGeometry(1.49,1.51,96),new T.MeshBasicMaterial({color:'#789b83',transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}),254,221,.025,false);ring.rotation.x=-Math.PI/2;poleGuide.visible=false;
  group=furniture;seed=oldSeed;
 }
+let office2Trundle,office2BedObstacle,office2Chair,office2ChairObstacle,office2Desk,office2DeskObstacle;
 // V24: collector office with guest-ready trundle daybed under the window and clear wardrobe access.
 {
  const savedSeed=seed;
@@ -196,7 +181,10 @@ let officeChair, officeChairObstacle, poleGuide;
  mountain('#575f76',[[0,350],[180,296],[350,340],[510,290],[750,344],[1024,302]]);
  mountain('#303e4d',[[0,387],[230,356],[470,401],[700,359],[1024,382]]);
  const wp=new T.CanvasTexture(wallpaperCanvas);wp.colorSpace=T.SRGBColorSpace;
- desk(112,326,81,33,wp);chair(139,363);cabinet(242,364,25,92,H,true);
+ // Desk and all desktop accessories are one movable group. Keep wall shelves fixed.
+ office2Desk=new T.Group();furniture.add(office2Desk);group=office2Desk;
+ desk(112,326,81,28,wp);office2DeskObstacle=obs[obs.length-1];group=furniture;
+ office2Chair=new T.Group();furniture.add(office2Chair);group=office2Chair;chair(139,363);group=furniture;office2ChairObstacle=[139,363,26,26];obs.push(office2ChairObstacle);cabinet(242,364,25,92,H,true);
  // V24 removes the separate sofa. The guest-sleeping solution is a daybed with pull-out lower bed under the window.
  const darkCloth=mat('#756f68',.94,0,clothtex), rust=mat('#aa7252',.95,0,clothtex);
  // Free central rug, keeping the wall opposite the desk visually calm and wardrobe access unobstructed.
@@ -218,15 +206,15 @@ let officeChair, officeChairObstacle, poleGuide;
    for(let [j,x] of [168,180].entries())tinyFigure(x,326,z+.035,j+i);
  }
  soft(143,332,18,2,1.36,.025,black,.008);box(144,333,16,.4,1.358,.006,glow);
- for(let x of [115,185]){soft(x,331,5.5,6,.765,.19,black,.012);for(let z of [.82,.895]){let driver=mesh(new T.CylinderGeometry(.032,.032,.006,20),mat('#53585b',.8),x+2.75,337.2,z);driver.rotation.x=Math.PI/2;}}
- cylinder(185,350,2.4,.765,.025,oak);mesh(new T.SphereGeometry(.075,24,16),glow,185,350,.865);
+ group=office2Desk;for(let x of [115,185]){soft(x,331,5.5,6,.765,.19,black,.012);for(let z of [.82,.895]){let driver=mesh(new T.CylinderGeometry(.032,.032,.006,20),mat('#53585b',.8),x+2.75,337.2,z);driver.rotation.x=Math.PI/2;}}
+ cylinder(185,349,2.4,.765,.025,oak);mesh(new T.SphereGeometry(.075,24,16),glow,185,349,.865);group=furniture;
  for(let x of [124,160]){box(x,463,23,1,.99,.42,oak);box(x+.8,462.5,21.4,.45,1.01,.38,stone);box(x+3,462.1,17,.24,1.08,.22,sage);}
  // V24 daybed / trundle bed under the window.
  // Closed mode works as a wide divan for reading; the lower platform can slide out to form a wider guest bed.
  // The radiator remains behind the piece, so the structure stays visually open and lightly raised.
  const nookCloth=mat('#d9c9b5',.94,0,clothtex), nookGreen=mat('#77816a',.94,0,clothtex), underMatt=mat('#e7ddcf',.95,0,clothtex);
- const nx=62,ny=347,nw=47,nd=86;
- obs.push([nx,ny,nw+23,nd]);
+ const nx=62,ny=352,nw=47,nd=86;
+ obs.push([nx,ny,nw,nd]);
  // Main frame
  for(let xx of [nx+2,nx+nw-5])for(let yy of [ny+2,ny+nd-5])soft(xx,yy,3,3,.015,.31,oak,.008);
  box(nx,ny,nw,nd,.30,.058,oak);
@@ -237,19 +225,20 @@ let officeChair, officeChairObstacle, poleGuide;
  // Top mattress / seat
  pillow(nx+1.0,ny+1.3,nw-2.0,nd-2.6,.385,.145,nookCloth);
  seam(nx+2.2,ny+2.2,nw-4.4,nd-4.4,.53,mat('#c2b19c',.95));
- // Pull-out lower bed, shown partially open so the mechanism is understandable.
- const tx=nx+24, ty=ny+4.2, tw=40, td=nd-8.4;
- box(tx,ty,tw,td,.05,.19,oak);
- pillow(tx+1.0,ty+1.0,tw-2.0,td-2.0,.24,.10,underMatt);
- seam(tx+2,ty+2,tw-4,td-4,.34,mat('#d1c4b5',.95));
- // Front pull handle and small concealed wheels.
- cylinder(tx+tw-.9,ty+td/2,1.2,.15,.022,metal);
- for(let yy of [ty+6,ty+td-6])cylinder(tx+3.3,yy,1.0,.03,.018,black);
+ // Guest extension, same level and length as the primary mattress.
+ office2Trundle=new T.Group();furniture.add(office2Trundle);group=office2Trundle;
+ const tx=nx+nw,ty=ny,tw=nw,td=nd;
+ box(tx,ty,tw,td,.30,.058,oak);
+ pillow(tx+1,ty+1.3,tw-2,td-2.6,.385,.145,nookCloth);
+ seam(tx+2.2,ty+2.2,tw-4.4,td-4.4,.53,mat('#c2b19c',.95));
+ for(let xx of [tx+2,tx+tw-5])for(let yy of [ty+2,ty+td-5])soft(xx,yy,3,3,.015,.29,oak,.008);
+ box(tx+tw-2,ty,2,td,.20,.09,oak);box(tx+tw-.25,ty+td/2-2,.5,4,.225,.025,metal);
+ office2Trundle.visible=false;group=furniture;office2BedObstacle=[-999,-999,0,0];obs.push(office2BedObstacle);
  // Backrest cushions leaning towards the room in closed/daybed mode.
- for(let [yy,mm,rot] of [[352,nookGreen,-.12],[372,fabric,-.13],[393,nookGreen,-.13],[413,fabric,-.11]]){
+ for(let [yy,mm,rot] of [[357,nookGreen,-.12],[377,fabric,-.13],[398,nookGreen,-.13],[418,fabric,-.11]]){
    const q=pillow(nx+2.4,yy,10.2,13.2,.49,.255,mm);q.rotation.z=rot;
  }
- for(let yy of [352,431]){let bolster=mesh(new T.CylinderGeometry(.075,.075,.48,24),nookCloth,nx+15.6,yy,.56);bolster.rotation.z=Math.PI/2;}
+ for(let yy of [357,436]){let bolster=mesh(new T.CylinderGeometry(.075,.075,.48,24),nookCloth,nx+15.6,yy,.56);bolster.rotation.z=Math.PI/2;}
  // Two open display towers at the ends of the window, outside the glazing.
  function displayTower(y,d){
    const x=54.5,w=16.5,height=2.15;
@@ -267,7 +256,7 @@ let officeChair, officeChairObstacle, poleGuide;
    }
    box(x,y,w,d,2.15,.036,oak);
  }
- displayTower(320,29);displayTower(434,29);
+ displayTower(320,29);displayTower(439,24);
  // Simple existing-window beam, discreet blind housing, without moving the window.
  group=upper;box(54,320,20,143,2.25,.30,white);box(58,350,5,83,2.12,.13,oak);group=furniture;
  seed=savedSeed;
@@ -333,7 +322,7 @@ light(264,124,1.52,'#ffd7a0',1.8,2,false);light(143,132,1.5,'#ffd7a0',.7,1.5,fal
 let lampsOn=false;
 function updateLighting(){hemi.intensity=night?.18:.72;sun.intensity=night?0:1.45;bounce.intensity=night?.4:1.8;for(let [l,v] of daylights)l.intensity=night?0:v;for(let [l,v] of lights)l.intensity=lampsOn?v:0;glow.emissiveIntensity=lampsOn?.48:0;scene.background.set(night?'#263040':'#c7d7de');scene.environmentIntensity=night?.12:.28;$('night').textContent=night?'Modo día':'Modo noche';$('lamps').textContent=lampsOn?'Apagar luces':'Encender luces';}
 $('lamps').onclick=()=>{lampsOn=!lampsOn;updateLighting()};$('exposure').oninput=e=>{renderer.toneMappingExposure=Number(e.target.value)/100;$('exposureValue').value=renderer.toneMappingExposure.toFixed(2).replace('.',',')};
-const mapCanvas=$('map');$('toggleMap').onclick=()=>{mapCanvas.style.display=mapCanvas.style.display==='none'?'block':'none';$('toggleMap').textContent=mapCanvas.style.display==='none'?'Mostrar mapa':'Ocultar mapa'};const names=['Recibidor','Salón-comedor','Pasillo','Cocina','Galería','Dormitorio principal','Despacho 1','Despacho 2','Baño unificado','Despensa'];const dest=[[539,374,0],[477,540,-Math.PI/2],[397,331,-Math.PI/2],[547,289,Math.PI],[557,63,0],[451,247,Math.PI],[303,283,-2.68],[230,335,-1.23],[345,390,1.23],[579,332,Math.PI/2]];const roomMeta={0:'Recibidor · calibrado sobre opción 2',1:'Salón-comedor · aprox. 6,47 × 3,06 m',2:'Pasillo distribuidor · proporción referenciada al plano',3:'Cocina · aprox. 2,43 × 4,89 m',4:'Galería · ligada a cocina',5:'Dormitorio principal · aprox. 2,64 × 4,59 m',6:'Despacho 1 · aprox. 3,45 × 3,55 m',7:'Despacho 2 · aprox. 3,98 × 2,58 m',8:'Baño unificado · bloque original 3,84 × 1,70 m',9:'Despensa · posición según opción 2'};names.forEach((n,i)=>$('room').add(new Option(n,i)));$('room').value=3;let [x,y,yaw]=[535,385,Math.PI],pitch=-.07,aerial=false,night=false,extended=false,orbit=.45,dist=18;const keys=new Set();function setRoomText(i){$('msg').textContent=names[i];$('dimInfo').textContent=roomMeta[i]||names[i]}function go(i){[x,y,yaw]=dest[i];pitch=-.07;aerial=false;upper.visible=exterior.visible=true;$('air').textContent='Vista aérea';touchLabels();setRoomText(i)}$('room').onchange=e=>go(+e.target.value);setRoomText(3);// V27.2 touch inputs: each stick owns a separate pointer, allowing both thumbs simultaneously.
+const mapCanvas=$('map');$('toggleMap').onclick=()=>{mapCanvas.style.display=mapCanvas.style.display==='none'?'block':'none';$('toggleMap').textContent=mapCanvas.style.display==='none'?'Mostrar mapa':'Ocultar mapa'};const names=['Recibidor','Salón-comedor','Pasillo','Cocina','Galería','Dormitorio principal','Despacho 1','Despacho 2','Baño unificado','Despensa'];const dest=[[539,374,0],[477,540,-Math.PI/2],[397,331,-Math.PI/2],[547,289,Math.PI],[557,63,0],[451,247,Math.PI],[303,283,-2.68],[230,335,-1.23],[345,390,1.23],[579,332,Math.PI/2]];const roomMeta={0:'Recibidor · calibrado sobre opción 2',1:'Salón-comedor · aprox. 6,47 × 3,06 m',2:'Pasillo distribuidor · proporción referenciada al plano',3:'Cocina · aprox. 2,43 × 4,89 m',4:'Galería · ligada a cocina',5:'Dormitorio principal · aprox. 2,64 × 4,59 m',6:'Despacho 1 · aprox. 3,45 × 3,55 m',7:'Despacho 2 · aprox. 3,98 × 2,58 m',8:'Baño unificado · bloque original 3,84 × 1,70 m',9:'Despensa · posición según opción 2'};names.forEach((n,i)=>$('room').add(new Option(n,i)));$('room').value=6;let [x,y,yaw]=dest[6],pitch=-.07,aerial=false,night=false,extended=false,office1BedOpen=false,office2BedOpen=false,deskMoved=false,currentRoom=6,menuAll=false,orbit=.45,dist=18;const keys=new Set();function setRoomText(i){$('msg').textContent=names[i];$('dimInfo').textContent=roomMeta[i]||names[i]}function go(i){currentRoom=i;$('room').value=i;[x,y,yaw]=dest[i];pitch=-.07;aerial=false;upper.visible=exterior.visible=true;$('air').textContent='Vista aérea';touchLabels();setRoomText(i);updateContextActions?.()}$('room').onchange=e=>go(+e.target.value);setRoomText(6);// V27.2 touch inputs: each stick owns a separate pointer, allowing both thumbs simultaneously.
 const touchInput={move:{x:0,y:0},look:{x:0,y:0}};
 const touchResets=[];
 function attachJoystick(id,state){
@@ -353,7 +342,61 @@ $('touchToggle').onclick=()=>enableTouch(!document.body.classList.contains('touc
 $('mobileSettings').onclick=()=>{let open=document.body.classList.toggle('settings-open');$('mobileSettings').setAttribute('aria-expanded',String(open));$('mobileSettings').textContent=open?'Cerrar ajustes':'Ajustes';};
 function touchLabels(){resetTouch();$('moveLabel').textContent=aerial?'ZOOM / GIRAR':'MOVER';$('lookLabel').textContent=aerial?'GIRAR / ZOOM':'MIRAR';}
 window.addEventListener('blur',resetTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch();});window.addEventListener('orientationchange',resetTouch);
-let poleMode=false;$('poleMode').onclick=()=>{poleMode=!poleMode;const [cx,cy]=poleMode?[301,128]:[270,150];officeChair.position.copy(P(cx,cy,0));officeChairObstacle[0]=cx-13;officeChairObstacle[1]=cy-13;poleGuide.visible=poleMode;$('poleMode').textContent=poleMode?'Modo trabajo · sacar silla':'Modo pole · recoger silla';$('poleCircle').textContent=poleGuide.visible?'Ocultar radio':'Ver radio de 1,50 m';go(6)};$('poleCircle').onclick=()=>{poleGuide.visible=!poleGuide.visible;$('poleCircle').textContent=poleGuide.visible?'Ocultar radio':'Ver radio de 1,50 m';go(6)};$('air').onclick=()=>{aerial=!aerial;upper.visible=exterior.visible=!aerial;$('air').textContent=aerial?'Primera persona':'Vista aérea';$('msg').textContent=aerial?'Vista aérea':names[+$('room').value];touchLabels()};$('night').onclick=()=>{night=!night;lampsOn=night;updateLighting()};updateLighting();$('extend').onclick=()=>{extended=!extended;tableGroups[0].visible=!extended;tableGroups[1].visible=extended;$('extend').textContent=extended?'Cerrar mesa':'Extender mesa'};$('fov').oninput=e=>{camera.fov=+e.target.value;camera.updateProjectionMatrix()};$('full').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else if(document.webkitFullscreenElement){document.webkitExitFullscreen?.();}else if($('stage').requestFullscreen){await $('stage').requestFullscreen();}else if($('stage').webkitRequestFullscreen){$('stage').webkitRequestFullscreen();}else{ $('mobileSettings').setAttribute('aria-expanded','false');document.body.classList.remove('settings-open');$('mobileSettings').textContent='Ajustes';}}catch(e){console.warn('Pantalla completa no disponible',e);}};function inside(a,b){let v=false;for(let i=0,j=outline.length-1;i<outline.length;j=i++){let A=outline[i],B=outline[j];if((A[1]>b)!==(B[1]>b)&&a<(B[0]-A[0])*(b-A[1])/(B[1]-A[1])+A[0])v=!v}return v}function pass(a,b){if(!inside(a,b))return false;for(let [x,y,X,Y,t] of walls){let dx=X-x,dy=Y-y,k=T.MathUtils.clamp(((a-x)*dx+(b-y)*dy)/(dx*dx+dy*dy),0,1);if(Math.hypot(a-x-k*dx,b-y-k*dy)<t/2+4)return false}for(let [x,y,w,d] of obs)if(a>x-3&&a<x+w+3&&b>y-3&&b<y+d+3)return false;return ((a-429)/31)**2+((b-580)/(extended?47:31))**2>=1}window.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;keys.add(e.key.toLowerCase());if(e.key.startsWith('Arrow'))e.preventDefault()});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.k)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.k)});let drag;let canvas=renderer.domElement;canvas.onpointerdown=e=>{if(drag)return;drag=[e.clientX,e.clientY,e.pointerId];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag||drag[2]!==e.pointerId)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(aerial)orbit+=dx*.008;else{yaw-=dx*.005;pitch=T.MathUtils.clamp(pitch-dy*.005,-1.1,1.1)}drag=[e.clientX,e.clientY,e.pointerId]};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag&&drag[2]===e.pointerId)drag=null};canvas.addEventListener('wheel',e=>{if(aerial){e.preventDefault();dist=T.MathUtils.clamp(dist+e.deltaY*.012,10,32)}},{passive:false});const mc=$('map').getContext('2d');function map(){mc.clearRect(0,0,180,200);mc.save();mc.translate(5,6);mc.scale(.25,.25);mc.fillStyle='#dbc3a2';mc.beginPath();outline.forEach(([x,y],i)=>i?mc.lineTo(x,y):mc.moveTo(x,y));mc.closePath();mc.fill();mc.strokeStyle='#67635b';mc.lineWidth=7;for(let [a,b,c,d] of walls){mc.beginPath();mc.moveTo(a,b);mc.lineTo(c,d);mc.stroke()}mc.fillStyle='#968a7666';for(let [x,y,w,d] of obs)mc.fillRect(x,y,w,d);mc.beginPath();mc.ellipse(429,580,26.3,extended?42:26.3,0,0,Math.PI*2);mc.fill();if(!aerial){mc.fillStyle='#316b9a';mc.beginPath();mc.arc(x,y,9,0,Math.PI*2);mc.fill();mc.strokeStyle='#316b9a';mc.lineWidth=5;mc.beginPath();mc.moveTo(x,y);mc.lineTo(x+Math.sin(yaw)*30,y+Math.cos(yaw)*30);mc.stroke()}mc.restore()}// Direct renderer only: no composer, off-screen passes or recursive mirrors.
+let poleMode=false;
+// Camera-based room detection. Matches the existing model, not the proposed PDF dimensions.
+function roomAt(a,b){
+ if(b>=475&&a>=134&&a<=498)return 1;
+ if(b>=315&&b<468&&a<271&&a>=48)return 7;
+ if(b>=358&&b<468&&a>=271&&a<490)return 8;
+ if(b>=103&&b<306&&a<340&&a>=110)return 6;
+ if(b>=48&&b<306&&a>=340&&a<483.421)return 5;
+ if(a>=483.421&&b<306)return b<98?4:3;
+ if(a>=564&&b>=309&&b<=355)return 9;
+ if(a>=490&&b>=358)return 0;
+ return 2;
+}
+// Horizontal bounds are in plan units (1 unit = 1.9 cm).
+// D1 inner east wall face x=336. Desk right edge <=325 in every state.
+function applyOffice1Layout(){
+ const offset=deskMoved?-20:0;
+ office1Desk.position.set(offset*S,0,0);office1DeskObstacle.splice(0,4,209+offset,110,116,31);
+ office1Trundle.visible=office1BedOpen;office1TrundleObstacle.splice(0,4,...(office1BedOpen?[174,155,38,100]:[-999,-999,0,0]));
+ // The desk is 14 units north of the bed; no automatic move into the east wall is needed.
+ const c=poleMode?[313,157]:[270+offset,156];
+ officeChair.position.copy(P(...c,0));officeChairObstacle.splice(0,4,c[0]-13,c[1]-13,26,26);
+}
+function applyOffice2Layout(){
+ // Closed desktop y326..354; open y319..347. Bed starts at y352.
+ // Thus the open layout retains 5 plan units (9.5 cm) of actual horizontal gap.
+ const dy=office2BedOpen?-7:0;
+ office2Desk.position.set(0,0,dy*S);office2DeskObstacle.splice(0,4,112,326+dy,81,28);
+ office2Trundle.visible=office2BedOpen;office2BedObstacle.splice(0,4,...(office2BedOpen?[109,352,47,86]:[-999,-999,0,0]));
+ const offset=office2BedOpen?27:0,cy=office2BedOpen?-8:0;
+ office2Chair.position.set(offset*S,0,cy*S);office2ChairObstacle.splice(0,4,139+offset,363+cy,26,26);
+}
+function updateContextActions(){
+ const room=currentRoom,all=menuAll||aerial;
+ function button(id,on,label,active){const el=$(id);el.classList.toggle('show',all||on);el.textContent=label;el.classList.toggle('active',!!active);el.setAttribute('aria-pressed',String(!!active));}
+ $('floatMenu').textContent=menuAll?'× Cerrar acciones':'▦ Acciones';$('floatMenu').setAttribute('aria-expanded',String(menuAll));
+ button('floatExtend',room===1,extended?'Cerrar mesa · salón':'Extender mesa · salón',extended);
+ button('floatOffice1Bed',room===6,office1BedOpen?'Recoger cama · D1':'Sacar cama · D1',office1BedOpen);
+ button('floatOffice1Desk',room===6,deskMoved?'Restaurar escritorio · D1':'Mover escritorio · D1',deskMoved);
+ button('floatOffice2Bed',room===7,office2BedOpen?'Recoger cama · D2':'Sacar cama · D2',office2BedOpen);
+ button('floatPoleMode',room===6,poleMode?'Salir modo pole':'Modo pole',poleMode);
+ button('floatPoleCircle',room===6,poleGuide.visible?'Ocultar radio':'Ver radio 1,50 m',poleGuide.visible);
+}
+function syncActualRoom(){if(aerial)return;const room=roomAt(x,y);if(room!==currentRoom){currentRoom=room;$('room').value=room;setRoomText(room);updateContextActions();}}
+function moveOutIfBlocked(){if(aerial||pass(x,y))return;const origin=[x,y];for(let r=5;r<=85;r+=5){for(let i=0;i<32;i++){const a=i*Math.PI/16,nx=origin[0]+r*Math.cos(a),ny=origin[1]+r*Math.sin(a);if(roomAt(nx,ny)===currentRoom&&pass(nx,ny)){x=nx;y=ny;return;}}}}
+function togglePoleMode(){poleMode=!poleMode;if(poleMode){office1BedOpen=false;deskMoved=false;}poleGuide.visible=poleMode;applyOffice1Layout();moveOutIfBlocked();updateContextActions();}
+function togglePoleCircle(){poleGuide.visible=!poleGuide.visible;updateContextActions();}
+function toggleDiningTable(){extended=!extended;tableGroups[0].visible=!extended;tableGroups[1].visible=extended;moveOutIfBlocked();updateContextActions();}
+function toggleOffice1Bed(){office1BedOpen=!office1BedOpen;if(office1BedOpen){poleMode=false;poleGuide.visible=false;deskMoved=false;}applyOffice1Layout();moveOutIfBlocked();updateContextActions();}
+function toggleOffice1Desk(){deskMoved=!deskMoved;if(deskMoved){poleMode=false;poleGuide.visible=false;}applyOffice1Layout();moveOutIfBlocked();updateContextActions();}
+function toggleOffice2Bed(){office2BedOpen=!office2BedOpen;applyOffice2Layout();moveOutIfBlocked();updateContextActions();}
+$('poleMode').onclick=togglePoleMode;$('poleCircle').onclick=togglePoleCircle;$('extend').onclick=toggleDiningTable;
+$('floatMenu').onclick=()=>{menuAll=!menuAll;updateContextActions();};$('floatExtend').onclick=toggleDiningTable;$('floatOffice1Bed').onclick=toggleOffice1Bed;$('floatOffice1Desk').onclick=toggleOffice1Desk;$('floatOffice2Bed').onclick=toggleOffice2Bed;$('floatPoleMode').onclick=togglePoleMode;$('floatPoleCircle').onclick=togglePoleCircle;
+applyOffice1Layout();applyOffice2Layout();updateContextActions();
+$('air').onclick=()=>{aerial=!aerial;upper.visible=exterior.visible=!aerial;$('air').textContent=aerial?'Primera persona':'Vista aérea';$('msg').textContent=aerial?'Vista aérea':names[currentRoom];touchLabels();updateContextActions()};$('night').onclick=()=>{night=!night;lampsOn=night;updateLighting()};updateLighting();$('fov').oninput=e=>{camera.fov=+e.target.value;camera.updateProjectionMatrix()};$('full').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else if(document.webkitFullscreenElement){document.webkitExitFullscreen?.();}else if($('stage').requestFullscreen){await $('stage').requestFullscreen();}else if($('stage').webkitRequestFullscreen){$('stage').webkitRequestFullscreen();}else{ $('mobileSettings').setAttribute('aria-expanded','false');document.body.classList.remove('settings-open');$('mobileSettings').textContent='Ajustes';}}catch(e){console.warn('Pantalla completa no disponible',e);}};function inside(a,b){let v=false;for(let i=0,j=outline.length-1;i<outline.length;j=i++){let A=outline[i],B=outline[j];if((A[1]>b)!==(B[1]>b)&&a<(B[0]-A[0])*(b-A[1])/(B[1]-A[1])+A[0])v=!v}return v}function pass(a,b){if(!inside(a,b))return false;for(let [x,y,X,Y,t] of walls){let dx=X-x,dy=Y-y,k=T.MathUtils.clamp(((a-x)*dx+(b-y)*dy)/(dx*dx+dy*dy),0,1);if(Math.hypot(a-x-k*dx,b-y-k*dy)<t/2+4)return false}for(let [x,y,w,d] of obs)if(w>0&&d>0&&a>x-3&&a<x+w+3&&b>y-3&&b<y+d+3)return false;return ((a-429)/31)**2+((b-580)/(extended?47:31))**2>=1}window.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;keys.add(e.key.toLowerCase());if(e.key.startsWith('Arrow'))e.preventDefault()});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.k)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(b.dataset.k)});let drag;let canvas=renderer.domElement;canvas.onpointerdown=e=>{if(drag)return;drag=[e.clientX,e.clientY,e.pointerId];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag||drag[2]!==e.pointerId)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(aerial)orbit+=dx*.008;else{yaw-=dx*.005;pitch=T.MathUtils.clamp(pitch-dy*.005,-1.1,1.1)}drag=[e.clientX,e.clientY,e.pointerId]};canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag&&drag[2]===e.pointerId)drag=null};canvas.addEventListener('wheel',e=>{if(aerial){e.preventDefault();dist=T.MathUtils.clamp(dist+e.deltaY*.012,10,32)}},{passive:false});const mc=$('map').getContext('2d');function map(){mc.clearRect(0,0,180,200);mc.save();mc.translate(5,6);mc.scale(.25,.25);mc.fillStyle='#dbc3a2';mc.beginPath();outline.forEach(([x,y],i)=>i?mc.lineTo(x,y):mc.moveTo(x,y));mc.closePath();mc.fill();mc.strokeStyle='#67635b';mc.lineWidth=7;for(let [a,b,c,d] of walls){mc.beginPath();mc.moveTo(a,b);mc.lineTo(c,d);mc.stroke()}mc.fillStyle='#968a7666';for(let [x,y,w,d] of obs)if(w>0&&d>0)mc.fillRect(x,y,w,d);mc.beginPath();mc.ellipse(429,580,26.3,extended?42:26.3,0,0,Math.PI*2);mc.fill();if(!aerial){mc.fillStyle='#316b9a';mc.beginPath();mc.arc(x,y,9,0,Math.PI*2);mc.fill();mc.strokeStyle='#316b9a';mc.lineWidth=5;mc.beginPath();mc.moveTo(x,y);mc.lineTo(x+Math.sin(yaw)*30,y+Math.cos(yaw)*30);mc.stroke()}mc.restore()}// Direct renderer only: no composer, off-screen passes or recursive mirrors.
 function resize(){const w=Math.max(1,$('stage').clientWidth),h=Math.max(1,$('stage').clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 let detailHigh=false;function quality(){detailHigh=$('quality').value==='high';renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,detailHigh?2:1.25));const size=Math.min(renderer.capabilities.maxTextureSize,detailHigh?4096:2048);if(sun.shadow.mapSize.x!==size){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(size,size);}renderer.shadowMap.needsUpdate=true;resize();$('qualityStatus').textContent='Materiales HD · '+(detailHigh?'sombras altas':'modo compatible');}
 
@@ -361,5 +404,5 @@ $('quality').onchange=quality;
 const notice=$('fallback');notice.style.cssText='display:none;position:absolute;left:12px;bottom:12px;z-index:5;background:#fffdf5;border-radius:8px;padding:12px;max-width:85%';
 let contextLost=false;renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;notice.textContent='Se ha perdido el contexto gráfico. Recarga el archivo para recuperar el visor.';notice.style.display='block';});renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;notice.style.display='none';resize();});
 new ResizeObserver(resize).observe($('stage'));quality();
-let prev=performance.now(),lastStats=0;renderer.setAnimationLoop(now=>{let dt=Math.min(.05,(now-prev)/1000);prev=now;if(aerial){orbit+=(-touchInput.move.x+touchInput.look.x)*dt*1.35;dist=T.MathUtils.clamp(dist+(touchInput.move.y+touchInput.look.y)*dt*6,10,32);if(keys.has('a')||keys.has('q'))orbit+=dt;if(keys.has('d')||keys.has('e'))orbit-=dt;if(keys.has('w'))dist=Math.max(10,dist-dt*6);if(keys.has('s'))dist=Math.min(32,dist+dt*6);camera.position.set(6.4+Math.sin(orbit)*dist*.45,dist*.92,6.6+Math.cos(orbit)*dist*.45);camera.lookAt(6.4,.15,6.6)}else{yaw-=touchInput.look.x*dt*1.85;pitch=T.MathUtils.clamp(pitch-touchInput.look.y*dt*1.25,-1.1,1.1);if(keys.has('q')||keys.has('arrowleft'))yaw+=dt*1.65;if(keys.has('e')||keys.has('arrowright'))yaw-=dt*1.65;let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)-touchInput.move.y,r=(keys.has('d')?1:0)-(keys.has('a')?1:0)+touchInput.move.x,v=65*dt/Math.max(1,Math.hypot(f,r));let dx=(Math.sin(yaw)*f-Math.cos(yaw)*r)*v,dy=(Math.cos(yaw)*f+Math.sin(yaw)*r)*v;if(pass(x+dx,y))x+=dx;if(pass(x,y+dy))y+=dy;camera.position.copy(P(x,y,1.65));camera.lookAt(camera.position.clone().add(new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))))}if(!contextLost){try{renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,$('stage').clientWidth,$('stage').clientHeight);renderer.render(scene,camera);if(now-lastStats>1500){lastStats=now;$('qualityStatus').textContent=(detailHigh?'Alta':'Normal')+' · '+renderer.info.render.triangles.toLocaleString('es-ES')+' triángulos/frame';}}catch(e){notice.textContent='Error de renderizado: '+(e.message||e);notice.style.display='block';console.error(e);}}map()});
+let prev=performance.now(),lastStats=0;renderer.setAnimationLoop(now=>{let dt=Math.min(.05,(now-prev)/1000);prev=now;if(aerial){orbit+=(-touchInput.move.x+touchInput.look.x)*dt*1.35;dist=T.MathUtils.clamp(dist+(touchInput.move.y+touchInput.look.y)*dt*6,10,32);if(keys.has('a')||keys.has('q'))orbit+=dt;if(keys.has('d')||keys.has('e'))orbit-=dt;if(keys.has('w'))dist=Math.max(10,dist-dt*6);if(keys.has('s'))dist=Math.min(32,dist+dt*6);camera.position.set(6.4+Math.sin(orbit)*dist*.45,dist*.92,6.6+Math.cos(orbit)*dist*.45);camera.lookAt(6.4,.15,6.6)}else{yaw-=touchInput.look.x*dt*1.85;pitch=T.MathUtils.clamp(pitch-touchInput.look.y*dt*1.25,-1.1,1.1);if(keys.has('q')||keys.has('arrowleft'))yaw+=dt*1.65;if(keys.has('e')||keys.has('arrowright'))yaw-=dt*1.65;let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)-touchInput.move.y,r=(keys.has('d')?1:0)-(keys.has('a')?1:0)+touchInput.move.x,v=65*dt/Math.max(1,Math.hypot(f,r));let dx=(Math.sin(yaw)*f-Math.cos(yaw)*r)*v,dy=(Math.cos(yaw)*f+Math.sin(yaw)*r)*v;if(pass(x+dx,y))x+=dx;if(pass(x,y+dy))y+=dy;syncActualRoom();camera.position.copy(P(x,y,1.65));camera.lookAt(camera.position.clone().add(new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))))}if(!contextLost){try{renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,$('stage').clientWidth,$('stage').clientHeight);renderer.render(scene,camera);if(now-lastStats>1500){lastStats=now;$('qualityStatus').textContent=(detailHigh?'Alta':'Normal')+' · '+renderer.info.render.triangles.toLocaleString('es-ES')+' triángulos/frame';}}catch(e){notice.textContent='Error de renderizado: '+(e.message||e);notice.style.display='block';console.error(e);}}map()});
 </script><script>window.addEventListener('error',e=>{let f=document.getElementById('fallback');if(f){f.style.display='block';f.textContent='No se pudo iniciar el visor 3D: '+(e.message||'comprueba la conexión y abre el archivo en Chrome o Safari.');}});</script></body></html>
