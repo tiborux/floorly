@@ -14,9 +14,8 @@ function attachJoystick(id,state){
 }
 export function resetTouch(){touchResets.forEach(fn=>fn());}
 attachJoystick('moveJoy',touchInput.move);attachJoystick('lookJoy',touchInput.look);
-function enableTouch(on){resetTouch();document.body.classList.toggle('touch-mode',on);$('touchToggle').textContent=on?'Ocultar joysticks':'Joysticks';$('touchToggle').setAttribute('aria-pressed',String(on));}
+function enableTouch(on){resetTouch();document.body.classList.toggle('touch-mode',on);const b=$('touchToggle');b.classList.toggle('on',on);b.title=on?'Ocultar joysticks':'Mostrar joysticks';b.setAttribute('aria-pressed',String(on));}
 enableTouch(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
 $('touchToggle').onclick=()=>enableTouch(!document.body.classList.contains('touch-mode'));
-$('mobileSettings').onclick=()=>{let open=document.body.classList.toggle('settings-open');$('mobileSettings').setAttribute('aria-expanded',String(open));$('mobileSettings').textContent=open?'Cerrar ajustes':'Ajustes';};
 export function touchLabels(aerial){resetTouch();$('moveLabel').textContent=aerial?'ZOOM / GIRAR':'MOVER';$('lookLabel').textContent=aerial?'GIRAR / ZOOM':'MIRAR';}
 window.addEventListener('blur',resetTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch();});window.addEventListener('orientationchange',resetTouch);

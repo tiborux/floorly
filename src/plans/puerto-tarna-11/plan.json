@@ -5,6 +5,7 @@
  "title": "Vivienda V27.7",
  "subtitle": "78,04 m² útiles (dato original) · encuentros y marcos corregidos · geometría provisional",
  "infoTitle": "Medidas de referencia del PDF",
+ "areas": { "usable": 78.04 },
  "info": ["Bocetto · opción 2 · escala 1:50", "Geometría 3D aún provisional"],
  "source": {
   "url": "https://www.idealista.com/pro/pisojose233gmailcom/inmueble/112842475/"
@@ -481,7 +482,7 @@
    "y": 460,
    "z": 2.1,
    "color": "#f0e2d0",
-   "intensity": 1.8,
+   "intensity": 0,
    "nightIntensity": 0.4,
    "distance": 3.3
   },

@@ -15,8 +15,39 @@ scene.add(architecture, upper, furniture, exterior);
 export const walls = []; // [x, y, X, Y, thickness]
 export const obs = []; // [x, y, w, d]
 
+const roots = [architecture, upper, furniture, exterior];
+/** Materials created once per page (the shared library); `clearScene` must not dispose them. */
+export const sharedMaterials = new Set();
+
+function disposeMaterial(m) {
+  if (sharedMaterials.has(m)) return;
+  for (const k of ['map', 'bumpMap', 'roughnessMap', 'emissiveMap']) {
+    const t = m[k];
+    if (t && !t.userData.shared) t.dispose();
+  }
+  m.dispose();
+}
+
+/** Removes everything the current plan added (meshes, lights) and frees its GPU resources. */
+export function clearScene() {
+  for (const root of roots) {
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.geometry.dispose();
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) disposeMaterial(m);
+    });
+    root.clear();
+  }
+  for (const child of [...scene.children]) {
+    if (roots.includes(child)) continue;
+    child.shadow?.map?.dispose();
+    scene.remove(child);
+  }
+  upper.visible = exterior.visible = true;
+}
+
 /** Mutable build state. `group` is where the primitives add their meshes. */
-export const ctx = { group: furniture, seed: 123 };
+export const ctx = { group: furniture, seed: 123, detail: 'high', empty: false, /** @type {number[][]} */ fixedObs: [] };
 
 export let S = 0.019;
 export let H = 2.55;
@@ -26,13 +57,15 @@ export function setScale(s) {
   S = s;
 }
 
-export function configure(plan) {
+export function configure(plan, detail = 'high') {
+  ctx.detail = detail;
   S = plan.unitCm / 100;
   H = plan.height;
   ctx.seed = 123;
   ctx.group = furniture;
   walls.length = 0;
   obs.length = 0;
+  ctx.fixedObs.length = 0;
 }
 
 /** Plan coordinates (x, y in plan units, z in metres) to a three.js vector. */

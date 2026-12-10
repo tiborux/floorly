@@ -39,8 +39,13 @@ first match wins, `null` = unbounded) and otherwise from each room's `polygon`; 
 
 `furniture[]` items are axis-aligned footprints (`x, y` = top-left corner, `w`, `d` in plan units, `h`, `z` in metres):
 
-`box`, `table`, `bed`, `rug`, `sofa`, `desk`, `chair`, `cabinet`, `wardrobe`, `shelf`, `plant`, `pendant`.
+`box`, `table`, `bed`, `daybed` (`style`: `walnut`/`oak`, with a hidden pull-out trundle), `diningTable` (round, `x`/`y` = centre, `r` = radius), `bookcase`, `rug`, `sofa`, `desk`, `chair`, `cabinet`, `wardrobe`, `shelf`, `plant`, `pendant`.
 Solid pieces register collision automatically. See `demo-estudio/plan.json` for a complete example.
+
+## Level of detail
+
+`"detail": "low"` in plan.json makes the plan open in "maqueta" mode by default (about a third of the triangles: fewer
+curve segments, no individual keys or book rows). The viewer's *Detalle* selector overrides it and remembers the choice.
 
 ## Lighting
 

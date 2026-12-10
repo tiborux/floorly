@@ -21,7 +21,8 @@
         "width": { "type": "number", "exclusiveMinimum": 0 },
         "thickness": { "type": "number", "exclusiveMinimum": 0 },
         "radiator": { "$ref": "#/definitions/point", "description": "Windows: [dx, dy] offset of a radiator strip under the window" },
-        "blind": { "type": "boolean", "description": "Windows: roller-blind housing above" }
+        "blind": { "type": "boolean", "description": "Windows: roller-blind housing above" },
+        "leaf": { "type": "boolean", "description": "Doors: draw a closed oak door leaf with a handle; it blocks the passage (front door)" }
       }
     },
     "wall": {
@@ -43,6 +44,7 @@
         "id": { "type": "integer", "minimum": 0 },
         "name": { "type": "string" },
         "description": { "type": "string" },
+        "area": { "type": "number", "description": "m² printed in the listing; otherwise computed from the polygon" },
         "polygon": { "type": "array", "minItems": 3, "items": { "$ref": "#/definitions/point" } },
         "spawn": {
           "type": "object", "required": ["x", "y", "yaw"], "additionalProperties": false,
@@ -54,11 +56,12 @@
       "type": "object",
       "required": ["type", "x", "y"],
       "properties": {
-        "type": { "enum": ["box", "cabinet", "wardrobe", "shelf", "desk", "chair", "sofa", "plant", "pendant", "rug", "table", "bed"] },
+        "type": { "enum": ["box", "cabinet", "wardrobe", "shelf", "desk", "chair", "sofa", "plant", "pendant", "rug", "table", "bed", "diningTable", "daybed", "bookcase"] },
         "x": { "type": "number" }, "y": { "type": "number" },
         "w": { "type": "number" }, "d": { "type": "number" }, "h": { "type": "number" }, "z": { "type": "number" },
         "r": { "type": "number" }, "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
-        "side": { "type": "boolean" }, "solid": { "type": "boolean" }
+        "side": { "type": "boolean" }, "solid": { "type": "boolean" },
+        "style": { "enum": ["walnut", "oak"], "description": "daybed only" }
       }
     },
     "action": {
@@ -82,6 +85,7 @@
     "title": { "type": "string" },
     "subtitle": { "type": "string" },
     "infoTitle": { "type": "string" },
+    "areas": { "type": "object", "additionalProperties": false, "properties": { "usable": { "type": "number" }, "built": { "type": "number" } } },
     "info": { "type": "array", "items": { "type": "string" } },
     "source": {
       "type": "object", "additionalProperties": false,

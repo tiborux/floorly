@@ -50,8 +50,9 @@ export function soft(x, y, w, d, z, h, m, r = 0.06, solid = false) {
   let B = [(w * S) / 2, h / 2, (d * S) / 2];
   r = Math.max(0, Math.min(r, ...B));
   const large = Math.max(...B) > 0.22 && r > 0.009,
-    seg = large ? 24 : 12,
-    edge = large ? 8 : 4;
+    low = ctx.detail === 'low',
+    seg = low ? (large ? 10 : 4) : large ? 24 : 12,
+    edge = low ? (large ? 3 : 1) : large ? 8 : 4;
   let geo = new T.BoxGeometry(w * S, h, d * S, seg, seg, seg),
     p = geo.attributes.position,
     n = geo.attributes.normal;
@@ -85,8 +86,8 @@ export function cylinder(x, y, r, z, h, m, ry = r) {
       r * S,
       r * S,
       h,
-      r >= 5 ? 96 : r >= 1.8 ? 64 : 32,
-      Math.max(1, Math.min(5, Math.ceil(h / 0.35))),
+      ctx.detail === 'low' ? (r >= 5 ? 32 : 12) : r >= 5 ? 96 : r >= 1.8 ? 64 : 32,
+      ctx.detail === 'low' ? 1 : Math.max(1, Math.min(5, Math.ceil(h / 0.35))),
     ),
     m,
     x,
@@ -122,7 +123,7 @@ export function seam(x, y, w, d, z, m) {
   return tube(pts, 0.0024, m);
 }
 export function vessel(x, y, w, d, z, h, m, oval = false) {
-  const N = 160,
+  const N = ctx.detail === 'low' ? 48 : 160,
     pos = [],
     inds = [];
   const profile = [
@@ -210,7 +211,8 @@ export function contactShadow(x, y, w, d, strength = 0.19) {
   o.receiveShadow = false;
 }
 export function pillow(x, y, w, d, z, h, m, tilt = 0) {
-  const g = new T.BoxGeometry(w * S, h, d * S, 48, 20, 48),
+  const low = ctx.detail === 'low',
+    g = new T.BoxGeometry(w * S, h, d * S, ...(low ? [16, 8, 16] : [48, 20, 48])),
     p = g.attributes.position;
   const B = [(w * S) / 2, h / 2, (d * S) / 2];
   const r = Math.min(h * 0.42, 0.09, B[0] * 0.4, B[2] * 0.4);
@@ -232,8 +234,9 @@ export function pillow(x, y, w, d, z, h, m, tilt = 0) {
   return o;
 }
 export function textileDrape(x, y, w, d, z, m, drop = 0.2) {
-  const nx = 64,
-    ny = 76,
+  const low = ctx.detail === 'low',
+    nx = low ? 24 : 64,
+    ny = low ? 28 : 76,
     positions = [],
     uv = [],
     idx = [];

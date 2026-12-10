@@ -2,7 +2,8 @@
 import * as T from 'three';
 import { ctx, architecture, upper, furniture, walls as collisionWalls, S, H } from './ctx.js';
 import { box, line } from './primitives.js';
-import { mat, woodtex, white, beige, oak, ceramic, glass } from './materials.js';
+import { pointInPolygon } from './plan.js';
+import { mat, woodtex, white, beige, oak, ceramic, glass, metal } from './materials.js';
 
 function wall(x, y, X, Y, t = 8) {
   ctx.group = architecture; line(x, y, X, Y, 0, 0.2, white, t);
@@ -17,13 +18,19 @@ function wall(x, y, X, Y, t = 8) {
 }
 
 // Jambs are recessed slightly into their host walls and sized to the actual partition thickness.
-function door(x, y, X, Y, t = 8) {
+function door(x, y, X, Y, t = 8, leaf = false, unitCm = 1) {
   ctx.group = upper;
   const dx = X - x, dy = Y - y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
   line(x - ux * 0.16, y - uy * 0.16, X + ux * 0.16, Y + uy * 0.16, 2.08, H - 2.08, white, t);
   line(x, y, X, Y, 2.04, 0.04, oak, t + 0.4);
   line(x - ux * 0.16, y - uy * 0.16, x + ux * 0.72, y + uy * 0.72, 0, 2.04, white, t + 0.4);
   line(X - ux * 0.72, Y - uy * 0.72, X + ux * 0.16, Y + uy * 0.16, 0, 2.04, white, t + 0.4);
+  if (leaf) { // closed door: oak leaf + handle on both faces; it blocks like a wall
+    const cm = 1 / unitCm, lt = 5.5 * cm;
+    line(x, y, X, Y, 0, 2.04, oak, lt);
+    line(X - ux * 15 * cm, Y - uy * 15 * cm, X - ux * 7 * cm, Y - uy * 7 * cm, 1.0, 0.025, metal, lt + 6 * cm);
+    collisionWalls.push([x, y, X, Y, lt]);
+  }
   ctx.group = furniture;
 }
 
@@ -47,11 +54,17 @@ function win(x, y, X, Y, rx = 0, ry = 0) {
     }
 }
 
-/** Roller-blind housing above a window, on the room side. */
-function blind(s) {
-  const mx = (s.x + s.X) / 2;
-  const ox = (mx < 200 ? 1 : 0) * 7, oy = (mx >= 200 ? 1 : 0) * 7;
-  line(s.x + ox, s.y + oy, s.X + ox, s.Y + oy, 2.18, 0.13, white, 5);
+/** Roller-blind housing above a window, shifted 13 cm towards the room side (the side that lies inside the outline). */
+function blind(s, plan) {
+  const off = 13.3 / plan.unitCm;
+  // shifts along x for mostly vertical walls and along y for mostly horizontal ones (same as the original flat)
+  const vertical = Math.abs(s.X - s.x) < Math.abs(s.Y - s.y);
+  let nx = vertical ? 1 : 0, ny = vertical ? 0 : 1;
+  const mx = (s.x + s.X) / 2, my = (s.y + s.Y) / 2;
+  if (!pointInPolygon(mx + nx * (off + 2), my + ny * (off + 2), plan.outline)) { nx = -nx; ny = -ny; }
+  ctx.group = upper; // up in the ceiling zone: hidden together with the roof in the aerial view instead of floating there
+  line(s.x + nx * off, s.y + ny * off, s.X + nx * off, s.Y + ny * off, 2.18, 0.13, white, 5);
+  ctx.group = furniture;
 }
 
 function shapeFromOutline(outline) {
@@ -87,11 +100,11 @@ export function buildArchitecture(plan) {
 
   for (const s of plan.segments) {
     if (s.type === 'wall') wall(s.x, s.y, s.X, s.Y, s.t);
-    else if (s.type === 'door') door(s.x, s.y, s.X, s.Y, s.t);
+    else if (s.type === 'door') door(s.x, s.y, s.X, s.Y, s.t, s.leaf, plan.unitCm);
     else {
       const [rx, ry] = s.radiator ?? [0, 0];
       win(s.x, s.y, s.X, s.Y, rx, ry);
     }
   }
-  for (const s of plan.segments) if (s.type === 'window' && s.blind) blind(s);
+  for (const s of plan.segments) if (s.type === 'window' && s.blind) blind(s, plan);
 }

@@ -1,8 +1,8 @@
 // Reusable, parametric furniture. Each piece adds meshes to `ctx.group` and (when solid) pushes a collision box.
 // Coordinates: x, y in plan units, z / heights in metres.
 import * as T from 'three';
-import { ctx, S, H, obs, rnd, upper, furniture } from './ctx.js';
-import { mesh, box, soft, cylinder, line, tube, seam } from './primitives.js';
+import { ctx, S, H, P, obs, rnd, upper, furniture } from './ctx.js';
+import { mesh, box, soft, cylinder, line, tube, seam, pillow } from './primitives.js';
 import { mat, oak, black, metal, sage, beige, glow, fabric } from './materials.js';
 
 export function cabinet(x, y, w, d, h, side = false) {
@@ -25,7 +25,7 @@ export function shelf(x, y, w, d) {
   for (let yy of [y, y + d - 2]) box(x, yy, w, 2, 0, 2, oak);
   for (let z = 0.12; z < 2; z += 0.35) {
     box(x, y, w, d, z, 0.035, oak);
-    for (let j = 4; j < d - 4; j += 4)
+    for (let j = 4; j < d - 4; j += ctx.detail === 'low' ? 8 : 4)
       box(
         x + 1,
         y + j,
@@ -91,8 +91,9 @@ export function desk(x, y, w, d, wallpaper = null) {
   soft(cx - 19, ky - 2, 39, 12, 0.765, 0.006, mat('#656863', 0.95), 0.002);
   soft(kx, ky, kw, 7, 0.771, 0.022, black, 0.008);
   const keymat = mat('#898e90', 0.83);
-  for (let i = 0; i < 15; i++)
-    for (let j = 0; j < 4; j++) box(kx + 0.7 + i * 1.43, ky + 0.55 + j * 1.48, 1.24, 1.24, 0.793, 0.004, keymat);
+  if (ctx.detail !== 'low')
+    for (let i = 0; i < 15; i++)
+      for (let j = 0; j < 4; j++) box(kx + 0.7 + i * 1.43, ky + 0.55 + j * 1.48, 1.24, 1.24, 0.793, 0.004, keymat);
   box(kx + 7, ky + 6.05, 9, 0.65, 0.793, 0.004, keymat);
   soft(cx + 14, ky + 0.5, 3.8, 6.1, 0.771, 0.038, black, 0.018);
   box(cx + 15.78, ky + 1.5, 0.24, 1.3, 0.809, 0.004, standMat);
@@ -148,7 +149,7 @@ function plantMats() {
 }
 export function plant(x, y, z = 0, r = 5) {
   plantMats();
-  let pot = mesh(
+  mesh(
     new T.CylinderGeometry(r * S * 0.86, r * S * 0.66, 0.17 + r * 0.012, 32),
     potMat,
     x,
@@ -197,4 +198,149 @@ export function pendant(x, y, z = 2.05, r = 9) {
   cylinder(x, y, r, z, 0.17, beige);
   cylinder(x, y, r - 0.8, z - 0.008, 0.01, glow);
   ctx.group = furniture;
+}
+
+/**
+ * Open bookcase with glowing shelf edges, a row of books per shelf and a small plant on top.
+ * @param {{frame?: T.Material, frameDark?: T.Material, books?: T.Material[], accent?: T.Material, plantOnTop?: boolean}} [m]
+ */
+export function bookcase(x, y, w, d, m = {}) {
+  const frame = m.frame ?? oak,
+    frameDark = m.frameDark ?? frame,
+    accent = m.accent ?? metal;
+  const books = m.books ?? ['#b5a58a', '#d7c8ae', '#554f42', '#6c7764', '#994f3d', '#ded8ca'].map((c) => mat(c, 0.92));
+  obs.push([x, y, w, d]);
+  const ht = 2.14;
+  box(x, y, 1.3, d, 0, ht, frameDark);
+  for (let yy of [y, y + d - 1.4]) box(x, yy, w, 1.4, 0, ht, frame);
+  for (let i = 0; i < 6; i++) {
+    let z = 0.12 + i * 0.39;
+    box(x, y, w, d, z, 0.035, frame);
+    if (i > 0) box(x + w - 1.5, y + 1.6, 0.5, d - 3.2, z - 0.01, 0.009, glow);
+    for (let j = 0; j < Math.floor((d - 4) / 2.3); j++) {
+      let yy = y + 2 + j * 2.3,
+        hh = i === 0 ? 0.31 : 0.17 + rnd() * 0.12;
+      box(x + 2, yy, w - 4, 2.1, z + 0.036, hh, books[(j + i * 3) % books.length]);
+      box(x + w - 2.1, yy + 0.15, 0.12, 1.8, z + 0.055 + hh * 0.72, 0.008, accent);
+    }
+  }
+  box(x, y, w, d, 2.14, 0.04, frame);
+  if (m.plantOnTop ?? true) plant(x + w * 0.52, y + d * 0.5, 2.18, 2.1);
+}
+
+function diningChair(x, y, a) {
+  const save = ctx.group;
+  const ch = new T.Group();
+  ch.position.copy(P(x, y, 0));
+  ch.rotation.y = -a;
+  ctx.group.add(ch);
+  ctx.group = ch;
+  for (let i of [-8, 6]) for (let j of [-8, 6]) box(i, j, 2, 2, 0, 0.44, oak);
+  soft(-10, -10, 20, 20, 0.44, 0.08, fabric, 0.028);
+  for (let i of [-9, 7]) box(i, 7, 2, 2, 0.44, 0.42, oak);
+  soft(-10, 6, 20, 4, 0.65, 0.24, fabric, 0.03);
+  ctx.group = save;
+}
+
+/**
+ * Round dining table with chairs and a centrepiece, in two variants: closed (4 chairs) and extended into an oval
+ * (6 chairs). Each variant is its own group; only the closed one is visible.
+ * @returns {[T.Group, T.Group]} [closed, extended]; toggle their `visible` flags to extend the table
+ */
+export function diningTable(cx, cy, { radius = 26.3, extendedRy = 42, chairDistance = 39 } = {}) {
+  const groups = [];
+  for (let k = 0; k < 2; k++) {
+    ctx.group = new T.Group();
+    furniture.add(ctx.group);
+    groups.push(ctx.group);
+    const ry = k ? extendedRy : radius,
+      c = chairDistance;
+    cylinder(cx, cy, radius, 0.73, 0.045, oak, ry);
+    cylinder(cx, cy, 5, 0, 0.73, oak);
+    cylinder(cx, cy, 15, 0, 0.035, oak);
+    const poses = k
+      ? [
+          [0, ry + 14, 0],
+          [0, -ry - 14, Math.PI],
+          [-c, -17, Math.PI / 2],
+          [-c, 17, Math.PI / 2],
+          [c, -17, -Math.PI / 2],
+          [c, 17, -Math.PI / 2],
+        ]
+      : [
+          [0, c, 0],
+          [0, -c, Math.PI],
+          [-c, 0, Math.PI / 2],
+          [c, 0, -Math.PI / 2],
+        ];
+    for (let [a, b, ang] of poses) diningChair(cx + a, cy + b, ang);
+    plant(cx, cy, 0.775, 4.5);
+  }
+  groups[1].visible = false;
+  ctx.group = furniture;
+  return /** @type {[T.Group, T.Group]} */ (groups);
+}
+
+/**
+ * Daybed with a pull-out trundle: a second mattress at the same level, in its own group (hidden by default) so it can
+ * be toggled. Cushions are left to the caller.
+ *  - 'walnut': turned legs and thick end boards (mid-century look)
+ *  - 'oak': low outer rail and head panel on raised soft legs
+ * @param {'walnut'|'oak'} style
+ * @param {{frame: T.Material, legs?: T.Material, cloth: T.Material, seam: T.Material, accent: T.Material}} m
+ * @returns {{trundle: T.Group, obstacle: number[]}} `obstacle` is the (initially parked) collision box of the trundle
+ */
+export function daybed(x, y, w, d, style, m) {
+  obs.push([x, y, w, d]);
+  const walnut = style === 'walnut';
+  const tx = x + w,
+    ty = y,
+    tw = w,
+    td = d;
+  const leg = (xx, yy, ex = 0) =>
+    walnut
+      ? mesh(new T.CylinderGeometry(0.022, 0.012, 0.27, 12), m.legs ?? m.frame, xx + 1, yy + 1, 0.135)
+      : soft(xx, yy, 3, 3, 0.015, 0.31 - ex, m.frame, 0.008);
+  const legXs = (x0) => (walnut ? [x0 + 3, x0 + w - 5] : [x0 + 2, x0 + w - 5]);
+  const legYs = (y0) => (walnut ? [y0 + 4, y0 + d - 6] : [y0 + 2, y0 + d - 5]);
+
+  for (let xx of legXs(x)) for (let yy of legYs(y)) leg(xx, yy);
+  if (walnut) {
+    box(x, y, w, d, 0.265, 0.07, m.frame);
+    box(x + w - 2, y, 2, d, 0.16, 0.11, m.frame);
+    for (let yy of [y, y + d - 1.6]) box(x, yy, w, 1.6, 0.24, 0.14, m.frame);
+    pillow(x + 0.8, y + 1, w - 1.6, d - 2, 0.335, 0.15, m.cloth);
+    seam(x + 2, y + 2, w - 4, d - 4, 0.486, m.seam);
+  } else {
+    box(x, y, w, d, 0.3, 0.058, m.frame);
+    box(x, y, 2.1, d, 0.06, 0.4, m.frame); // head panel
+    box(x + w - 2.1, y, 2.1, d, 0.06, 0.24, m.frame); // low outer rail
+    for (let yy of [y, y + d - 1.8]) box(x, yy, w, 1.8, 0.06, 0.26, m.frame);
+    pillow(x + 1.0, y + 1.3, w - 2.0, d - 2.6, 0.385, 0.145, m.cloth);
+    seam(x + 2.2, y + 2.2, w - 4.4, d - 4.4, 0.53, m.seam);
+  }
+
+  const trundle = new T.Group();
+  furniture.add(trundle);
+  ctx.group = trundle;
+  if (walnut) {
+    box(tx, ty, tw, td, 0.265, 0.07, m.frame);
+    pillow(tx + 0.8, ty + 1, tw - 1.6, td - 2, 0.335, 0.15, m.cloth);
+    seam(tx + 2, ty + 2, tw - 4, td - 4, 0.486, m.seam);
+    for (let xx of legXs(tx)) for (let yy of legYs(ty)) leg(xx, yy);
+    box(tx + tw - 0.8, ty, 0.8, td, 0.21, 0.115, m.frame);
+    box(tx + tw, ty + td / 2 - 2, 0.65, 4, 0.245, 0.023, m.accent);
+  } else {
+    box(tx, ty, tw, td, 0.3, 0.058, m.frame);
+    pillow(tx + 1, ty + 1.3, tw - 2, td - 2.6, 0.385, 0.145, m.cloth);
+    seam(tx + 2.2, ty + 2.2, tw - 4.4, td - 4.4, 0.53, m.seam);
+    for (let xx of legXs(tx)) for (let yy of legYs(ty)) leg(xx, yy, 0.02);
+    box(tx + tw - 2, ty, 2, td, 0.2, 0.09, m.frame);
+    box(tx + tw - 0.25, ty + td / 2 - 2, 0.5, 4, 0.225, 0.025, m.accent);
+  }
+  trundle.visible = false;
+  ctx.group = furniture;
+  const obstacle = [-999, -999, 0, 0];
+  obs.push(obstacle);
+  return { trundle, obstacle };
 }

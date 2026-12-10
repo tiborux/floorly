@@ -41,7 +41,18 @@ import {
   metaltex,
   paintBump,
 } from '../../engine/materials.js';
-import { cabinet, shelf, desk, chair, sofa, plant, pendant } from '../../engine/catalog.js';
+import {
+  cabinet,
+  shelf,
+  desk,
+  chair,
+  sofa,
+  plant,
+  pendant,
+  bookcase,
+  diningTable,
+  daybed,
+} from '../../engine/catalog.js';
 
 /**
  * @param {{changed: () => void}} api  `changed()` must be called after a toggle changes collisions.
@@ -53,8 +64,12 @@ export function build({ changed }) {
   box(141, 485, 349, 12, 2.26, 0.29, white);
   ctx.group = furniture;
   // Recibidor, conservando el diseño V12.
+  // Entrance door: part of the building, so it stays when the flat is emptied (and keeps blocking).
+  ctx.group = architecture;
   box(559, 570, 46, 3, 0, 2.035, oak, true);
+  ctx.fixedObs.push([559, 570, 46, 3]);
   box(595, 568, 7, 1.4, 1.03, 0.024, metal);
+  ctx.group = furniture;
   soft(496, 378, 18, 83, 0.06, 0.81, beige, 0.02, true);
   box(495.5, 377.5, 19, 84, 0.87, 0.035, oak);
   plant(502, 393, 0.91, 4);
@@ -113,16 +128,13 @@ export function build({ changed }) {
       ny = 155,
       nw = 38,
       nd = 100;
-    obs.push([nx, ny, nw, nd]);
-    for (let xx of [nx + 3, nx + nw - 5])
-      for (let yy of [ny + 4, ny + nd - 6]) {
-        mesh(new T.CylinderGeometry(0.022, 0.012, 0.27, 12), walnutDark, xx + 1, yy + 1, 0.135);
-      }
-    box(nx, ny, nw, nd, 0.265, 0.07, walnut);
-    box(nx + nw - 2, ny, 2, nd, 0.16, 0.11, walnut);
-    for (let yy of [ny, ny + nd - 1.6]) box(nx, yy, nw, 1.6, 0.24, 0.14, walnut);
-    pillow(nx + 0.8, ny + 1, nw - 1.6, nd - 2, 0.335, 0.15, linen);
-    seam(nx + 2, ny + 2, nw - 4, nd - 4, 0.486, mat('#c5b69d'));
+    ({ trundle: office1Trundle, obstacle: office1TrundleObstacle } = daybed(nx, ny, nw, nd, 'walnut', {
+      frame: walnut,
+      legs: walnutDark,
+      cloth: linen,
+      seam: mat('#c5b69d'),
+      accent: brass,
+    }));
     for (let [yy, mm] of [
       [160, rustTextile],
       [174, oliveTextile],
@@ -136,25 +148,6 @@ export function build({ changed }) {
       let b = mesh(new T.CylinderGeometry(0.073, 0.073, 0.48, 24), linen, nx + 16, yy, 0.55);
       b.rotation.z = Math.PI / 2;
     }
-    office1Trundle = new T.Group();
-    furniture.add(office1Trundle);
-    ctx.group = office1Trundle;
-    const tx = nx + nw,
-      ty = ny,
-      tw = nw,
-      td = nd;
-    box(tx, ty, tw, td, 0.265, 0.07, walnut);
-    pillow(tx + 0.8, ty + 1, tw - 1.6, td - 2, 0.335, 0.15, linen);
-    seam(tx + 2, ty + 2, tw - 4, td - 4, 0.486, mat('#c5b69d'));
-    for (let xx of [tx + 3, tx + tw - 5])
-      for (let yy of [ty + 4, ty + td - 6])
-        mesh(new T.CylinderGeometry(0.022, 0.012, 0.27, 12), walnutDark, xx + 1, yy + 1, 0.135);
-    box(tx + tw - 0.8, ty, 0.8, td, 0.21, 0.115, walnut);
-    box(tx + tw, ty + td / 2 - 2, 0.65, 4, 0.245, 0.023, brass);
-    office1Trundle.visible = false;
-    ctx.group = furniture;
-    office1TrundleObstacle = [-999, -999, 1, 1];
-    obs.push(office1TrundleObstacle);
     const bookColors = [
       '#b5a58a',
       '#d7c8ae',
@@ -167,27 +160,9 @@ export function build({ changed }) {
       '#766653',
       '#b5b5a6',
     ].map((c) => mat(c, 0.92));
-    function tower(x, y, w, d) {
-      obs.push([x, y, w, d]);
-      const ht = 2.14;
-      box(x, y, 1.3, d, 0, ht, walnutDark);
-      for (let yy of [y, y + d - 1.4]) box(x, yy, w, 1.4, 0, ht, walnut);
-      for (let i = 0; i < 6; i++) {
-        let z = 0.12 + i * 0.39;
-        box(x, y, w, d, z, 0.035, walnut);
-        if (i > 0) box(x + w - 1.5, y + 1.6, 0.5, d - 3.2, z - 0.01, 0.009, glow);
-        for (let j = 0; j < Math.floor((d - 4) / 2.3); j++) {
-          let yy = y + 2 + j * 2.3,
-            hh = i === 0 ? 0.31 : 0.17 + rnd() * 0.12;
-          box(x + 2, yy, w - 4, 2.1, z + 0.036, hh, bookColors[(j + i * 3) % bookColors.length]);
-          box(x + w - 2.1, yy + 0.15, 0.12, 1.8, z + 0.055 + hh * 0.72, 0.008, brass);
-        }
-      }
-      box(x, y, w, d, 2.14, 0.04, walnut);
-      plant(x + w * 0.52, y + d * 0.5, 2.18, 2.1);
-    }
-    tower(132, 112, 20, 39);
-    tower(121, 259, 21, 34);
+    const towerMats = { frame: walnut, frameDark: walnutDark, books: bookColors, accent: brass };
+    bookcase(132, 112, 20, 39, towerMats);
+    bookcase(121, 259, 21, 34, towerMats);
     const dx = 209,
       dy = 110,
       dw = 116,
@@ -547,37 +522,12 @@ export function build({ changed }) {
       ny = 352,
       nw = 47,
       nd = 86;
-    obs.push([nx, ny, nw, nd]);
-    // Main frame
-    for (let xx of [nx + 2, nx + nw - 5])
-      for (let yy of [ny + 2, ny + nd - 5]) soft(xx, yy, 3, 3, 0.015, 0.31, oak, 0.008);
-    box(nx, ny, nw, nd, 0.3, 0.058, oak);
-    // Side and head panels
-    box(nx, ny, 2.1, nd, 0.06, 0.4, oak); // head side near left shelf
-    box(nx + nw - 2.1, ny, 2.1, nd, 0.06, 0.24, oak); // low outer rail
-    for (let yy of [ny, ny + nd - 1.8]) box(nx, yy, nw, 1.8, 0.06, 0.26, oak);
-    // Top mattress / seat
-    pillow(nx + 1.0, ny + 1.3, nw - 2.0, nd - 2.6, 0.385, 0.145, nookCloth);
-    seam(nx + 2.2, ny + 2.2, nw - 4.4, nd - 4.4, 0.53, mat('#c2b19c', 0.95));
-    // Guest extension, same level and length as the primary mattress.
-    office2Trundle = new T.Group();
-    furniture.add(office2Trundle);
-    ctx.group = office2Trundle;
-    const tx = nx + nw,
-      ty = ny,
-      tw = nw,
-      td = nd;
-    box(tx, ty, tw, td, 0.3, 0.058, oak);
-    pillow(tx + 1, ty + 1.3, tw - 2, td - 2.6, 0.385, 0.145, nookCloth);
-    seam(tx + 2.2, ty + 2.2, tw - 4.4, td - 4.4, 0.53, mat('#c2b19c', 0.95));
-    for (let xx of [tx + 2, tx + tw - 5])
-      for (let yy of [ty + 2, ty + td - 5]) soft(xx, yy, 3, 3, 0.015, 0.29, oak, 0.008);
-    box(tx + tw - 2, ty, 2, td, 0.2, 0.09, oak);
-    box(tx + tw - 0.25, ty + td / 2 - 2, 0.5, 4, 0.225, 0.025, metal);
-    office2Trundle.visible = false;
-    ctx.group = furniture;
-    office2BedObstacle = [-999, -999, 0, 0];
-    obs.push(office2BedObstacle);
+    ({ trundle: office2Trundle, obstacle: office2BedObstacle } = daybed(nx, ny, nw, nd, 'oak', {
+      frame: oak,
+      cloth: nookCloth,
+      seam: mat('#c2b19c', 0.95),
+      accent: metal,
+    }));
     // Backrest cushions leaning towards the room in closed/daybed mode.
     for (let [yy, mm, rot] of [
       [357, nookGreen, -0.12],
@@ -917,47 +867,7 @@ export function build({ changed }) {
   textileDrape(384, 122, 71, 86, 0.653, sage, 0.24);
   for (let yy of [84, 213]) for (let zz of [0.16, 0.32]) box(351, yy + 24.7, 22, 0.35, zz, 0.008, mat('#8e816e'));
   soft(390, 207, 75, 40, 0.002, 0.013, mat('#c5b7a5', 1, 0, clothtex), 0.005);
-  const tableGroups = [];
-  function diningChair(x, y, a) {
-    let save = ctx.group;
-    let ch = new T.Group();
-    ch.position.copy(P(x, y, 0));
-    ch.rotation.y = -a;
-    ctx.group.add(ch);
-    ctx.group = ch;
-    for (let i of [-8, 6]) for (let j of [-8, 6]) box(i, j, 2, 2, 0, 0.44, oak);
-    soft(-10, -10, 20, 20, 0.44, 0.08, fabric, 0.028);
-    for (let i of [-9, 7]) box(i, 7, 2, 2, 0.44, 0.42, oak);
-    soft(-10, 6, 20, 4, 0.65, 0.24, fabric, 0.03);
-    ctx.group = save;
-  }
-  for (let k = 0; k < 2; k++) {
-    ctx.group = new T.Group();
-    furniture.add(ctx.group);
-    tableGroups.push(ctx.group);
-    let ry = k ? 42 : 26.3;
-    cylinder(429, 580, 26.3, 0.73, 0.045, oak, ry);
-    cylinder(429, 580, 5, 0, 0.73, oak);
-    cylinder(429, 580, 15, 0, 0.035, oak);
-    let poses = k
-      ? [
-          [0, ry + 14, 0],
-          [0, -ry - 14, Math.PI],
-          [-39, -17, Math.PI / 2],
-          [-39, 17, Math.PI / 2],
-          [39, -17, -Math.PI / 2],
-          [39, 17, -Math.PI / 2],
-        ]
-      : [
-          [0, 39, 0],
-          [0, -39, Math.PI],
-          [-39, 0, Math.PI / 2],
-          [39, 0, -Math.PI / 2],
-        ];
-    for (let [a, b, ang] of poses) diningChair(429 + a, 580 + b, ang);
-    plant(429, 580, 0.775, 4.5);
-  }
-  tableGroups[1].visible = false;
+  const tableGroups = diningTable(429, 580);
   ctx.group = furniture;
   pendant(429, 580, 1.92, 16);
   pendant(239, 580, 2.38, 11);

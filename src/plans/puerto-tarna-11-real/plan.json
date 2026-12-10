@@ -1,0 +1,763 @@
+{
+ "$schema": "../plan.schema.json",
+ "schemaVersion": 1,
+ "id": "puerto-tarna-11-real",
+ "title": "Puerto Tarna 11 · plano real (Idealista)",
+ "subtitle": "Muros, puertas y ventanas calcados del plano publicado, a escala calibrada con las superficies de cada estancia",
+ "infoTitle": "Plano real del anuncio",
+ "info": [
+  "Escala: 81 px/m (superficies del plano y puertas de 90 cm)",
+  "Precisión estimada: unos pocos cm",
+  "Sin cotas escritas en el plano original"
+ ],
+ "source": {
+  "url": "https://www.idealista.com/pro/pisojose233gmailcom/inmueble/112842475/"
+ },
+ "unitCm": 1,
+ "height": 2.55,
+ "outline": [
+  [
+   0.0,
+   0.0
+  ],
+  [
+   946.9,
+   0.0
+  ],
+  [
+   946.9,
+   215.4
+  ],
+  [
+   1167.9,
+   215.4
+  ],
+  [
+   1167.9,
+   867.9
+  ],
+  [
+   806.2,
+   867.9
+  ],
+  [
+   806.2,
+   1011.1
+  ],
+  [
+   516.0,
+   1011.1
+  ],
+  [
+   516.0,
+   867.9
+  ],
+  [
+   173.5,
+   867.9
+  ],
+  [
+   173.5,
+   524.1
+  ],
+  [
+   0.0,
+   524.1
+  ]
+ ],
+ "walls": [
+  {
+   "from": [
+    0.0,
+    0.0
+   ],
+   "to": [
+    946.9,
+    0.0
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    946.9,
+    0.0
+   ],
+   "to": [
+    946.9,
+    215.4
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "door",
+     "at": 23.5,
+     "width": 90.1,
+     "leaf": true
+    }
+   ]
+  },
+  {
+   "from": [
+    946.9,
+    215.4
+   ],
+   "to": [
+    1167.9,
+    215.4
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    1167.9,
+    215.4
+   ],
+   "to": [
+    1167.9,
+    867.9
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    1167.9,
+    867.9
+   ],
+   "to": [
+    806.2,
+    867.9
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "window",
+     "at": 60.5,
+     "width": 211.1,
+     "blind": true
+    }
+   ]
+  },
+  {
+   "from": [
+    806.2,
+    867.9
+   ],
+   "to": [
+    806.2,
+    1011.1
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    806.2,
+    1011.1
+   ],
+   "to": [
+    516.0,
+    1011.1
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "window",
+     "at": 61.7,
+     "width": 132.1,
+     "blind": true
+    }
+   ]
+  },
+  {
+   "from": [
+    516.0,
+    1011.1
+   ],
+   "to": [
+    516.0,
+    867.9
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    516.0,
+    867.9
+   ],
+   "to": [
+    173.5,
+    867.9
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    173.5,
+    867.9
+   ],
+   "to": [
+    173.5,
+    524.1
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "window",
+     "at": 96.3,
+     "width": 130.9,
+     "blind": true
+    }
+   ]
+  },
+  {
+   "from": [
+    173.5,
+    524.1
+   ],
+   "to": [
+    0.0,
+    524.1
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    0.0,
+    524.1
+   ],
+   "to": [
+    0.0,
+    0.0
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "window",
+     "at": 85.8,
+     "width": 130.9,
+     "blind": true
+    },
+    {
+     "type": "window",
+     "at": 340.1,
+     "width": 130.9,
+     "blind": true
+    }
+   ]
+  },
+  {
+   "from": [
+    173.5,
+    0.0
+   ],
+   "to": [
+    173.5,
+    242.0
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "door",
+     "at": 95.1,
+     "width": 77.8
+    }
+   ]
+  },
+  {
+   "from": [
+    0.0,
+    242.0
+   ],
+   "to": [
+    532.7,
+    242.0
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    173.5,
+    524.1
+   ],
+   "to": [
+    532.7,
+    524.1
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    532.7,
+    0.0
+   ],
+   "to": [
+    532.7,
+    635.8
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "door",
+     "at": 149.4,
+     "width": 88.9
+    },
+    {
+     "type": "door",
+     "at": 265.4,
+     "width": 90.1
+    },
+    {
+     "type": "door",
+     "at": 532.1,
+     "width": 88.9
+    }
+   ]
+  },
+  {
+   "from": [
+    640.7,
+    0.0
+   ],
+   "to": [
+    640.7,
+    635.8
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "door",
+     "at": 119.8,
+     "width": 90.1
+    },
+    {
+     "type": "door",
+     "at": 270.4,
+     "width": 71.6
+    },
+    {
+     "type": "door",
+     "at": 445.7,
+     "width": 90.1
+    }
+   ]
+  },
+  {
+   "from": [
+    532.7,
+    111.1
+   ],
+   "to": [
+    640.7,
+    111.1
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "door",
+     "at": 16.7,
+     "width": 77.8
+    }
+   ]
+  },
+  {
+   "from": [
+    640.7,
+    215.4
+   ],
+   "to": [
+    946.9,
+    215.4
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "door",
+     "at": 185.2,
+     "width": 90.1
+    }
+   ]
+  },
+  {
+   "from": [
+    806.2,
+    215.4
+   ],
+   "to": [
+    806.2,
+    867.9
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    640.7,
+    356.2
+   ],
+   "to": [
+    806.2,
+    356.2
+   ],
+   "thickness": 11
+  },
+  {
+   "from": [
+    516.0,
+    635.8
+   ],
+   "to": [
+    806.2,
+    635.8
+   ],
+   "thickness": 11,
+   "openings": [
+    {
+     "type": "door",
+     "at": 24.7,
+     "width": 88.9
+    }
+   ]
+  },
+  {
+   "from": [
+    516.0,
+    635.8
+   ],
+   "to": [
+    516.0,
+    867.9
+   ],
+   "thickness": 11
+  }
+ ],
+ "rooms": [
+  {
+   "id": 0,
+   "name": "Recibidor",
+   "description": "Recibidor · 6 m²",
+   "area": 6,
+   "polygon": [
+    [
+     640.7,
+     0.0
+    ],
+    [
+     946.9,
+     0.0
+    ],
+    [
+     946.9,
+     215.4
+    ],
+    [
+     640.7,
+     215.4
+    ]
+   ],
+   "spawn": {
+    "x": 867.9,
+    "y": 71.6,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 1,
+   "name": "Salón",
+   "description": "Salón · 21,5 m²",
+   "area": 21.5,
+   "polygon": [
+    [
+     806.2,
+     215.4
+    ],
+    [
+     1167.9,
+     215.4
+    ],
+    [
+     1167.9,
+     867.9
+    ],
+    [
+     806.2,
+     867.9
+    ]
+   ],
+   "spawn": {
+    "x": 867.9,
+    "y": 269.1,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 2,
+   "name": "Pasillo",
+   "description": "Pasillo · 4,9 m²",
+   "area": 4.9,
+   "polygon": [
+    [
+     532.7,
+     111.1
+    ],
+    [
+     640.7,
+     111.1
+    ],
+    [
+     640.7,
+     635.8
+    ],
+    [
+     532.7,
+     635.8
+    ]
+   ],
+   "spawn": {
+    "x": 586.4,
+    "y": 170.4,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 3,
+   "name": "Cocina",
+   "description": "Cocina · 7,85 m²",
+   "area": 7.85,
+   "polygon": [
+    [
+     173.5,
+     0.0
+    ],
+    [
+     532.7,
+     0.0
+    ],
+    [
+     532.7,
+     242.0
+    ],
+    [
+     173.5,
+     242.0
+    ]
+   ],
+   "spawn": {
+    "x": 460.5,
+    "y": 121.0,
+    "yaw": -1.5708
+   }
+  },
+  {
+   "id": 4,
+   "name": "Galería",
+   "description": "Galería · 3,7 m²",
+   "area": 3.7,
+   "polygon": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     173.5,
+     0.0
+    ],
+    [
+     173.5,
+     242.0
+    ],
+    [
+     0.0,
+     242.0
+    ]
+   ],
+   "spawn": {
+    "x": 90.1,
+    "y": 84.0,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 5,
+   "name": "Dormitorio 1",
+   "description": "Dormitorio 1 · 13,7 m²",
+   "area": 13.7,
+   "polygon": [
+    [
+     0.0,
+     242.0
+    ],
+    [
+     532.7,
+     242.0
+    ],
+    [
+     532.7,
+     524.1
+    ],
+    [
+     0.0,
+     524.1
+    ]
+   ],
+   "spawn": {
+    "x": 472.8,
+    "y": 380.2,
+    "yaw": -1.5708
+   }
+  },
+  {
+   "id": 6,
+   "name": "Dormitorio 2",
+   "description": "Dormitorio 2 · 10,9 m²",
+   "area": 10.9,
+   "polygon": [
+    [
+     173.5,
+     524.1
+    ],
+    [
+     532.7,
+     524.1
+    ],
+    [
+     532.7,
+     635.8
+    ],
+    [
+     516.0,
+     635.8
+    ],
+    [
+     516.0,
+     867.9
+    ],
+    [
+     173.5,
+     867.9
+    ]
+   ],
+   "spawn": {
+    "x": 472.8,
+    "y": 577.8,
+    "yaw": -1.5708
+   }
+  },
+  {
+   "id": 7,
+   "name": "Dormitorio 3",
+   "description": "Dormitorio 3 · 9,85 m²",
+   "area": 9.85,
+   "polygon": [
+    [
+     516.0,
+     635.8
+    ],
+    [
+     806.2,
+     635.8
+    ],
+    [
+     806.2,
+     1011.1
+    ],
+    [
+     516.0,
+     1011.1
+    ]
+   ],
+   "spawn": {
+    "x": 584.0,
+    "y": 701.2,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 8,
+   "name": "Baño",
+   "description": "Baño · 4,1 m²",
+   "area": 4.1,
+   "polygon": [
+    [
+     640.7,
+     356.2
+    ],
+    [
+     806.2,
+     356.2
+    ],
+    [
+     806.2,
+     635.8
+    ],
+    [
+     640.7,
+     635.8
+    ]
+   ],
+   "spawn": {
+    "x": 670.4,
+    "y": 429.6,
+    "yaw": 1.5708
+   }
+  },
+  {
+   "id": 9,
+   "name": "Aseo",
+   "description": "Aseo · 2 m²",
+   "area": 2,
+   "polygon": [
+    [
+     640.7,
+     215.4
+    ],
+    [
+     806.2,
+     215.4
+    ],
+    [
+     806.2,
+     356.2
+    ],
+    [
+     640.7,
+     356.2
+    ]
+   ],
+   "spawn": {
+    "x": 670.4,
+    "y": 269.1,
+    "yaw": 1.5708
+   }
+  },
+  {
+   "id": 10,
+   "name": "Despensa",
+   "description": "Despensa · 1 m²",
+   "area": 1,
+   "polygon": [
+    [
+     532.7,
+     0.0
+    ],
+    [
+     640.7,
+     0.0
+    ],
+    [
+     640.7,
+     111.1
+    ],
+    [
+     532.7,
+     111.1
+    ]
+   ],
+   "spawn": {
+    "x": 586.4,
+    "y": 34.6,
+    "yaw": 0
+   }
+  }
+ ],
+ "defaultRoom": 0,
+ "startRoom": 0,
+ "furniture": []
+}

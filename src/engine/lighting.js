@@ -1,3 +1,4 @@
+// @ts-check
 // Daylight (hemisphere + sun + window spots) and artificial lamps, driven by plan.lighting.
 import * as T from 'three';
 import { scene, P, S } from './ctx.js';
@@ -37,8 +38,8 @@ export function createLighting(plan) {
 
   const hemi = new T.HemisphereLight('#e8eff7', '#b5a28d', hemiCfg.day);
   const sun = new T.DirectionalLight('#fff0d9', sunCfg.intensity);
-  sun.position.set(...sunCfg.position);
-  sun.target.position.set(...sunCfg.target);
+  sun.position.set(...(/** @type {[number, number, number]} */ (sunCfg.position)));
+  sun.target.position.set(...(/** @type {[number, number, number]} */ (sunCfg.target)));
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   const e = sunCfg.shadowExtent;
@@ -82,7 +83,7 @@ export function createLighting(plan) {
       for (const [l, v] of daylights) l.intensity = night ? 0 : v;
       for (const [l, v] of lamps) l.intensity = lampsOn ? v : 0;
       glow.emissiveIntensity = lampsOn ? 0.48 : 0;
-      scene.background.set(night ? '#263040' : '#c7d7de');
+      /** @type {T.Color} */ (scene.background).set(night ? '#263040' : '#c7d7de');
       scene.environmentIntensity = night ? 0.12 : 0.28;
     },
   };
