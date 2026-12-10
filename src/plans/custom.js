@@ -81,3 +81,47 @@ export function checkPlan(/** @type {any} */ p) {
   if (!Array.isArray(p.rooms) || !p.rooms.length) return 'Faltan las estancias (rooms).';
   return null;
 }
+
+// Edits made to the plans that ship with the viewer are kept as an "override" next to the original, so they survive reloads.
+const overrideKey = (/** @type {string} */ id) => `visor-viviendas:cambios:${id}`;
+
+export function getOverride(/** @type {string} */ id) {
+  try {
+    return JSON.parse(localStorage.getItem(overrideKey(id)) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+export function saveOverride(/** @type {string} */ id, /** @type {any} */ raw) {
+  try {
+    localStorage.setItem(overrideKey(id), JSON.stringify(raw));
+  } catch {
+    /* storage full or blocked: the edit simply lives until the page is closed */
+  }
+}
+
+export function clearOverride(/** @type {string} */ id) {
+  localStorage.removeItem(overrideKey(id));
+}
+
+// Shipped plans cannot be deleted (they are part of the project), but they can be hidden from the selector.
+const HIDDEN = 'visor-viviendas:ocultos';
+
+/** @returns {string[]} */
+export function hiddenPlans() {
+  try {
+    const list = JSON.parse(localStorage.getItem(HIDDEN) ?? '[]');
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+export function hidePlan(/** @type {string} */ id) {
+  localStorage.setItem(HIDDEN, JSON.stringify([...new Set([...hiddenPlans(), id])]));
+}
+
+export function restoreHiddenPlans() {
+  localStorage.removeItem(HIDDEN);
+}

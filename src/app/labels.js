@@ -57,7 +57,8 @@ export function createRoomLabels(container, camera) {
         const small = m.area < 2.6; // too little space for a name and cotas
         const narrow = !small && !!m.size && Math.min(...m.size) < 1.2; // corridors: name and area share one line to stay short
         const areaText = `${m.area.toLocaleString('es-ES', { maximumFractionDigits: 2 })} m²`;
-        if (!small && !narrow) el.append(Object.assign(document.createElement('b'), { textContent: room.name }));
+        if (small) el.classList.add('compact'); // tiny rooms keep their name, in a smaller label
+        if (!narrow) el.append(Object.assign(document.createElement('b'), { textContent: room.name }));
         el.append(Object.assign(document.createElement('span'), { className: 'area', textContent: narrow ? `${room.name} · ${areaText}` : areaText }));
         if (!small && m.size) el.append(Object.assign(document.createElement('i'), { textContent: `${fmt(m.size[0], 2)} × ${fmt(m.size[1], 2)} m` }));
         container.append(el);

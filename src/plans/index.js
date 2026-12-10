@@ -3,7 +3,7 @@
 // @ts-check
 /** @typedef {{build: (api: {changed: () => void}) => import('../engine/types.js').PlanModule}} PlanBuilder */
 
-import { customPlans } from './custom.js';
+import { customPlans, getOverride, hiddenPlans } from './custom.js';
 
 /** @type {Record<string, any>} */
 const jsons = import.meta.glob('./*/plan.json', { eager: true, import: 'default' });
@@ -19,14 +19,16 @@ export const plans = Object.entries(jsons)
 /** Shipped plans plus the ones the user created or imported. */
 export function allPlans() {
   const mine = customPlans().map((json) => ({ id: json.id, title: json.title ?? json.id, json, custom: true }));
-  return [...plans.map((p) => ({ ...p, custom: false })), ...mine];
+  const hidden = hiddenPlans();
+  return [...plans.filter((p) => !hidden.includes(p.id)).map((p) => ({ ...p, custom: false })), ...mine];
 }
 
 export const DEFAULT_PLAN = 'puerto-tarna-11';
 
-/** @returns {Promise<{id: string, raw: any, module: PlanBuilder | null}>} */
+/** @returns {Promise<{id: string, raw: any, original: any, module: PlanBuilder | null}>} `raw` includes the user's saved edits, `original` does not */
 export async function loadPlan(id) {
   const entry = allPlans().find((p) => p.id === id) ?? plans.find((p) => p.id === DEFAULT_PLAN) ?? plans[0];
   const load = modules[`./${entry.id}/furniture.js`]; // custom plans have no module
-  return { id: entry.id, raw: entry.json, module: load ? /** @type {PlanBuilder} */ (await load()) : null };
+  const saved = /** @type {any} */ (entry).custom ? null : getOverride(entry.id);
+  return { id: entry.id, raw: saved ?? entry.json, original: entry.json, module: load ? /** @type {PlanBuilder} */ (await load()) : null };
 }

@@ -7,7 +7,7 @@ import { buildScene } from '../engine/loader.js';
 import { optimizeStatic, cullDetail } from '../engine/optimize.js';
 import { touchInput, touchLabels } from '../engine/touch.js';
 import { allPlans, loadPlan, DEFAULT_PLAN } from '../plans/index.js';
-import { saveCustomPlan, deleteCustomPlan, isCustom } from '../plans/custom.js';
+import { saveCustomPlan, deleteCustomPlan, isCustom, saveOverride, clearOverride, getOverride, hidePlan } from '../plans/custom.js';
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
 import { createRoomLabels } from './labels.js';
@@ -28,7 +28,9 @@ export class Viewer {
   /** @type {(x: number, y: number) => number} */ roomAt;
   /** @type {Map<number, import('../engine/types.js').Room>} */ rooms = new Map();
   planId = '';
-  /** @type {{id: string, raw: any, module: any}} */ loaded;
+  /** @type {{id: string, raw: any, original: any, module: any}} */ loaded;
+  /** The plan JSON being shown right now (the loaded one plus the edits of this session). */
+  raw;
 
   constructor() {
     this.renderer = new T.WebGLRenderer({ antialias: true });
@@ -80,6 +82,7 @@ export class Viewer {
     this.hud.showMessage('Construyendo vivienda…');
     const loaded = await loadPlan(id);
     this.loaded = loaded;
+    this.raw = loaded.raw;
     this.editor?.stop();
     this.#install(loaded.raw);
     const st = this.st;
@@ -100,21 +103,43 @@ export class Viewer {
     this.editor.start();
   }
 
-  /** Deletes the open plan if it is one of the user's own, and goes back to the default one. */
+  /** Deletes the open plan (own plans) or hides it from the list (shipped plans), and opens another one. */
   async deletePlan() {
-    if (!isCustom(this.planId)) return;
-    deleteCustomPlan(this.planId);
+    if (isCustom(this.planId)) deleteCustomPlan(this.planId);
+    else if (allPlans().length > 1) hidePlan(this.planId); // shipped plans are only hidden from the list
+    else return;
     this.hud.setPlanList(allPlans());
-    await this.open(DEFAULT_PLAN);
+    const rest = allPlans();
+    await this.open((rest.find((p) => p.id === DEFAULT_PLAN) ?? rest[0]).id);
   }
 
   /** Keeps the user's own plans up to date while they are being edited. */
   persist(raw) {
     if (isCustom(this.planId)) saveCustomPlan(raw);
+    else saveOverride(this.planId, raw);
+    this.hud.updateDeleteButton(this.planId);
+  }
+
+  /** True when the open plan is a shipped one with saved edits. */
+  hasSavedChanges() {
+    return !isCustom(this.planId) && !!getOverride(this.planId);
+  }
+
+  /** Drops the saved edits of a shipped plan without reopening it (the scene already shows the original). */
+  forgetChanges() {
+    if (!isCustom(this.planId)) clearOverride(this.planId);
+    this.hud.updateDeleteButton(this.planId);
+  }
+
+  /** Throws away the saved edits of a shipped plan and shows the original again. */
+  async discardChanges() {
+    clearOverride(this.planId);
+    await this.open(this.planId);
   }
 
   /** Rebuilds the scene from an edited copy of the plan JSON, keeping camera, aerial view, day/night and empty-house state. */
   rebuild(raw) {
+    this.raw = raw;
     this.#install(raw);
     upper.visible = exterior.visible = !this.st.aerial;
     this.hud.setRoomText(this.rooms.get(this.st.currentRoom) ?? this.rooms.get(this.plan.startRoom));

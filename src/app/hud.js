@@ -3,6 +3,7 @@
 import { ctx } from '../engine/ctx.js';
 import { planAreas } from '../engine/plan.js';
 import { NEW_PLAN, isCustom } from '../plans/custom.js';
+import { allPlans } from '../plans/index.js';
 import { openNewPlanDialog } from './newPlan.js';
 /** DOM lookup; the ids are all defined in index.html, so the element type is deliberately loose. */
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
@@ -15,6 +16,12 @@ function setOn(el, on, title) {
 }
 
 /** @param {import('./viewer.js').Viewer} viewer */
+/** What the trash button does for the open plan. */
+function deleteLabel(viewer) {
+  if (isCustom(viewer.planId)) return 'Borrar este plano';
+  return viewer.hasSavedChanges() ? 'Descartar mis cambios y volver al plano original' : 'Quitar este plano de la lista (se puede restaurar desde «Nuevo plano»)';
+}
+
 export function createHud(viewer) {
   const st = viewer.st;
   let actionButtons = new Map();
@@ -80,21 +87,30 @@ export function createHud(viewer) {
       openNewPlanDialog(viewer);
     } else viewer.open(e.target.value);
   };
-  // Two clicks to delete: the first arms the button (red), the second within 3 s deletes the plan.
-  let armed = 0;
+  // The trash button opens a small confirmation instead of acting right away.
+  const confirmBox = $('delConfirm');
+  const closeConfirm = () => { confirmBox.hidden = true; };
   $('delPlan').onclick = () => {
-    const b = $('delPlan');
-    if (!armed) {
-      b.classList.add('armed');
-      b.title = 'Pulsa otra vez para borrar este plano';
-      armed = window.setTimeout(() => { armed = 0; b.classList.remove('armed'); b.title = 'Borrar este plano'; }, 3000);
-    } else {
-      clearTimeout(armed);
-      armed = 0;
-      b.classList.remove('armed');
-      viewer.deletePlan();
-    }
+    if (!confirmBox.hidden) return closeConfirm();
+    const own = isCustom(viewer.planId), changes = !own && viewer.hasSavedChanges();
+    const title = viewer.plan?.title ?? viewer.planId;
+    $('delText').textContent = own ? `¿Borrar «${title}»? No se puede deshacer.`
+      : changes ? `¿Descartar tus cambios en «${title}» y volver al original?`
+      : `¿Quitar «${title}» de la lista? Podrás restaurarlo desde «Nuevo plano».`;
+    $('delYes').textContent = own ? 'Borrar' : changes ? 'Descartar' : 'Quitar';
+    confirmBox.hidden = false;
+    $('delYes').focus();
   };
+  $('delNo').onclick = closeConfirm;
+  $('delYes').onclick = () => {
+    closeConfirm();
+    if (!isCustom(viewer.planId) && viewer.hasSavedChanges()) viewer.discardChanges();
+    else viewer.deletePlan();
+  };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeConfirm(); });
+  document.addEventListener('pointerdown', (e) => {
+    if (!confirmBox.hidden && !confirmBox.contains(/** @type {Node} */ (e.target)) && !$('delPlan').contains(/** @type {Node} */ (e.target))) closeConfirm();
+  });
   $('full').onclick = async () => {
     const stage = $('stage');
     try {
@@ -118,11 +134,17 @@ export function createHud(viewer) {
     setPlanList(plans) {
       $('plan').replaceChildren(...plans.map((p) => new Option(p.title, p.id)), new Option('＋ Nuevo plano…', NEW_PLAN));
     },
+    /** The trash button: delete (own plans) or discard edits (shipped plans that have saved edits). */
+    updateDeleteButton(planId) {
+      const b = $('delPlan');
+      b.hidden = !(isCustom(planId) || viewer.hasSavedChanges() || allPlans().length > 1);
+      b.title = deleteLabel(viewer);
+      b.setAttribute('aria-label', b.title);
+    },
     /** Called every time a plan has been (re)built. */
     setPlan(plan, plug, planId) {
       $('plan').value = planId;
-      $('delPlan').hidden = !isCustom(planId);
-      $('delPlan').classList.remove('armed');
+      hud.updateDeleteButton(planId);
       document.title = `${plan.title ?? plan.id} · Visor de viviendas`;
       $('subtitle').textContent = plan.subtitle ?? '';
       $('planInfoTitle').textContent = plan.infoTitle ?? 'Medidas de referencia';

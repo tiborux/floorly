@@ -1,7 +1,7 @@
 // @ts-check
 // "Nuevo plano…" dialog: generates a blank rectangular dwelling from its size, or imports an exported plan.json.
 import { allPlans } from '../plans/index.js';
-import { blankPlan, checkPlan, freshId } from '../plans/custom.js';
+import { blankPlan, checkPlan, freshId, hiddenPlans, restoreHiddenPlans } from '../plans/custom.js';
 
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
 let wired = false;
@@ -23,6 +23,12 @@ export function openNewPlanDialog(viewer) {
       await viewer.createPlan(blankPlan({ id: freshId(title, ids()), title, width, depth }));
     });
 
+    $('npRestore').onclick = () => {
+      restoreHiddenPlans();
+      viewer.hud.setPlanList(allPlans());
+      viewer.hud.updateDeleteButton(viewer.planId);
+      dlg.close();
+    };
     $('npCancel').onclick = () => dlg.close();
     $('npImport').onclick = () => $('npFile').click();
     $('npFile').onchange = async (e) => {
@@ -44,6 +50,7 @@ export function openNewPlanDialog(viewer) {
     };
   }
   $('npError').textContent = '';
+  $('npRestore').hidden = !hiddenPlans().length;
   dlg.showModal();
   $('npName').select();
 }

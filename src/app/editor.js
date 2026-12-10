@@ -168,7 +168,7 @@ export function createEditor(viewer) {
 
   function refreshButtons() {
     $('editUndo').disabled = history.length === 0;
-    $('editReset').disabled = history.length === 0;
+    $('editReset').disabled = history.length === 0 && !viewer.hasSavedChanges();
   }
 
   /** Commits `next` as the working plan and rebuilds the scene. */
@@ -295,12 +295,13 @@ export function createEditor(viewer) {
   $('editAdd').onclick = () => setAdding(!adding.on);
   $('editUndo').onclick = undo;
   $('editReset').onclick = () => {
-    if (!history.length) return;
+    if (!history.length && !viewer.hasSavedChanges()) return;
     adding.start = adding.end = null;
     history = [];
-    work = splitWalls(viewer.loaded.raw);
+    work = splitWalls(viewer.loaded.original);
     selected = -1;
     rebuild();
+    viewer.forgetChanges(); // shipped plans: the saved edits are dropped as well
     showHighlight();
     describe();
     refreshButtons();
@@ -322,7 +323,7 @@ export function createEditor(viewer) {
       active = true;
       if (!highlight.parent) scene.add(highlight);
       if (!marker.parent) scene.add(marker); // building a scene clears everything that is not part of the plan
-      work = splitWalls(viewer.loaded.raw);
+      work = splitWalls(viewer.raw); // keeps what was already edited, also across leaving and re-entering the editor
       history = [];
       selected = -1;
       if (!viewer.st.aerial) viewer.toggleAerial();

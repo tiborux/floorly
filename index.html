@@ -91,6 +91,11 @@
 
       <div id="roomLabels" hidden></div>
       <canvas id="map" width="180" height="200"></canvas>
+      <div id="delConfirm" class="pill" role="alertdialog" aria-live="polite" hidden>
+        <span id="delText"></span>
+        <button id="delNo" type="button" class="ghost">Cancelar</button>
+        <button id="delYes" type="button" class="danger">Borrar</button>
+      </div>
       <dialog id="newPlanDialog">
         <form id="newPlanForm" method="dialog">
           <h2>Nuevo plano</h2>
@@ -104,6 +109,7 @@
           <div class="actions">
             <button type="button" id="npImport" class="ghost">Importar JSON…</button>
             <input id="npFile" type="file" accept=".json,application/json" hidden />
+            <button type="button" id="npRestore" class="ghost" hidden>Restaurar ocultos</button>
             <span class="grow"></span>
             <button type="button" id="npCancel" class="ghost">Cancelar</button>
             <button type="submit" id="npCreate" class="primary">Crear</button>
