@@ -1,6 +1,6 @@
-# Visor 3D de viviendas
+# Floorly
 
-Recorrido virtual en primera persona (Three.js) de pisos que estamos valorando. Cada vivienda es un
+Recorrido virtual en 3D (Three.js) de pisos que estamos valorando: importa el plano desde una imagen, edítalo y paséate por él. Cada vivienda es un
 `plan.json` con muros, huecos, habitaciones y mobiliario; el motor lo convierte en una escena 3D.
 
 - Piso original: https://www.idealista.com/pro/pisojose233gmailcom/inmueble/112842475/

@@ -145,7 +145,7 @@ export function createHud(viewer) {
     setPlan(plan, plug, planId) {
       $('plan').value = planId;
       hud.updateDeleteButton(planId);
-      document.title = `${plan.title ?? plan.id} · Visor de viviendas`;
+      document.title = `${plan.title ?? plan.id} · Floorly`;
       $('subtitle').textContent = plan.subtitle ?? '';
       $('planInfoTitle').textContent = plan.infoTitle ?? 'Medidas de referencia';
       $('planInfoLines').innerHTML = plan.info.join('<br>');
