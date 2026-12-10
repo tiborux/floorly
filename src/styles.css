@@ -211,3 +211,7 @@ body.touch-mode #contextActions { top: calc(max(12px, env(safe-area-inset-top)) 
 #delConfirm button.danger { background: #ff3b30; border-color: transparent; color: #fff; font-weight: 600; }
 #delConfirm button:last-child { margin-left: auto; }
 #tracePreview { display: block; max-width: 100%; max-height: 220px; margin: 0 auto 12px; border-radius: 10px; background: #fff; object-fit: contain; }
+
+/* ---- brand: "fl" + eyes + "rly" ---- */
+.brand { display: flex; align-items: center; height: 42px; padding: 0 16px; gap: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #e8d5b7; user-select: none; }
+.brand .eyes { height: 0.8em; width: auto; flex: none; margin: 0 0.5px; transform: translateY(0.06em); }
