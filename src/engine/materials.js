@@ -1,9 +1,11 @@
-// PBR material library. Textures live in public/textures as {name}-{color|bump|rough}.jpg.
+// PBR material library. Textures live in public/textures as {name}-{color|bump|rough}.webp.
 import * as T from 'three';
-import { scene } from './ctx.js';
+import { scene, sharedMaterials } from './ctx.js';
 
 const NAMES = ['wood', 'veneer', 'cloth', 'stone', 'leather', 'metal', 'paint'];
 const KINDS = ['color', 'bump', 'rough'];
+// 2048 px maps that also ship a 1024 px version (name@1k.webp) for phones and tablets
+const HAS_HALF = new Set(['cloth-color', 'stone-color', 'veneer-color', 'wood-color', 'wood-bump']);
 
 export const materialMaps = {};
 export const mapsByColor = new Map();
@@ -12,14 +14,14 @@ export const mapsByColor = new Map();
 export let woodtex, veneer, clothtex, stonetex, leathertex, metaltex, paintBump;
 export let white, oak, beige, fabric, sage, stone, metal, black, ceramic, glass, glow;
 
-async function loadMap(renderer, url, srgb) {
+async function loadMap(anisotropy, url, srgb) {
   const img = new Image();
   img.src = url;
   await img.decode();
   const t = new T.Texture(img);
   t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
   t.wrapS = t.wrapT = T.RepeatWrapping;
-  t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+  t.anisotropy = anisotropy;
   t.needsUpdate = true;
   return t;
 }
@@ -40,15 +42,31 @@ export function mat(color, roughness = 0.75, metalness = 0, map = null) {
 }
 
 export async function initMaterials(renderer, baseUrl) {
+  const coarse = matchMedia('(pointer:coarse)').matches;
+  const aniso = Math.min(renderer.capabilities.getMaxAnisotropy(), coarse ? 4 : 8);
+  const file = (name, k) => `${baseUrl}textures/${name}-${k}${coarse && HAS_HALF.has(`${name}-${k}`) ? '@1k' : ''}.webp`;
   await Promise.all(
     NAMES.map(async (name) => {
       const [color, bump, rough] = await Promise.all(
-        KINDS.map((k, i) => loadMap(renderer, `${baseUrl}textures/${name}-${k}.jpg`, i === 0)),
+        KINDS.map((k, i) => loadMap(aniso, file(name, k), i === 0)),
       );
       materialMaps[name] = { color, bump, rough };
     }),
   );
-  for (const [k, v] of Object.entries(materialMaps)) mapsByColor.set(v.color, { ...v, k });
+  createLibrary();
+}
+
+/** Placeholder textures and no GPU: lets tests and tools build a scene in Node. */
+export function initMaterialsHeadless() {
+  for (const name of NAMES) materialMaps[name] = { color: new T.Texture(), bump: new T.Texture(), rough: new T.Texture() };
+  createLibrary();
+}
+
+function createLibrary() {
+  for (const [k, v] of Object.entries(materialMaps)) {
+    mapsByColor.set(v.color, { ...v, k });
+    for (const t of [v.color, v.bump, v.rough]) t.userData.shared = true;
+  }
   ({ color: woodtex } = materialMaps.wood);
   ({ color: veneer } = materialMaps.veneer);
   ({ color: clothtex } = materialMaps.cloth);
@@ -74,6 +92,7 @@ export async function initMaterials(renderer, baseUrl) {
     color: '#e4eff2', transparent: true, opacity: 0.11, roughness: 0.08, metalness: 0, side: T.DoubleSide, depthWrite: false,
   });
   glow = new T.MeshStandardMaterial({ color: '#fff1d2', emissive: '#ffce82', emissiveIntensity: 0.42 });
+  for (const m of [white, oak, beige, fabric, sage, stone, metal, black, ceramic, glass, glow]) sharedMaterials.add(m);
 }
 
 /** Low-energy procedural reflection environment (a grey room with two window patches). */
