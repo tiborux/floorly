@@ -75,7 +75,8 @@
     946.9,
     0.0
    ],
-   "thickness": 11
+   "thickness": 11,
+   "loadBearing": true
   },
   {
    "from": [
@@ -94,7 +95,8 @@
      "width": 90.1,
      "leaf": true
     }
-   ]
+   ],
+   "loadBearing": true
   },
   {
    "from": [
@@ -105,7 +107,8 @@
     1167.9,
     215.4
    ],
-   "thickness": 11
+   "thickness": 11,
+   "loadBearing": true
   },
   {
    "from": [
@@ -116,7 +119,8 @@
     1167.9,
     867.9
    ],
-   "thickness": 11
+   "thickness": 11,
+   "loadBearing": true
   },
   {
    "from": [
@@ -135,7 +139,8 @@
      "width": 211.1,
      "blind": true
     }
-   ]
+   ],
+   "loadBearing": true
   },
   {
    "from": [
@@ -146,7 +151,8 @@
     806.2,
     1011.1
    ],
-   "thickness": 11
+   "thickness": 11,
+   "loadBearing": true
   },
   {
    "from": [
@@ -165,7 +171,8 @@
      "width": 132.1,
      "blind": true
     }
-   ]
+   ],
+   "loadBearing": true
   },
   {
    "from": [
@@ -176,7 +183,8 @@
     516.0,
     867.9
    ],
-   "thickness": 11
+   "thickness": 11,
+   "loadBearing": true
   },
   {
    "from": [
@@ -187,7 +195,8 @@
     173.5,
     867.9
    ],
-   "thickness": 11
+   "thickness": 11,
+   "loadBearing": true
   },
   {
    "from": [
@@ -206,7 +215,8 @@
      "width": 130.9,
      "blind": true
     }
-   ]
+   ],
+   "loadBearing": true
   },
   {
    "from": [
@@ -217,7 +227,8 @@
     0.0,
     524.1
    ],
-   "thickness": 11
+   "thickness": 11,
+   "loadBearing": true
   },
   {
    "from": [
@@ -242,7 +253,8 @@
      "width": 130.9,
      "blind": true
     }
-   ]
+   ],
+   "loadBearing": true
   },
   {
    "from": [

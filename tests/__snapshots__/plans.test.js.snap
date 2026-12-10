@@ -19,6 +19,44 @@ exports[`plans build to a stable scene > demo-estudio 1`] = `
 }
 `;
 
+exports[`plans build to a stable scene > puerto-de-leitariegos-12 1`] = `
+{
+  "bounds": [
+    -0.068,
+    -0,
+    -0.068,
+    11.045,
+    2.55,
+    6.995,
+  ],
+  "collisionHash": 47266340,
+  "meshHash": 1515309421,
+  "meshes": 222,
+  "obs": 0,
+  "triangles": 2652,
+  "walls": 43,
+}
+`;
+
+exports[`plans build to a stable scene > puerto-san-isidro-11 1`] = `
+{
+  "bounds": [
+    -0.068,
+    -0,
+    -0.068,
+    10.805,
+    2.55,
+    8.401,
+  ],
+  "collisionHash": 1594603261,
+  "meshHash": 1658961352,
+  "meshes": 270,
+  "obs": 0,
+  "triangles": 3228,
+  "walls": 53,
+}
+`;
+
 exports[`plans build to a stable scene > puerto-tarna-11 1`] = `
 {
   "bounds": [

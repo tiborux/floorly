@@ -33,6 +33,7 @@
         "from": { "$ref": "#/definitions/point" },
         "to": { "$ref": "#/definitions/point" },
         "thickness": { "type": "number", "exclusiveMinimum": 0 },
+        "loadBearing": { "type": "boolean", "description": "Structural (load-bearing) wall: drawn in orange in the aerial view and the minimap" },
         "openings": { "type": "array", "items": { "$ref": "#/definitions/opening" } }
       }
     },

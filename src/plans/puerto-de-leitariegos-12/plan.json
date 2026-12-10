@@ -1,0 +1,702 @@
+{
+ "$schema": "../plan.schema.json",
+ "schemaVersion": 1,
+ "id": "puerto-de-leitariegos-12",
+ "title": "Puerto de Leitariegos 12 · plano (Idealista)",
+ "subtitle": "Plano trazado a partir de la imagen del anuncio: 11,11 × 7,01 m en total, muros de 13 cm.",
+ "infoTitle": "Medidas de referencia",
+ "info": [
+  "Unidades: centímetros",
+  "Ancho total 11,11 m · fondo 7,01 m",
+  "Superficies útiles de cada estancia según el anuncio"
+ ],
+ "unitCm": 1,
+ "height": 2.5,
+ "outline": [
+  [
+   146.3,
+   0.0
+  ],
+  [
+   1097.7,
+   0.0
+  ],
+  [
+   1097.7,
+   408.5
+  ],
+  [
+   978.9,
+   408.5
+  ],
+  [
+   978.9,
+   692.7
+  ],
+  [
+   0.0,
+   692.7
+  ],
+  [
+   0.0,
+   320.9
+  ],
+  [
+   146.3,
+   320.9
+  ]
+ ],
+ "walls": [
+  {
+   "from": [
+    146.3,
+    0.0
+   ],
+   "to": [
+    1097.7,
+    0.0
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "door",
+     "at": 566.1,
+     "width": 76.3,
+     "leaf": true
+    }
+   ],
+   "loadBearing": true
+  },
+  {
+   "from": [
+    1097.7,
+    0.0
+   ],
+   "to": [
+    1097.7,
+    408.5
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "window",
+     "at": 332.9,
+     "width": 45.9,
+     "blind": true
+    }
+   ],
+   "loadBearing": true
+  },
+  {
+   "from": [
+    1097.7,
+    408.5
+   ],
+   "to": [
+    978.9,
+    408.5
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "window",
+     "at": 35.3,
+     "width": 56.5,
+     "blind": true
+    }
+   ],
+   "loadBearing": true
+  },
+  {
+   "from": [
+    978.9,
+    408.5
+   ],
+   "to": [
+    978.9,
+    692.7
+   ],
+   "thickness": 13,
+   "loadBearing": true
+  },
+  {
+   "from": [
+    978.9,
+    692.7
+   ],
+   "to": [
+    0.0,
+    692.7
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "window",
+     "at": 79.2,
+     "width": 84.8,
+     "blind": true
+    },
+    {
+     "type": "window",
+     "at": 577.5,
+     "width": 84.8,
+     "blind": true
+    }
+   ],
+   "loadBearing": true
+  },
+  {
+   "from": [
+    0.0,
+    692.7
+   ],
+   "to": [
+    0.0,
+    320.9
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "window",
+     "at": 186.6,
+     "width": 88.3,
+     "blind": true
+    }
+   ],
+   "loadBearing": true
+  },
+  {
+   "from": [
+    0.0,
+    320.9
+   ],
+   "to": [
+    146.3,
+    320.9
+   ],
+   "thickness": 13,
+   "loadBearing": true
+  },
+  {
+   "from": [
+    146.3,
+    320.9
+   ],
+   "to": [
+    146.3,
+    0.0
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "window",
+     "at": 90.5,
+     "width": 183.8,
+     "blind": true
+    }
+   ],
+   "loadBearing": true
+  },
+  {
+   "from": [
+    146.3,
+    320.9
+   ],
+   "to": [
+    933.7,
+    320.9
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "door",
+     "at": 248.1,
+     "width": 63.6
+    },
+    {
+     "type": "door",
+     "at": 555.5,
+     "width": 63.6
+    },
+    {
+     "type": "door",
+     "at": 718.1,
+     "width": 63.6
+    }
+   ]
+  },
+  {
+   "from": [
+    682.8,
+    0.0
+   ],
+   "to": [
+    682.8,
+    320.9
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "door",
+     "at": 32.5,
+     "width": 56.5
+    }
+   ]
+  },
+  {
+   "from": [
+    807.2,
+    0.0
+   ],
+   "to": [
+    807.2,
+    320.9
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "door",
+     "at": 12.7,
+     "width": 84.8
+    }
+   ]
+  },
+  {
+   "from": [
+    682.8,
+    116.6
+   ],
+   "to": [
+    807.2,
+    116.6
+   ],
+   "thickness": 13
+  },
+  {
+   "from": [
+    807.2,
+    186.6
+   ],
+   "to": [
+    933.7,
+    186.6
+   ],
+   "thickness": 13
+  },
+  {
+   "from": [
+    933.7,
+    186.6
+   ],
+   "to": [
+    933.7,
+    408.5
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "door",
+     "at": 147.7,
+     "width": 58.7
+    }
+   ]
+  },
+  {
+   "from": [
+    327.2,
+    320.9
+   ],
+   "to": [
+    327.2,
+    408.5
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "door",
+     "at": 7.1,
+     "width": 69.3
+    }
+   ]
+  },
+  {
+   "from": [
+    263.6,
+    408.5
+   ],
+   "to": [
+    978.9,
+    408.5
+   ],
+   "thickness": 13,
+   "openings": [
+    {
+     "type": "door",
+     "at": 77.7,
+     "width": 74.2
+    },
+    {
+     "type": "door",
+     "at": 353.4,
+     "width": 63.6
+    },
+    {
+     "type": "door",
+     "at": 554.8,
+     "width": 67.1
+    }
+   ]
+  },
+  {
+   "from": [
+    263.6,
+    408.5
+   ],
+   "to": [
+    263.6,
+    692.7
+   ],
+   "thickness": 13
+  },
+  {
+   "from": [
+    494.1,
+    408.5
+   ],
+   "to": [
+    494.1,
+    692.7
+   ],
+   "thickness": 13
+  },
+  {
+   "from": [
+    742.8,
+    408.5
+   ],
+   "to": [
+    742.8,
+    692.7
+   ],
+   "thickness": 13
+  }
+ ],
+ "rooms": [
+  {
+   "id": 0,
+   "name": "Salón",
+   "description": "Salón · 5,27 m de largo",
+   "area": 16.28,
+   "polygon": [
+    [
+     146.3,
+     0.0
+    ],
+    [
+     682.8,
+     0.0
+    ],
+    [
+     682.8,
+     320.9
+    ],
+    [
+     146.3,
+     320.9
+    ]
+   ],
+   "spawn": {
+    "x": 412.1,
+    "y": 166.8,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 1,
+   "name": "Recibidor",
+   "description": "Entrada a la vivienda",
+   "area": 1.25,
+   "polygon": [
+    [
+     682.8,
+     0.0
+    ],
+    [
+     807.2,
+     0.0
+    ],
+    [
+     807.2,
+     116.6
+    ],
+    [
+     682.8,
+     116.6
+    ]
+   ],
+   "spawn": {
+    "x": 744.3,
+    "y": 60.8,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 2,
+   "name": "Baño",
+   "description": "Baño con bañera",
+   "area": 2.13,
+   "polygon": [
+    [
+     682.8,
+     116.6
+    ],
+    [
+     807.2,
+     116.6
+    ],
+    [
+     807.2,
+     320.9
+    ],
+    [
+     682.8,
+     320.9
+    ]
+   ],
+   "spawn": {
+    "x": 744.3,
+    "y": 216.3,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 3,
+   "name": "Trastero",
+   "description": "Trastero",
+   "area": 1.37,
+   "polygon": [
+    [
+     807.2,
+     186.6
+    ],
+    [
+     933.7,
+     186.6
+    ],
+    [
+     933.7,
+     320.9
+    ],
+    [
+     807.2,
+     320.9
+    ]
+   ],
+   "spawn": {
+    "x": 871.5,
+    "y": 258.7,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 4,
+   "name": "Cocina",
+   "description": "Cocina con zona de trabajo",
+   "area": 7.61,
+   "polygon": [
+    [
+     807.2,
+     0.0
+    ],
+    [
+     1097.7,
+     0.0
+    ],
+    [
+     1097.7,
+     408.5
+    ],
+    [
+     933.7,
+     408.5
+    ],
+    [
+     933.7,
+     186.6
+    ],
+    [
+     807.2,
+     186.6
+    ]
+   ],
+   "spawn": {
+    "x": 977.5,
+    "y": 110.3,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 5,
+   "name": "Pasillo",
+   "description": "Pasillo de distribución",
+   "area": 4.37,
+   "polygon": [
+    [
+     327.2,
+     320.9
+    ],
+    [
+     933.7,
+     320.9
+    ],
+    [
+     933.7,
+     408.5
+    ],
+    [
+     327.2,
+     408.5
+    ]
+   ],
+   "spawn": {
+    "x": 567.6,
+    "y": 364.7,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 6,
+   "name": "Dormitorio 1",
+   "description": "Dormitorio principal con ventana",
+   "area": 9.66,
+   "polygon": [
+    [
+     0.0,
+     320.9
+    ],
+    [
+     146.3,
+     320.9
+    ],
+    [
+     327.2,
+     320.9
+    ],
+    [
+     327.2,
+     408.5
+    ],
+    [
+     263.6,
+     408.5
+    ],
+    [
+     263.6,
+     692.7
+    ],
+    [
+     0.0,
+     692.7
+    ]
+   ],
+   "spawn": {
+    "x": 136.4,
+    "y": 499.0,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 7,
+   "name": "Dormitorio 2",
+   "description": "Dormitorio · 2,17 m de fachada",
+   "area": 5.96,
+   "polygon": [
+    [
+     263.6,
+     408.5
+    ],
+    [
+     494.1,
+     408.5
+    ],
+    [
+     494.1,
+     692.7
+    ],
+    [
+     263.6,
+     692.7
+    ]
+   ],
+   "spawn": {
+    "x": 376.7,
+    "y": 562.6,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 8,
+   "name": "Dormitorio 3",
+   "description": "Dormitorio · 2,36 m",
+   "area": 6.43,
+   "polygon": [
+    [
+     494.1,
+     408.5
+    ],
+    [
+     742.8,
+     408.5
+    ],
+    [
+     742.8,
+     692.7
+    ],
+    [
+     494.1,
+     692.7
+    ]
+   ],
+   "spawn": {
+    "x": 617.0,
+    "y": 562.6,
+    "yaw": 0
+   }
+  },
+  {
+   "id": 9,
+   "name": "Dormitorio 4",
+   "description": "Dormitorio · 2,25 m",
+   "area": 6.1,
+   "polygon": [
+    [
+     742.8,
+     408.5
+    ],
+    [
+     978.9,
+     408.5
+    ],
+    [
+     978.9,
+     692.7
+    ],
+    [
+     742.8,
+     692.7
+    ]
+   ],
+   "spawn": {
+    "x": 864.4,
+    "y": 562.6,
+    "yaw": 0
+   }
+  }
+ ],
+ "areas": {
+  "usable": 61.16
+ },
+ "defaultRoom": 1,
+ "startRoom": 1,
+ "furniture": []
+}
