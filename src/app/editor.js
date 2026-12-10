@@ -76,12 +76,14 @@ export function createEditor(viewer) {
 
   function describe() {
     const w = work?.walls[selected];
+    $('editBearing').disabled = !w || demolish || adding.on;
+    $('editBearing').classList.toggle('on', !!w?.loadBearing);
     if (demolish) { info.textContent = 'Clic en un muro (en rojo) para tirarlo · los exteriores no · Esc sale'; return; }
     if (adding.on) { info.textContent = 'Clic en el inicio y en el final · Alt = ángulo libre · Esc cancela'; return; }
     if (!w) { info.textContent = 'Arrastra un muro para moverlo · clic en un nombre para renombrar'; return; }
     const { L } = wallFrame(w);
     const n = (w.openings ?? []).length;
-    info.textContent = `${isExterior(work, selected) ? 'Muro exterior (no se puede eliminar)' : 'Muro'} de ${((L * unit()) / 100).toFixed(2).replace('.', ',')} m · ${Math.round(w.thickness * unit())} cm de grosor${n ? ` · ${n} hueco${n > 1 ? 's' : ''}` : ''}`;
+    info.textContent = `${isExterior(work, selected) ? 'Muro exterior (no se puede eliminar)' : 'Muro'}${w.loadBearing ? ' de carga' : ''} de ${((L * unit()) / 100).toFixed(2).replace('.', ',')} m · ${Math.round(w.thickness * unit())} cm de grosor${n ? ` · ${n} hueco${n > 1 ? 's' : ''}` : ''}`;
   }
 
   /** Draws the wall that would be added (green) between the placed corner and the current end. */
@@ -292,6 +294,13 @@ export function createEditor(viewer) {
   });
 
   $('editDemolish').onclick = () => setDemolish(!demolish);
+  $('editBearing').onclick = () => {
+    if (selected < 0 || !work) return;
+    const next = structuredClone(work);
+    if (next.walls[selected].loadBearing) delete next.walls[selected].loadBearing;
+    else next.walls[selected].loadBearing = true;
+    commit(next, true);
+  };
   $('editAdd').onclick = () => setAdding(!adding.on);
   $('editUndo').onclick = undo;
   $('editReset').onclick = () => {

@@ -18,6 +18,7 @@
  * @property {Point} from
  * @property {Point} to
  * @property {number} thickness
+ * @property {boolean} [loadBearing]
  * @property {Opening[]} [openings]
  */
 
@@ -99,6 +100,7 @@
  * @property {number} X
  * @property {number} Y
  * @property {number} t
+ * @property {boolean} [bearing] load-bearing wall
  * @property {Point} [radiator]
  * @property {boolean} [blind]
  * @property {boolean} [leaf]

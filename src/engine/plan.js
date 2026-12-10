@@ -19,13 +19,13 @@ export function resolveSegments(walls) {
       out.push({ x: x0, y: y0, X: x1, Y: y1, ...extra });
     };
     for (const o of [...(w.openings ?? [])].sort((p, q) => p.at - q.at)) {
-      if (o.at - cursor > EPS) piece(cursor, o.at, { type: 'wall', t: w.thickness });
+      if (o.at - cursor > EPS) piece(cursor, o.at, { type: 'wall', t: w.thickness, bearing: w.loadBearing });
       piece(o.at, o.at + o.width, {
         type: o.type, t: o.thickness ?? w.thickness, radiator: o.radiator, blind: o.blind, leaf: o.leaf,
       });
       cursor = o.at + o.width;
     }
-    if (L - cursor > EPS) piece(cursor, L, { type: 'wall', t: w.thickness });
+    if (L - cursor > EPS) piece(cursor, L, { type: 'wall', t: w.thickness, bearing: w.loadBearing });
   }
   return out;
 }
