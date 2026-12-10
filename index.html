@@ -104,15 +104,29 @@
             <label>Ancho (m) <input id="npW" type="number" min="2" max="30" step="0.1" value="8" /></label>
             <label>Fondo (m) <input id="npD" type="number" min="2" max="30" step="0.1" value="6" /></label>
           </div>
-          <p class="note">Se crea una casa rectangular con puerta de entrada y una ventana. Después la editas con el lápiz: añade muros, quita tabiques y renombra las estancias. Se guarda en este navegador.</p>
+          <p class="note">Se crea una casa rectangular con puerta de entrada y una ventana. Después la editas con el lápiz: añade muros, quita tabiques y renombra las estancias. Se guarda en este navegador. «Desde imagen…» traza los muros de una captura del plano y hay que revisarlo.</p>
           <p id="npError" class="error" role="alert"></p>
           <div class="actions">
             <button type="button" id="npImport" class="ghost">Importar JSON…</button>
             <input id="npFile" type="file" accept=".json,application/json" hidden />
+            <button type="button" id="npImage" class="ghost" title="Traza los muros de una captura del plano">Desde imagen…</button>
+            <input id="npImageFile" type="file" accept="image/*" hidden />
             <button type="button" id="npRestore" class="ghost" hidden>Restaurar ocultos</button>
             <span class="grow"></span>
             <button type="button" id="npCancel" class="ghost">Cancelar</button>
             <button type="submit" id="npCreate" class="primary">Crear</button>
+          </div>
+        </form>
+        <form id="traceForm" method="dialog" hidden>
+          <h2>Plano desde imagen</h2>
+          <img id="tracePreview" alt="Imagen del plano" />
+          <label>Ancho total del plano (m) <input id="traceW" type="number" min="2" max="30" step="0.01" placeholder="p. ej. 11,11" /></label>
+          <p class="note">Mide de lado a lado todo el dibujo; si no pone la cota, estímala. Con ella se calcula la escala de todo lo demás.</p>
+          <p id="traceError" class="error" role="alert"></p>
+          <div class="actions">
+            <span class="grow"></span>
+            <button type="button" id="traceCancel" class="ghost">Atrás</button>
+            <button type="submit" id="traceGo" class="primary">Trazar</button>
           </div>
         </form>
       </dialog>

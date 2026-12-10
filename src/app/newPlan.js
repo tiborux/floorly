@@ -1,6 +1,7 @@
 // @ts-check
 // "Nuevo plano…" dialog: generates a blank rectangular dwelling from its size, or imports an exported plan.json.
 import { allPlans } from '../plans/index.js';
+import { traceImage } from '../engine/trace.js';
 import { blankPlan, checkPlan, freshId, hiddenPlans, restoreHiddenPlans } from '../plans/custom.js';
 
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
@@ -31,6 +32,45 @@ export function openNewPlanDialog(viewer) {
     };
     $('npCancel').onclick = () => dlg.close();
     $('npImport').onclick = () => $('npFile').click();
+    /** @type {File | null} */ let picture = null;
+    const step = (/** @type {'form' | 'trace'} */ name) => {
+      $('newPlanForm').hidden = name !== 'form';
+      $('traceForm').hidden = name !== 'trace';
+    };
+    $('npImage').onclick = () => $('npImageFile').click();
+    $('npImageFile').onchange = (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      picture = file;
+      if ($('tracePreview').src) URL.revokeObjectURL($('tracePreview').src);
+      $('tracePreview').src = URL.createObjectURL(file);
+      $('traceError').textContent = '';
+      $('traceW').value = '';
+      step('trace');
+      $('traceW').focus();
+    };
+    $('traceCancel').onclick = () => step('form');
+    $('traceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const widthM = Number($('traceW').value);
+      if (!picture) return;
+      if (!(widthM >= 2 && widthM <= 30)) return void ($('traceError').textContent = 'Pon el ancho total del plano, entre 2 y 30 m.');
+      const title = $('npName').value.trim() || picture.name.replace(/\.[^.]+$/, '');
+      $('traceError').textContent = 'Trazando el plano…';
+      try {
+        const image = await readGray(picture);
+        $('traceError').textContent = 'Leyendo los nombres de las estancias…';
+        const words = await readWords(picture, image.scale);
+        $('traceError').textContent = 'Trazando el plano…';
+        const raw = traceImage(image, { widthM, title, words });
+        raw.id = freshId(title, ids());
+        dlg.close();
+        await viewer.createPlan(raw);
+      } catch (err) {
+        $('traceError').textContent = err instanceof Error ? err.message : 'No se pudo trazar la imagen.';
+      }
+    });
     $('npFile').onchange = async (e) => {
       const file = e.target.files?.[0];
       e.target.value = '';
@@ -49,8 +89,52 @@ export function openNewPlanDialog(viewer) {
       }
     };
   }
+  $('newPlanForm').hidden = false;
+  $('traceForm').hidden = true;
   $('npError').textContent = '';
   $('npRestore').hidden = !hiddenPlans().length;
   dlg.showModal();
   $('npName').select();
+}
+
+/** Decodes an image into grey pixels (transparent areas count as white). */
+async function readGray(/** @type {File} */ file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 2600 / Math.max(bmp.width, bmp.height));
+  const width = Math.round(bmp.width * k), height = Math.round(bmp.height * k);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const c = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d', { willReadFrequently: true }));
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, width, height);
+  c.drawImage(bmp, 0, 0, width, height);
+  const px = c.getImageData(0, 0, width, height).data;
+  const gray = new Uint8Array(width * height);
+  for (let i = 0; i < gray.length; i++) gray[i] = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) | 0;
+  return { gray, width, height, scale: k };
+}
+
+/**
+ * Reads the text of the picture (room names, areas) with OCR, in the coordinates of the traced image.
+ * The OCR engine and its Spanish language data are downloaded on first use; if that fails the plan is traced without names.
+ */
+async function readWords(/** @type {File} */ file, /** @type {number} */ scale) {
+  try {
+    const { createWorker } = await import('tesseract.js');
+    const worker = await createWorker('spa');
+    try {
+      const { data } = await worker.recognize(file, {}, { blocks: true });
+      /** @type {{text: string, x0: number, y0: number, x1: number, y1: number}[]} */ const words = [];
+      for (const b of data.blocks ?? []) for (const p of b.paragraphs) for (const l of p.lines) for (const w of l.words) {
+        words.push({ text: w.text, x0: w.bbox.x0 * scale, y0: w.bbox.y0 * scale, x1: w.bbox.x1 * scale, y1: w.bbox.y1 * scale });
+      }
+      return words;
+    } finally {
+      await worker.terminate();
+    }
+  } catch (err) {
+    console.warn('OCR no disponible, se traza sin nombres', err);
+    return [];
+  }
 }
