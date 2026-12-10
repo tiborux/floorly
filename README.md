@@ -1,4 +1,5 @@
 # Floorly
+<img width="1280" height="640" alt="social-preview" src="https://github.com/user-attachments/assets/946fcd3e-66e8-4150-9fb8-bf19c022545b" />
 
 Recorrido virtual en 3D (Three.js) de pisos que estamos valorando: importa el plano desde una imagen, edítalo y paséate por él. Cada vivienda es un
 `plan.json` con muros, huecos, habitaciones y mobiliario; el motor lo convierte en una escena 3D.
