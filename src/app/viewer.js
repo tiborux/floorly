@@ -13,6 +13,7 @@ import { createMinimap } from './minimap.js';
 import { createRoomLabels } from './labels.js';
 import { createEditor } from './editor.js';
 import { attachInput } from './input.js';
+import { setWindowMarks, showWindowMarks } from './windowMarks.js';
 
 /** @typedef {import('../engine/types.js').Plan} Plan */
 /** @typedef {import('../engine/types.js').PlanModule} PlanModule */
@@ -160,6 +161,7 @@ export class Viewer {
     this.hud.updateEmptyButton(ctx.empty);
     this.minimap.setPlan(this.plan);
     this.labels.setPlan(this.plan);
+    setWindowMarks(this.plan, this.st.aerial);
     this.applyQuality();
     this.shadowsDirty = true;
   }
@@ -181,6 +183,7 @@ export class Viewer {
     st.aerial = !st.aerial;
     if (!st.aerial) this.editor.stop();
     upper.visible = exterior.visible = !st.aerial;
+    showWindowMarks(st.aerial);
     this.hud.updateAerialButton();
     this.hud.setRoomText(this.rooms.get(st.currentRoom));
     touchLabels(st.aerial);

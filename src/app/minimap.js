@@ -43,6 +43,15 @@ export function createMinimap(canvas) {
         mc.lineTo(d, e);
         mc.stroke();
       }
+      for (const s of plan.segments) {
+        if (s.type !== 'window' && !(s.type === 'wall' && s.bearing)) continue;
+        mc.strokeStyle = s.type === 'window' ? '#4aa8ff' : '#ff7a2f';
+        mc.lineWidth = (s.type === 'window' ? 5 : 7) * u;
+        mc.beginPath();
+        mc.moveTo(s.x, s.y);
+        mc.lineTo(s.X, s.Y);
+        mc.stroke();
+      }
       mc.fillStyle = 'rgba(255,255,255,0.3)';
       if (!ctx.empty) {
         for (const [ox, oy, w, d] of obs) if (w > 0 && d > 0) mc.fillRect(ox, oy, w, d);
