@@ -1,0 +1,74 @@
+// @ts-check
+// Top-down minimap. Redraws only when the player moved/turned or the scene changed.
+import { ctx, walls, obs } from '../engine/ctx.js';
+
+export function createMinimap(canvas) {
+  const mc = canvas.getContext('2d');
+  let plan, k = 1, u = 1;
+  let dirty = true, last = '';
+
+  return {
+    canvas,
+    setPlan(p) {
+      plan = p;
+      const b = p.bounds;
+      k = Math.min(168 / (b.maxX - b.minX), 188 / (b.maxY - b.minY));
+      u = 1.9 / p.unitCm; // stroke widths were tuned in the original 1.9 cm units
+      dirty = true;
+    },
+    invalidate() {
+      dirty = true;
+    },
+    /** @param {{x: number, y: number, yaw: number, aerial: boolean}} st */
+    draw(st, plug) {
+      const sig = `${st.x.toFixed(1)},${st.y.toFixed(1)},${st.yaw.toFixed(2)},${st.aerial}`;
+      if (!dirty && sig === last) return;
+      dirty = false;
+      last = sig;
+      const b = plan.bounds;
+      mc.clearRect(0, 0, 180, 200);
+      mc.save();
+      mc.translate(6 - b.minX * k, 6 - b.minY * k);
+      mc.scale(k, k);
+      mc.fillStyle = 'rgba(255,255,255,0.16)';
+      mc.beginPath();
+      plan.outline.forEach(([px, py], i) => (i ? mc.lineTo(px, py) : mc.moveTo(px, py)));
+      mc.closePath();
+      mc.fill();
+      mc.strokeStyle = '#ece9e2';
+      mc.lineWidth = 7 * u;
+      for (const [a, c, d, e] of walls) {
+        mc.beginPath();
+        mc.moveTo(a, c);
+        mc.lineTo(d, e);
+        mc.stroke();
+      }
+      mc.fillStyle = 'rgba(255,255,255,0.3)';
+      if (!ctx.empty) {
+        for (const [ox, oy, w, d] of obs) if (w > 0 && d > 0) mc.fillRect(ox, oy, w, d);
+        plug.drawMap?.(mc);
+      }
+      if (!st.aerial) {
+        // field-of-view cone fading out, plus a dot with a white ring on top
+        const a = Math.PI / 2 - st.yaw, R = 78 * u, half = 0.55;
+        const g = mc.createRadialGradient(st.x, st.y, 0, st.x, st.y, R);
+        g.addColorStop(0, 'rgba(108,194,255,0.85)');
+        g.addColorStop(1, 'rgba(108,194,255,0)');
+        mc.fillStyle = g;
+        mc.beginPath();
+        mc.moveTo(st.x, st.y);
+        mc.arc(st.x, st.y, R, a - half, a + half);
+        mc.closePath();
+        mc.fill();
+        mc.beginPath();
+        mc.arc(st.x, st.y, 10 * u, 0, Math.PI * 2);
+        mc.fillStyle = '#4aa8ff';
+        mc.fill();
+        mc.lineWidth = 4 * u;
+        mc.strokeStyle = '#fff';
+        mc.stroke();
+      }
+      mc.restore();
+    },
+  };
+}

@@ -3,45 +3,136 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#14141a" />
     <title>Visor de viviendas</title>
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <header>
-      <div><h1 id="title">Visor de viviendas</h1><small id="subtitle"></small></div>
-      <select id="plan" aria-label="Vivienda"></select>
-      <select id="room"></select>
-      <button id="air">Vista aérea</button>
-      <button id="night">Modo noche</button>
-      <button id="toggleMap">Ocultar mapa</button>
-      <button id="full">Pantalla completa</button>
-      <button id="touchToggle" aria-pressed="false">Joysticks</button>
-      <button id="mobileSettings" aria-expanded="false">Ajustes</button>
-    </header>
     <div id="stage">
-      <div id="fallback">Cargando motor 3D…</div>
+      <div id="fallback" role="status">Cargando…</div>
+
+      <header id="topbar">
+        <div class="pill select-pill">
+          <select id="plan" aria-label="Vivienda"></select>
+          <button id="delPlan" class="icon-btn" type="button" hidden title="Borrar este plano" aria-label="Borrar este plano">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></svg>
+          </button>
+        </div>
+        <div class="pill select-pill with-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+          <select id="room" aria-label="Habitación"></select>
+        </div>
+        <div class="spacer"></div>
+        <nav class="pill toolbar" aria-label="Controles">
+          <button id="air" class="icon-btn" title="Vista aérea" aria-label="Vista aérea">
+            <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5z" /><path d="m3 13 9 5 9-5" /></svg>
+          </button>
+          <button id="edit" class="icon-btn" title="Editar muros" aria-label="Editar muros" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+          </button>
+          <button id="empty" class="icon-btn" title="Vaciar la casa" aria-label="Vaciar la casa" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M3 11V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3" /><path d="M5 11a2 2 0 0 0-2 2v3h18v-3a2 2 0 0 0-2-2" /><path d="M5 16v3M19 16v3" /><path d="M3 3l18 18" /></svg>
+          </button>
+          <button id="night" class="icon-btn" title="Modo noche" aria-label="Modo noche">
+            <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+          </button>
+          <button id="lamps" class="icon-btn" title="Encender luces" aria-label="Luces">
+            <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></svg>
+          </button>
+          <button id="toggleMap" class="icon-btn on" title="Ocultar mapa" aria-label="Mapa">
+            <svg viewBox="0 0 24 24"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2z" /><path d="M9 4v14M15 6v14" /></svg>
+          </button>
+          <button id="touchToggle" class="icon-btn" title="Mostrar joysticks" aria-label="Joysticks" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /></svg>
+          </button>
+          <button id="full" class="icon-btn" title="Pantalla completa" aria-label="Pantalla completa">
+            <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
+          </button>
+          <button id="settingsBtn" class="icon-btn" title="Ajustes" aria-label="Ajustes" aria-expanded="false" aria-controls="settings">
+            <svg viewBox="0 0 24 24"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+          </button>
+        </nav>
+      </header>
+
+      <section id="settings" class="panel" hidden>
+        <div class="about">
+          <strong id="planInfoTitle">Medidas de referencia</strong>
+          <p id="subtitle"></p>
+          <p id="planInfoLines"></p>
+          <dl id="areas" class="areas" hidden></dl>
+        </div>
+        <label class="row">
+          <span>Campo de visión</span>
+          <input id="fov" type="range" min="55" max="100" value="65" />
+        </label>
+        <label class="row">
+          <span>Exposición <output id="exposureValue">0,92</output></span>
+          <input id="exposure" type="range" min="40" max="140" value="92" />
+        </label>
+        <div class="row two">
+          <label>
+            <span>Detalle</span>
+            <select id="detail">
+              <option value="auto">Automático</option>
+              <option value="high">Alto</option>
+              <option value="low">Maqueta · rápido</option>
+            </select>
+          </label>
+          <label>
+            <span>Calidad</span>
+            <select id="quality">
+              <option value="high">Alta · sombras HD</option>
+              <option value="normal" selected>Normal</option>
+            </select>
+          </label>
+        </div>
+        <small id="qualityStatus"></small>
+      </section>
+
+      <div id="roomLabels" hidden></div>
       <canvas id="map" width="180" height="200"></canvas>
-      <div id="msg"></div>
-      <div id="planInfo"><strong id="planInfoTitle">Medidas de referencia</strong><br /><span id="planInfoLines"></span><br /><span id="dimInfo"></span></div>
-      <div id="contextActions" aria-label="Acciones de mobiliario">
-        <button id="floatMenu" type="button" aria-expanded="false">▦ Acciones</button>
+      <dialog id="newPlanDialog">
+        <form id="newPlanForm" method="dialog">
+          <h2>Nuevo plano</h2>
+          <label>Nombre <input id="npName" type="text" value="Mi casa" maxlength="60" /></label>
+          <div class="row">
+            <label>Ancho (m) <input id="npW" type="number" min="2" max="30" step="0.1" value="8" /></label>
+            <label>Fondo (m) <input id="npD" type="number" min="2" max="30" step="0.1" value="6" /></label>
+          </div>
+          <p class="note">Se crea una casa rectangular con puerta de entrada y una ventana. Después la editas con el lápiz: añade muros, quita tabiques y renombra las estancias. Se guarda en este navegador.</p>
+          <p id="npError" class="error" role="alert"></p>
+          <div class="actions">
+            <button type="button" id="npImport" class="ghost">Importar JSON…</button>
+            <input id="npFile" type="file" accept=".json,application/json" hidden />
+            <span class="grow"></span>
+            <button type="button" id="npCancel" class="ghost">Cancelar</button>
+            <button type="submit" id="npCreate" class="primary">Crear</button>
+          </div>
+        </form>
+      </dialog>
+      <div id="planInfo" class="pill"><span id="dimInfo"></span><span id="areaInfo" hidden></span></div>
+      <div id="editPanel" class="pill" hidden>
+        <span id="editInfo"></span>
+        <button id="editAdd" class="icon-btn" type="button" title="Añadir muro" aria-label="Añadir muro"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></button>
+        <button id="editDemolish" class="icon-btn" type="button" title="Demoler muros" aria-label="Demoler muros"><svg viewBox="0 0 24 24"><path d="m14 13-8.4 8.4a2 2 0 0 1-2.8-2.8L11.2 10.2" /><path d="m16 16 6-6" /><path d="m8 8 6-6" /><path d="m9 7 8 8" /><path d="m21 11-8-8" /></svg></button>
+        <span class="sep"></span>
+        <button id="editUndo" class="icon-btn" type="button" title="Deshacer" aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg></button>
+        <button id="editReset" class="icon-btn" type="button" title="Restablecer el plano original" aria-label="Restablecer el plano original"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button>
+        <button id="editExport" class="icon-btn" type="button" title="Exportar JSON" aria-label="Exportar JSON"><svg viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg></button>
+        <span class="sep"></span>
+        <button id="editExit" class="icon-btn" type="button" title="Salir del editor" aria-label="Salir del editor"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
       </div>
+      <div id="hint" class="pill">WASD · moverse &nbsp;·&nbsp; arrastra · mirar &nbsp;·&nbsp; Q / E · girar</div>
+
+      <div id="contextActions" aria-label="Acciones de mobiliario">
+        <button id="floatMenu" type="button" aria-expanded="false">Acciones</button>
+      </div>
+
       <div id="touchControls">
         <div id="moveJoy" class="joy move" aria-label="Joystick de movimiento"><span id="moveLabel" class="joy-label">MOVER</span><span class="joy-knob"></span></div>
         <div id="lookJoy" class="joy look" aria-label="Joystick de cámara"><span id="lookLabel" class="joy-label">MIRAR</span><span class="joy-knob"></span></div>
       </div>
     </div>
-    <footer>
-      <div class="pad">
-        <button data-k="w">↑</button><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button><button data-k="q">↶</button><button data-k="e">↷</button>
-      </div>
-      <span>WASD · arrastra para mirar · Q/E para girar · rueda en vista aérea</span>
-      <label>Visión <input id="fov" type="range" min="55" max="100" value="65" /></label>
-      <label>Exposición <input id="exposure" type="range" min="40" max="140" value="92" /> <output id="exposureValue">0,92</output></label>
-      <button id="lamps">Encender luces</button>
-      <label>Calidad <select id="quality"><option value="high">Alta · sombras HD</option><option value="normal" selected>Normal · compatible</option></select></label>
-      <small id="qualityStatus"></small>
-    </footer>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
