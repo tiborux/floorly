@@ -1,24 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`plans build to a stable scene > demo-estudio 1`] = `
-{
-  "bounds": [
-    -0.121,
-    -0,
-    -0.103,
-    7.103,
-    2.784,
-    5.103,
-  ],
-  "collisionHash": 381072989,
-  "meshHash": 953353271,
-  "meshes": 451,
-  "obs": 11,
-  "triangles": 223664,
-  "walls": 19,
-}
-`;
-
 exports[`plans build to a stable scene > puerto-de-leitariegos-12 1`] = `
 {
   "bounds": [
@@ -35,25 +16,6 @@ exports[`plans build to a stable scene > puerto-de-leitariegos-12 1`] = `
   "obs": 0,
   "triangles": 2652,
   "walls": 43,
-}
-`;
-
-exports[`plans build to a stable scene > puerto-san-isidro-11 1`] = `
-{
-  "bounds": [
-    -0.068,
-    -0,
-    -0.068,
-    10.805,
-    2.55,
-    8.401,
-  ],
-  "collisionHash": 1594603261,
-  "meshHash": 1658961352,
-  "meshes": 270,
-  "obs": 0,
-  "triangles": 3228,
-  "walls": 53,
 }
 `;
 

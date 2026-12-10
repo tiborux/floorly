@@ -27,7 +27,7 @@ describe('plans build to a stable scene', () => {
   it('rebuilding a plan after another one gives the same result (no leaked state)', async () => {
     buildScene(await loadPlan('puerto-tarna-11'));
     const first = fingerprint();
-    buildScene(await loadPlan('demo-estudio'));
+    buildScene(await loadPlan('puerto-tarna-11-real'));
     buildScene(await loadPlan('puerto-tarna-11'));
     expect(fingerprint()).toEqual(first);
   });
@@ -50,9 +50,9 @@ describe('static optimisation', () => {
 
 describe('detail levels', () => {
   it('"low" detail uses far fewer triangles but the same layout', async () => {
-    buildScene(await loadPlan('demo-estudio'), { detail: 'high' });
+    buildScene(await loadPlan('puerto-tarna-11'), { detail: 'high' });
     const high = fingerprint();
-    buildScene(await loadPlan('demo-estudio'), { detail: 'low' });
+    buildScene(await loadPlan('puerto-tarna-11'), { detail: 'low' });
     const low = fingerprint();
     expect(low.triangles).toBeLessThan(high.triangles / 3);
     expect(low.collisionHash).toBe(high.collisionHash);

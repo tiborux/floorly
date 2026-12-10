@@ -40,7 +40,7 @@ first match wins, `null` = unbounded) and otherwise from each room's `polygon`; 
 `furniture[]` items are axis-aligned footprints (`x, y` = top-left corner, `w`, `d` in plan units, `h`, `z` in metres):
 
 `box`, `table`, `bed`, `daybed` (`style`: `walnut`/`oak`, with a hidden pull-out trundle), `diningTable` (round, `x`/`y` = centre, `r` = radius), `bookcase`, `rug`, `sofa`, `desk`, `chair`, `cabinet`, `wardrobe`, `shelf`, `plant`, `pendant`.
-Solid pieces register collision automatically. See `demo-estudio/plan.json` for a complete example.
+Solid pieces register collision automatically. See `puerto-tarna-11-real/plan.json` for a complete example.
 
 ## Level of detail
 

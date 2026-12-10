@@ -9,7 +9,7 @@ Recorrido virtual en primera persona (Three.js) de pisos que estamos valorando. 
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173  (?plan=demo-estudio para el plano de ejemplo)
+npm run dev        # http://localhost:5173  (?plan=puerto-tarna-11-real para abrir otro plano)
 npm run validate   # valida todos los plan.json
 npm test           # tests de regresión (la escena del piso original no debe cambiar)
 npm run lint       # ESLint (incluye no-undef)
