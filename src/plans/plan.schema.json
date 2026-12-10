@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "plan.schema.json",
+  "title": "Dwelling plan v1",
+  "type": "object",
+  "required": ["schemaVersion", "id", "outline", "walls", "rooms"],
+  "additionalProperties": false,
+  "definitions": {
+    "point": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "range": {
+      "description": "[min, max) in plan units; null = unbounded",
+      "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": ["number", "null"] }
+    },
+    "opening": {
+      "type": "object",
+      "required": ["type", "at", "width"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["door", "window"] },
+        "at": { "type": "number", "minimum": 0, "description": "Distance from wall.from along the wall" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "thickness": { "type": "number", "exclusiveMinimum": 0 },
+        "radiator": { "$ref": "#/definitions/point", "description": "Windows: [dx, dy] offset of a radiator strip under the window" },
+        "blind": { "type": "boolean", "description": "Windows: roller-blind housing above" }
+      }
+    },
+    "wall": {
+      "type": "object",
+      "required": ["from", "to", "thickness"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/definitions/point" },
+        "to": { "$ref": "#/definitions/point" },
+        "thickness": { "type": "number", "exclusiveMinimum": 0 },
+        "openings": { "type": "array", "items": { "$ref": "#/definitions/opening" } }
+      }
+    },
+    "room": {
+      "type": "object",
+      "required": ["id", "name", "spawn"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "integer", "minimum": 0 },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "polygon": { "type": "array", "minItems": 3, "items": { "$ref": "#/definitions/point" } },
+        "spawn": {
+          "type": "object", "required": ["x", "y", "yaw"], "additionalProperties": false,
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "yaw": { "type": "number" } }
+        }
+      }
+    },
+    "furniture": {
+      "type": "object",
+      "required": ["type", "x", "y"],
+      "properties": {
+        "type": { "enum": ["box", "cabinet", "wardrobe", "shelf", "desk", "chair", "sofa", "plant", "pendant", "rug", "table", "bed"] },
+        "x": { "type": "number" }, "y": { "type": "number" },
+        "w": { "type": "number" }, "d": { "type": "number" }, "h": { "type": "number" }, "z": { "type": "number" },
+        "r": { "type": "number" }, "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "side": { "type": "boolean" }, "solid": { "type": "boolean" }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["id", "room", "labels"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "room": { "type": "integer" },
+        "labels": {
+          "type": "object", "required": ["on", "off"], "additionalProperties": false,
+          "properties": { "on": { "type": "string" }, "off": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string" },
+    "subtitle": { "type": "string" },
+    "infoTitle": { "type": "string" },
+    "info": { "type": "array", "items": { "type": "string" } },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "url": { "type": "string" }, "price": { "type": "number" }, "note": { "type": "string" }, "planImage": { "type": "string" } }
+    },
+    "unitCm": { "type": "number", "exclusiveMinimum": 0, "description": "Centimetres per plan unit (default 1)" },
+    "height": { "type": "number", "exclusiveMinimum": 0, "description": "Ceiling height in metres (default 2.55)" },
+    "outline": { "type": "array", "minItems": 3, "items": { "$ref": "#/definitions/point" }, "description": "Closed floor polygon; used for the floor, the minimap and walkability" },
+    "ceilings": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 }, "description": "Optional explicit ceiling slabs [x, y, w, d]; default is one slab following the outline" },
+    "floor": { "type": "object", "additionalProperties": false, "properties": { "uvScale": { "$ref": "#/definitions/point" } } },
+    "walls": { "type": "array", "items": { "$ref": "#/definitions/wall" } },
+    "rooms": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/room" } },
+    "roomZones": {
+      "type": "array",
+      "description": "Ordered rules (first match wins) to decide which room a point is in; falls back to room polygons",
+      "items": {
+        "type": "object", "required": ["room", "x", "y"], "additionalProperties": false,
+        "properties": { "room": { "type": "integer" }, "x": { "$ref": "#/definitions/range" }, "y": { "$ref": "#/definitions/range" } }
+      }
+    },
+    "defaultRoom": { "type": "integer" },
+    "startRoom": { "type": "integer" },
+    "overview": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "center": { "$ref": "#/definitions/point" }, "distance": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" } }
+    },
+    "furniture": { "type": "array", "items": { "$ref": "#/definitions/furniture" } },
+    "actions": { "type": "array", "items": { "$ref": "#/definitions/action" }, "description": "Floating buttons; behaviour comes from furniture.js next to plan.json" },
+    "lighting": { "type": "object", "description": "Optional; windows get spot lights and rooms with a polygon get a lamp when omitted" }
+  }
+}

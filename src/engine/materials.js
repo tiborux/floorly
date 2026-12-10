@@ -1,0 +1,107 @@
+// PBR material library. Textures live in public/textures as {name}-{color|bump|rough}.jpg.
+import * as T from 'three';
+import { scene } from './ctx.js';
+
+const NAMES = ['wood', 'veneer', 'cloth', 'stone', 'leather', 'metal', 'paint'];
+const KINDS = ['color', 'bump', 'rough'];
+
+export const materialMaps = {};
+export const mapsByColor = new Map();
+
+// Shared materials, assigned in initMaterials() (live bindings).
+export let woodtex, veneer, clothtex, stonetex, leathertex, metaltex, paintBump;
+export let white, oak, beige, fabric, sage, stone, metal, black, ceramic, glass, glow;
+
+async function loadMap(renderer, url, srgb) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const t = new T.Texture(img);
+  t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+  t.needsUpdate = true;
+  return t;
+}
+
+export function mat(color, roughness = 0.75, metalness = 0, map = null) {
+  const p = mapsByColor.get(map);
+  return new T.MeshStandardMaterial({
+    color,
+    roughness: p ? Math.min(1, roughness / (p.k === 'cloth' ? 0.86 : p.k === 'metal' ? 0.38 : 0.62)) : roughness,
+    metalness,
+    map,
+    bumpMap: p?.bump || null,
+    roughnessMap: p?.rough || null,
+    bumpScale: p
+      ? { wood: 0.0022, veneer: 0.0012, cloth: 0.0015, stone: 0.0011, leather: 0.0013, metal: 0.00035, paint: 0.0007 }[p.k]
+      : 0,
+  });
+}
+
+export async function initMaterials(renderer, baseUrl) {
+  await Promise.all(
+    NAMES.map(async (name) => {
+      const [color, bump, rough] = await Promise.all(
+        KINDS.map((k, i) => loadMap(renderer, `${baseUrl}textures/${name}-${k}.jpg`, i === 0)),
+      );
+      materialMaps[name] = { color, bump, rough };
+    }),
+  );
+  for (const [k, v] of Object.entries(materialMaps)) mapsByColor.set(v.color, { ...v, k });
+  ({ color: woodtex } = materialMaps.wood);
+  ({ color: veneer } = materialMaps.veneer);
+  ({ color: clothtex } = materialMaps.cloth);
+  ({ color: stonetex } = materialMaps.stone);
+  ({ color: leathertex } = materialMaps.leather);
+  ({ color: metaltex } = materialMaps.metal);
+  paintBump = materialMaps.paint.bump;
+  paintBump.repeat.set(3, 3);
+
+  white = mat('#eeebe4', 0.92);
+  white.bumpMap = paintBump;
+  white.bumpScale = 0.0007;
+  white.roughnessMap = materialMaps.paint.rough;
+  oak = mat('#f3e8d7', 0.65, 0, veneer);
+  beige = mat('#dcd6cb', 0.72);
+  fabric = mat('#d7c9b8', 0.92, 0, clothtex);
+  sage = mat('#929f83', 0.88, 0, clothtex);
+  stone = mat('#f4f1eb', 0.42, 0, stonetex);
+  metal = mat('#b9c1c2', 0.29, 0.82, metaltex);
+  black = mat('#252a2d', 0.38, 0.22);
+  ceramic = mat('#f7f6f1', 0.22);
+  glass = new T.MeshPhysicalMaterial({
+    color: '#e4eff2', transparent: true, opacity: 0.11, roughness: 0.08, metalness: 0, side: T.DoubleSide, depthWrite: false,
+  });
+  glow = new T.MeshStandardMaterial({ color: '#fff1d2', emissive: '#ffce82', emissiveIntensity: 0.42 });
+}
+
+/** Low-energy procedural reflection environment (a grey room with two window patches). */
+export function initEnvironment(renderer) {
+  const ec = document.createElement('canvas');
+  ec.width = 512;
+  ec.height = 256;
+  const ea = ec.getContext('2d');
+  const grad = ea.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#c7c9c7');
+  grad.addColorStop(0.47, '#77736c');
+  grad.addColorStop(1, '#454039');
+  ea.fillStyle = grad;
+  ea.fillRect(0, 0, 512, 256);
+  for (const x of [65, 320]) {
+    ea.fillStyle = '#e4edf3';
+    ea.fillRect(x, 62, 54, 76);
+    ea.fillStyle = '#929b9f';
+    ea.fillRect(x + 25, 62, 3, 76);
+    ea.fillRect(x, 103, 54, 3);
+  }
+  const envTex = new T.CanvasTexture(ec);
+  envTex.colorSpace = T.SRGBColorSpace;
+  envTex.mapping = T.EquirectangularReflectionMapping;
+  const pmrem = new T.PMREMGenerator(renderer);
+  const envTarget = pmrem.fromEquirectangular(envTex);
+  scene.environment = envTarget.texture;
+  scene.environmentIntensity = 0.28;
+  pmrem.dispose();
+  envTex.dispose();
+}

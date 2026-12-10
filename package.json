@@ -1,0 +1,20 @@
+{
+  "name": "puerto-tarna-11",
+  "private": true,
+  "version": "28.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "validate": "node tools/validate-plans.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "prettier": "^3.10.2",
+    "vite": "^8.4.2"
+  }
+}
