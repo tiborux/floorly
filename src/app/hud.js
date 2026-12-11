@@ -150,7 +150,7 @@ export function createHud(viewer) {
       refreshFicha(planId);
       $('subtitle').textContent = plan.subtitle ?? '';
       $('planInfoTitle').textContent = plan.infoTitle ?? 'Medidas de referencia';
-      $('planInfoLines').innerHTML = plan.info.join('<br>');
+      $('planInfoLines').replaceChildren(...plan.info.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
       const a = planAreas(plan), fmt = (n) => n.toFixed(1).replace('.', ',') + ' m²';
       const rows = [];
       if (a.usable != null) rows.push(['Útiles', fmt(a.usable), a.computed.usable]);

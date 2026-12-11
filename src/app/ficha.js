@@ -24,7 +24,9 @@ function build() {
     section.className = 'fgroup';
     section.dataset.group = group;
     const head = document.createElement('summary');
-    head.innerHTML = `<span>${group}</span><em></em>`;
+    const name = document.createElement('span');
+    name.textContent = group;
+    head.append(name, document.createElement('em'));
     const grid = document.createElement('div');
     grid.className = 'fgrid';
     for (const f of FIELDS.filter((x) => x.group === group)) {
@@ -90,9 +92,14 @@ function renderMeta() {
     g.querySelector('em').textContent = n ? `${n}/${fields.length}` : '';
   }
   const d = derived(ficha), chips = [];
-  if (d.perM2 != null) chips.push(`<b>${eur.format(d.perM2)} €/m²</b> precio por m²`);
-  if (d.monthly != null) chips.push(`<b>${eur.format(d.monthly)} €/mes</b> comunidad + IBI`);
-  $('fichaDerived').innerHTML = chips.map((c) => `<span>${c}</span>`).join('');
+  if (d.perM2 != null) chips.push([`${eur.format(d.perM2)} €/m²`, 'precio por m²']);
+  if (d.monthly != null) chips.push([`${eur.format(d.monthly)} €/mes`, 'comunidad + IBI']);
+  $('fichaDerived').replaceChildren(...chips.map(([value, label]) => {
+    const span = document.createElement('span'), b = document.createElement('b');
+    b.textContent = value;
+    span.append(b, ' ' + label);
+    return span;
+  }));
   $('fichaDerived').hidden = !chips.length;
 }
 
@@ -118,7 +125,7 @@ function openCompare() {
     $('compareNote').textContent = 'Rellena la ficha de otro piso para compararlos.';
     const table = document.createElement('table');
     const head = table.createTHead().insertRow();
-    head.insertCell().outerHTML = '<th></th>';
+    head.append(document.createElement('th'));
     for (const p of plans) {
       const th = document.createElement('th');
       th.textContent = p.title;
