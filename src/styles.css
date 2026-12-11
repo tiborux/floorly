@@ -363,3 +363,11 @@ body.touch-mode #ficha { max-height: calc(100vh - 200px); }
 }
 /* the open sheet sits between the sticks: hide them while it is open so they do not eat the taps */
 body.touch-mode:has(#ficha[open]) #touchControls { display: none; }
+
+/* ---- tooltips (src/app/tooltip.js) ---- */
+#tooltip {
+  position: fixed; inset: auto; margin: 0; overflow: visible; z-index: 60; pointer-events: none; max-width: 260px; width: max-content; padding: 5px 10px; border-radius: 8px;
+  font-size: 12px; line-height: 1.35; color: var(--fg); background: rgba(14, 14, 17, 0.94); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+#tooltip:not(:popover-open) { display: none; }
+#tooltip[hidden] { display: none; }

@@ -1,5 +1,8 @@
 // Entry point: kept tiny so the page paints immediately; the 3D engine loads as a separate chunk.
 import './styles.css';
+import { initTooltips } from './app/tooltip.js';
+
+initTooltips();
 
 const showError = (message) => {
   const f = document.getElementById('fallback');
