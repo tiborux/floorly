@@ -31,16 +31,23 @@ export function createEditor(viewer) {
   marker.visible = false;
   scene.add(marker);
 
-  // Catalog pieces: a wire box + tinted footprint around the selected one (blue = fits, red = does not).
-  const furnMark = new T.Group();
-  const markMats = [new T.LineBasicMaterial({ color: '#4aa8ff', depthTest: false, transparent: true }), new T.MeshBasicMaterial({ color: '#4aa8ff', depthTest: false, transparent: true, opacity: 0.22 })];
-  const markFill = new T.Mesh(new T.PlaneGeometry(1, 1), markMats[1]);
-  markFill.rotation.x = -Math.PI / 2;
-  markFill.position.y = -0.5;
-  furnMark.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1, 1, 1)), markMats[0]), markFill);
-  for (const c of furnMark.children) { c.renderOrder = 999; c.castShadow = c.receiveShadow = false; }
-  furnMark.visible = false;
-  scene.add(furnMark);
+  // Catalog pieces: a wire box + tinted footprint around a piece. Blue = selected and fits, red = selected and does not,
+  // amber = under the pointer (it can be grabbed).
+  function makeMark(/** @type {string} */ color, /** @type {number} */ fill) {
+    const group = new T.Group();
+    const mats = [new T.LineBasicMaterial({ color, depthTest: false, transparent: true }), new T.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: fill })];
+    const plane = new T.Mesh(new T.PlaneGeometry(1, 1), mats[1]);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.y = -0.5;
+    group.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1, 1, 1)), mats[0]), plane);
+    for (const c of group.children) { c.renderOrder = 999; c.castShadow = c.receiveShadow = false; }
+    group.visible = false;
+    scene.add(group);
+    return { group, mats };
+  }
+  const sel = makeMark('#4aa8ff', 0.22), hov = makeMark('#ffd166', 0.2);
+  const furnMark = sel.group, markMats = sel.mats, hoverMark = hov.group;
+  let hovered = -1;
   /** Index in work.furniture of the selected catalog piece (-1 = none), and the drag in progress. */
   let fsel = -1;
   /** @type {{start: [number, number], at: [number, number], pos: {x: number, y: number}, issue: string | null} | null} */ let fdrag = null;
@@ -66,6 +73,9 @@ export function createEditor(viewer) {
     if (!highlight.parent) scene.add(highlight);
     if (!marker.parent) scene.add(marker);
     if (!furnMark.parent) scene.add(furnMark);
+    if (!hoverMark.parent) scene.add(hoverMark);
+    hoverMark.visible = false; // indexes may have changed
+    hovered = -1;
   }
 
   /** Pointer → plan coordinates (on the wall-top plane). */
@@ -98,15 +108,30 @@ export function createEditor(viewer) {
     return def ? { it, def } : null;
   };
 
+  function placeMark(/** @type {T.Group} */ mark, /** @type {number[]} */ rect, /** @type {number} */ h) {
+    const S = unit() / 100;
+    mark.position.set((rect[0] + rect[2] / 2) * S, h / 2 + 0.01, (rect[1] + rect[3] / 2) * S);
+    mark.scale.set(rect[2] * S, h, rect[3] * S);
+  }
+
+  /** Lights up the piece under the pointer (and shows a grab cursor) so it is clear it can be moved. */
+  function setHover(/** @type {number} */ i) {
+    if (i === hovered) return;
+    hovered = i;
+    const q = i >= 0 && i !== fsel ? piece(i) : null;
+    if (q) { placeMark(hoverMark, footprint(q.it, q.def, unit()), q.def.h / 100); hoverMark.visible = true; }
+    else hoverMark.visible = false;
+    if (!demolish && !adding.on) canvas.style.cursor = i >= 0 ? (fdrag ? 'grabbing' : 'grab') : '';
+  }
+
   /** Draws the selection around piece `i` (at `pos` while dragging) and returns why it does not fit, if so. */
   function showFurn(/** @type {number} */ i, pos = null) {
     const p = piece(i);
     if (!p) { furnMark.visible = false; return null; }
     const at = { ...p.it, ...(pos ?? {}) };
-    const rect = footprint(at, p.def, unit()), S = unit() / 100, h = p.def.h / 100;
+    const rect = footprint(at, p.def, unit());
     const issue = placementIssue(work, rect, i, p.def.kind === 'rug');
-    furnMark.position.set((rect[0] + rect[2] / 2) * S, h / 2 + 0.01, (rect[1] + rect[3] / 2) * S);
-    furnMark.scale.set(rect[2] * S, h, rect[3] * S);
+    placeMark(furnMark, rect, p.def.h / 100);
     for (const m of markMats) m.color.set(issue ? '#ff3b30' : '#4aa8ff');
     furnMark.visible = true;
     return issue;
@@ -296,6 +321,8 @@ export function createEditor(viewer) {
     const fi = p ? hitFurn(p) : -1;
     if (fi >= 0 && p) { // a catalog piece: select it and start dragging
       e.stopImmediatePropagation();
+      setHover(-1);
+      canvas.style.cursor = 'grabbing';
       const it = work.furniture[fi];
       fdrag = { start: p, at: [it.x, it.y], pos: { x: it.x, y: it.y }, issue: null };
       try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
@@ -357,7 +384,11 @@ export function createEditor(viewer) {
       describe();
       return;
     }
-    if (!drag || selected < 0) return;
+    if (!drag) { // idle pointer: light up the piece it is over
+      if (active && viewer.st.aerial) { const q = toPlan(e); setHover(q ? hitFurn(q) : -1); }
+      return;
+    }
+    if (selected < 0) return;
     e.stopImmediatePropagation();
     const p = toPlan(e);
     if (!p) return;
@@ -379,6 +410,7 @@ export function createEditor(viewer) {
       e.stopImmediatePropagation();
       const { pos, at } = fdrag, q = piece(fsel);
       fdrag = null;
+      canvas.style.cursor = '';
       const moved = Math.hypot(pos.x - at[0], pos.y - at[1]) * unit() >= 1;
       if (q && moved) {
         const issue = placementIssue(work, footprint({ ...q.it, ...pos }, q.def, unit()), fsel, q.def.kind === 'rug');
@@ -401,6 +433,7 @@ export function createEditor(viewer) {
   canvas.addEventListener('pointermove', onMove, true);
   canvas.addEventListener('pointerup', onUp, true);
   canvas.addEventListener('pointercancel', onUp, true);
+  canvas.addEventListener('pointerleave', () => setHover(-1));
 
   window.addEventListener('keydown', (e) => {
     if (!active) return;
@@ -483,6 +516,7 @@ export function createEditor(viewer) {
       active = true;
       if (!highlight.parent) scene.add(highlight);
       if (!furnMark.parent) scene.add(furnMark);
+      if (!hoverMark.parent) scene.add(hoverMark);
       if (!marker.parent) scene.add(marker); // building a scene clears everything that is not part of the plan
       work = splitWalls(viewer.raw); // keeps what was already edited, also across leaving and re-entering the editor
       history = [];
@@ -508,6 +542,9 @@ export function createEditor(viewer) {
       selected = -1;
       fsel = -1;
       furnMark.visible = false;
+      hovered = -1;
+      hoverMark.visible = false;
+      canvas.style.cursor = '';
       catalog.show(false);
       syncCatalogBtn();
       viewer.labels.setFurnishing(false);
