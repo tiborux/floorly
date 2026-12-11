@@ -4,7 +4,7 @@ import { ctx, walls, obs } from '../engine/ctx.js';
 
 export function createMinimap(canvas) {
   const mc = canvas.getContext('2d');
-  let plan, k = 1, u = 1;
+  let plan, k = 1, u = 1, ox = 6, oy = 6;
   let dirty = true, last = '';
 
   return {
@@ -12,7 +12,10 @@ export function createMinimap(canvas) {
     setPlan(p) {
       plan = p;
       const b = p.bounds;
-      k = Math.min(168 / (b.maxX - b.minX), 188 / (b.maxY - b.minY));
+      const w = b.maxX - b.minX, h = b.maxY - b.minY;
+      k = Math.min(168 / w, 188 / h);
+      ox = (180 - w * k) / 2; // the plan is centred in the canvas, not pinned to its top-left corner
+      oy = (200 - h * k) / 2;
       u = 1.9 / p.unitCm; // stroke widths were tuned in the original 1.9 cm units
       dirty = true;
     },
@@ -28,7 +31,7 @@ export function createMinimap(canvas) {
       const b = plan.bounds;
       mc.clearRect(0, 0, 180, 200);
       mc.save();
-      mc.translate(6 - b.minX * k, 6 - b.minY * k);
+      mc.translate(ox - b.minX * k, oy - b.minY * k);
       mc.scale(k, k);
       mc.fillStyle = 'rgba(255,255,255,0.16)';
       mc.beginPath();
@@ -54,7 +57,7 @@ export function createMinimap(canvas) {
       }
       mc.fillStyle = 'rgba(255,255,255,0.3)';
       if (!ctx.empty) {
-        for (const [ox, oy, w, d] of obs) if (w > 0 && d > 0) mc.fillRect(ox, oy, w, d);
+        for (const [x, y, w, d] of obs) if (w > 0 && d > 0) mc.fillRect(x, y, w, d);
         plug.drawMap?.(mc);
       }
       if (!st.aerial) {
