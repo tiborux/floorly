@@ -237,6 +237,11 @@ body.touch-mode #contextActions { top: calc(max(12px, env(safe-area-inset-top)) 
 .room-label.compact { padding: 2px 7px; border-radius: 8px; gap: 0; }
 .room-label.compact b { font-size: 10px; }
 .room-label.compact .area { font-size: 11.5px; }
+.restore-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 9px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.restore-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.restore-btn:hover { background: var(--accent); color: #18181b; }
+.restore-btn[hidden] { display: none; }
+@media (max-width: 700px) { .restore-btn { padding: 0 9px; } .restore-btn span { display: none; } }
 #delConfirm { position: absolute; z-index: 9; top: 74px; left: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px 10px 16px; max-width: min(460px, calc(100vw - 24px)); border-radius: 18px; }
 #delConfirm span { flex: 1 1 100%; font-size: 13px; line-height: 1.4; }
 #delConfirm button { font: inherit; font-size: 13px; padding: 7px 15px; border-radius: 999px; cursor: pointer; border: 1px solid var(--border); color: var(--fg); background: rgba(255, 255, 255, 0.08); }

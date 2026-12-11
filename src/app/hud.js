@@ -104,10 +104,14 @@ export function createHud(viewer) {
     confirmBox.hidden = false;
     $('delYes').focus();
   };
+  $('restorePlan').onclick = () => $('delPlan').click(); // same confirmation: «¿Descartar tus cambios…?»
   $('delNo').onclick = closeConfirm;
   $('delYes').onclick = () => {
     closeConfirm();
-    if (!isCustom(viewer.planId) && viewer.hasSavedChanges()) viewer.discardChanges();
+    if (!isCustom(viewer.planId) && viewer.hasSavedChanges()) {
+      viewer.editor.stop(); // its working copy would otherwise bring the edits back
+      viewer.discardChanges();
+    }
     else viewer.deletePlan();
   };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeConfirm(); });
@@ -142,6 +146,7 @@ export function createHud(viewer) {
     updateDeleteButton(planId) {
       const b = $('delPlan');
       b.hidden = !(isCustom(planId) || viewer.hasSavedChanges() || allPlans().length > 1);
+      $('restorePlan').hidden = isCustom(planId) || !viewer.hasSavedChanges();
       b.title = deleteLabel(viewer);
       b.setAttribute('aria-label', b.title);
     },
