@@ -128,7 +128,14 @@ export function compareRows(fichas) {
       },
     });
     if (field.key === 'construida') {
-      defs.push({ label: 'Precio por m²', group: field.group, values: fichas.map((f) => derived(f).perM2), format: (v) => `${nf.format(Math.round(v))} €/m²`, rank: (v) => v });
+      // Rank only dwellings priced on the same surface: built area when every priced dwelling has it, else useful area
+      const priced = fichas.filter((f) => num(f.precio) != null);
+      const basis = ['construida', 'util'].find((k) => priced.length && priced.every((f) => num(f[k]) != null));
+      const perM2 = (/** @type {Ficha} */ f) => (basis ? (num(f.precio) != null ? /** @type {number} */ (f.precio) / /** @type {number} */ (f[basis]) : null) : derived(f).perM2);
+      defs.push({
+        label: basis ? `Precio por m² (${basis === 'construida' ? 'construida' : 'útil'})` : 'Precio por m² (superficies distintas)',
+        group: field.group, values: fichas.map(perM2), format: (v) => `${nf.format(Math.round(v))} €/m²`, rank: basis ? (v) => v : () => null,
+      });
     }
     if (field.key === 'ibi') {
       defs.push({ label: 'Gastos al mes (comunidad + IBI)', group: field.group, values: fichas.map((f) => derived(f).monthly), format: (v) => `${nf.format(Math.round(v))} €/mes`, rank: (v) => v });

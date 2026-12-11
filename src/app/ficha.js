@@ -68,8 +68,11 @@ function read() {
   /** @type {import('../plans/ficha.js').Ficha} */ const next = {};
   for (const el of $('fichaBody').querySelectorAll('[data-key]')) {
     const field = FIELDS.find((f) => f.key === el.dataset.key);
-    if (!field || el.value === '') continue;
-    next[field.key] = field.type === 'num' ? Number(el.value) : el.value;
+    if (!field) continue;
+    const n = Number(el.value), bad = field.type === 'num' && el.value !== '' && !(isFinite(n) && n >= 0); // a price below zero would "win" the comparison
+    el.classList.toggle('bad', bad);
+    if (el.value === '' || bad) continue;
+    next[field.key] = field.type === 'num' ? n : el.value;
   }
   ficha = next;
   saveFicha(planId, ficha);

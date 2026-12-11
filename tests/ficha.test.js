@@ -39,12 +39,21 @@ describe('compareRows', () => {
     expect(row('Superficie construida')?.best).toEqual([0]);
     expect(row('Ascensor')?.best).toEqual([0]);
     expect(row('Certificado energético')?.best).toEqual([1]);
-    expect(row('Precio por m²')?.best).toEqual([0]); // 3.000 vs 3.125 €/m²
+    expect(row('Precio por m² (construida)')?.best).toEqual([0]); // 3.000 vs 3.125 €/m²
   });
   it('gives no winner to equal values or to a single value', () => {
     expect(row('Gas')?.best).toEqual([]);
     expect(row('IBI')?.best).toEqual([]); // only one dwelling has it
     expect(row('IBI')?.cells).toEqual(['400 €/año', '']);
+  });
+  it('only ranks the price per m² of dwellings measured on the same surface', () => {
+    const mixed = compareRows([{ precio: 300000, construida: 100 }, { precio: 250000, util: 70 }]);
+    const row = mixed.find((r) => r.label.startsWith('Precio por m²'));
+    expect(row?.label).toContain('superficies distintas');
+    expect(row?.best).toEqual([]);
+    expect(row?.cells).toEqual(['3.000 €/m²', '3.571 €/m²']);
+    const useful = compareRows([{ precio: 300000, util: 80 }, { precio: 250000, util: 70, construida: 90 }]);
+    expect(useful.find((r) => r.label.startsWith('Precio por m²'))?.label).toBe('Precio por m² (útil)');
   });
   it('skips rows nobody filled in', () => {
     expect(row('Trastero')).toBeUndefined();
