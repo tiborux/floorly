@@ -267,7 +267,7 @@ body.touch-mode #contextActions { top: calc(max(12px, env(safe-area-inset-top)) 
 #compareTable td.empty { color: rgba(255, 255, 255, 0.25); }
 #compareTable td.note { white-space: pre-wrap; font-size: 12px; max-width: 260px; }
 #ficha:not([open]) { width: auto; }
-body.touch-mode #bottomBar { bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 54px); }
+body.touch-mode #bottomBar { left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); } /* between the two sticks */
 body.touch-mode #ficha { max-height: calc(100vh - 200px); }
 
 /* ---- dwelling picker ---- */
@@ -299,3 +299,28 @@ body.touch-mode #ficha { max-height: calc(100vh - 200px); }
   /* on a phone the list spans the whole top bar instead of hanging from the pill */
   .plan-menu { left: 0 !important; right: 0; width: auto; top: 100% !important; margin-top: 8px; max-height: calc(100dvh - 160px); }
 }
+
+/* ---- phones: fewer things on screen, the rest behind a button ---- */
+#ficha .ficha-ic { display: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; align-self: center; }
+@media (max-width: 700px) {
+  /* top bar: the brand shrinks to its eyes and the dwelling button gets the room */
+  .brand > span { display: none; }
+  .brand { padding: 0 14px; }
+  .brand .eyes { height: 1.05em; }
+  .select-pill:not(.with-icon) { flex: 1.5 1 0; }
+  .plan-btn .plan-thumb, .plan-btn .chev { display: none; }
+  .plan-btn { padding: 0 6px 0 16px; }
+  /* bottom: the room/area pill goes (the room is already in the top bar); the ficha is one round-ish button that opens upwards */
+  #planInfo { display: none; }
+  #bottomBar { max-width: calc(100vw - 168px); }
+  #ficha { z-index: 5; }
+  #ficha .ficha-ic { display: block; }
+  #ficha:not([open]) { border-radius: 22px; }
+  #ficha:not([open]) > summary { padding: 11px 14px; gap: 8px; }
+  #ficha:not([open]) #fichaTitle { display: none; }
+  #ficha:not([open]) > summary::after { display: none; }
+  #ficha:not([open]) #fichaSum:empty::before { content: 'Ficha'; color: var(--fg); font-weight: 600; }
+  #ficha[open] { width: min(330px, calc(100vw - 24px)); }
+}
+/* the open sheet sits between the sticks: hide them while it is open so they do not eat the taps */
+body.touch-mode:has(#ficha[open]) #touchControls { display: none; }
