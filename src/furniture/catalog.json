@@ -434,6 +434,426 @@
    "kind": "rug",
    "color": "#c9bba4",
    "url": "https://www.ikea.com/es/es/search/?q=alfombra"
+  },
+  {
+   "id": "kallax-112x112",
+   "brand": "IKEA",
+   "name": "KALLAX 112×112",
+   "cat": "almacenaje",
+   "w": 112,
+   "d": 39,
+   "h": 112,
+   "kind": "shelf",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=KALLAX",
+   "params": {
+    "cols": 3,
+    "rows": 3
+   }
+  },
+  {
+   "id": "kallax-42x147",
+   "brand": "IKEA",
+   "name": "KALLAX 42×147",
+   "cat": "almacenaje",
+   "w": 42,
+   "d": 39,
+   "h": 147,
+   "kind": "shelf",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=KALLAX",
+   "params": {
+    "cols": 1,
+    "rows": 4
+   }
+  },
+  {
+   "id": "eket-70x70",
+   "brand": "IKEA",
+   "name": "EKET armario 70×35×70",
+   "cat": "almacenaje",
+   "w": 70,
+   "d": 35,
+   "h": 70,
+   "kind": "cabinet",
+   "color": "#e9e6df",
+   "url": "https://www.ikea.com/es/es/search/?q=EKET",
+   "params": {
+    "cols": 2,
+    "rows": 2
+   }
+  },
+  {
+   "id": "hemnes-bookcase",
+   "brand": "IKEA",
+   "name": "HEMNES estantería 90×37",
+   "cat": "almacenaje",
+   "w": 90,
+   "d": 37,
+   "h": 197,
+   "kind": "shelf",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=HEMNES+estanteria",
+   "params": {
+    "cols": 1,
+    "rows": 5,
+    "books": true
+   }
+  },
+  {
+   "id": "hemnes-chest-8",
+   "brand": "IKEA",
+   "name": "HEMNES cómoda 8 cajones",
+   "cat": "almacenaje",
+   "w": 160,
+   "d": 50,
+   "h": 96,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=HEMNES+comoda",
+   "params": {
+    "cols": 2,
+    "rows": 4,
+    "drawers": true
+   }
+  },
+  {
+   "id": "hemnes-tv",
+   "brand": "IKEA",
+   "name": "HEMNES mueble TV",
+   "cat": "almacenaje",
+   "w": 148,
+   "d": 47,
+   "h": 57,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=HEMNES+mueble+TV",
+   "params": {
+    "cols": 3,
+    "rows": 2
+   }
+  },
+  {
+   "id": "rast",
+   "brand": "IKEA",
+   "name": "RAST cómoda 3 cajones",
+   "cat": "almacenaje",
+   "w": 62,
+   "d": 30,
+   "h": 70,
+   "kind": "cabinet",
+   "color": "#c8a878",
+   "url": "https://www.ikea.com/es/es/search/?q=RAST",
+   "params": {
+    "cols": 1,
+    "rows": 3,
+    "drawers": true
+   }
+  },
+  {
+   "id": "malm-bedside",
+   "brand": "IKEA",
+   "name": "MALM mesita de noche",
+   "cat": "almacenaje",
+   "w": 40,
+   "d": 48,
+   "h": 55,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=MALM+mesita",
+   "params": {
+    "cols": 1,
+    "rows": 2,
+    "drawers": true
+   }
+  },
+  {
+   "id": "hemnes-bedside",
+   "brand": "IKEA",
+   "name": "HEMNES mesita de noche",
+   "cat": "almacenaje",
+   "w": 46,
+   "d": 35,
+   "h": 66,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=HEMNES+mesita",
+   "params": {
+    "cols": 1,
+    "rows": 2,
+    "drawers": true
+   }
+  },
+  {
+   "id": "pax-50",
+   "brand": "IKEA",
+   "name": "PAX armario 50×58",
+   "cat": "armarios",
+   "w": 50,
+   "d": 58,
+   "h": 201,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=PAX",
+   "params": {
+    "cols": 1,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "pax-100-236",
+   "brand": "IKEA",
+   "name": "PAX armario 100×58×236",
+   "cat": "armarios",
+   "w": 100,
+   "d": 58,
+   "h": 236,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=PAX",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "malm-bed-90",
+   "brand": "IKEA",
+   "name": "MALM cama 90×200",
+   "cat": "camas",
+   "w": 106,
+   "d": 209,
+   "h": 100,
+   "kind": "bed",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=MALM+cama"
+  },
+  {
+   "id": "malm-bed-180",
+   "brand": "IKEA",
+   "name": "MALM cama 180×200",
+   "cat": "camas",
+   "w": 196,
+   "d": 209,
+   "h": 100,
+   "kind": "bed",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=MALM+cama"
+  },
+  {
+   "id": "landskrona-3",
+   "brand": "IKEA",
+   "name": "LANDSKRONA sofá 3 plazas",
+   "cat": "sofás",
+   "w": 204,
+   "d": 89,
+   "h": 78,
+   "kind": "sofa",
+   "color": "#7d8b7a",
+   "url": "https://www.ikea.com/es/es/search/?q=LANDSKRONA",
+   "params": {
+    "seats": 3
+   }
+  },
+  {
+   "id": "ektorp-2",
+   "brand": "IKEA",
+   "name": "EKTORP sofá 2 plazas",
+   "cat": "sofás",
+   "w": 179,
+   "d": 88,
+   "h": 88,
+   "kind": "sofa",
+   "color": "#d9d4c8",
+   "url": "https://www.ikea.com/es/es/search/?q=EKTORP",
+   "params": {
+    "seats": 2
+   }
+  },
+  {
+   "id": "klippan-2",
+   "brand": "IKEA",
+   "name": "KLIPPAN sofá 2 plazas",
+   "cat": "sofás",
+   "w": 180,
+   "d": 88,
+   "h": 66,
+   "kind": "sofa",
+   "color": "#8c9aa6",
+   "url": "https://www.ikea.com/es/es/search/?q=KLIPPAN",
+   "params": {
+    "seats": 2
+   }
+  },
+  {
+   "id": "strandmon",
+   "brand": "IKEA",
+   "name": "STRANDMON sillón orejero",
+   "cat": "sofás",
+   "w": 82,
+   "d": 96,
+   "h": 101,
+   "kind": "sofa",
+   "color": "#5f7a6a",
+   "url": "https://www.ikea.com/es/es/search/?q=STRANDMON",
+   "params": {
+    "seats": 1
+   }
+  },
+  {
+   "id": "hemnes-coffee",
+   "brand": "IKEA",
+   "name": "HEMNES mesa de centro",
+   "cat": "mesas",
+   "w": 118,
+   "d": 75,
+   "h": 46,
+   "kind": "table",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=HEMNES+mesa+centro"
+  },
+  {
+   "id": "ingatorp-110",
+   "brand": "IKEA",
+   "name": "INGATORP mesa 110×75",
+   "cat": "mesas",
+   "w": 110,
+   "d": 75,
+   "h": 74,
+   "kind": "table",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=INGATORP"
+  },
+  {
+   "id": "lisabo-140",
+   "brand": "IKEA",
+   "name": "LISABO mesa 140×78",
+   "cat": "mesas",
+   "w": 140,
+   "d": 78,
+   "h": 74,
+   "kind": "table",
+   "color": "#b98a5e",
+   "url": "https://www.ikea.com/es/es/search/?q=LISABO"
+  },
+  {
+   "id": "docksta-103",
+   "brand": "IKEA",
+   "name": "DOCKSTA mesa redonda Ø103",
+   "cat": "mesas",
+   "w": 103,
+   "d": 103,
+   "h": 75,
+   "kind": "table",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=DOCKSTA",
+   "params": {
+    "round": true
+   }
+  },
+  {
+   "id": "frosta",
+   "brand": "IKEA",
+   "name": "FROSTA taburete",
+   "cat": "mesas",
+   "w": 45,
+   "d": 45,
+   "h": 45,
+   "kind": "table",
+   "color": "#c8a878",
+   "url": "https://www.ikea.com/es/es/search/?q=FROSTA"
+  },
+  {
+   "id": "micke-142",
+   "brand": "IKEA",
+   "name": "MICKE escritorio 142×50",
+   "cat": "escritorios",
+   "w": 142,
+   "d": 50,
+   "h": 75,
+   "kind": "desk",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=MICKE"
+  },
+  {
+   "id": "bekant-160",
+   "brand": "IKEA",
+   "name": "BEKANT escritorio 160×80",
+   "cat": "escritorios",
+   "w": 160,
+   "d": 80,
+   "h": 74,
+   "kind": "desk",
+   "color": "#e9e6df",
+   "url": "https://www.ikea.com/es/es/search/?q=BEKANT"
+  },
+  {
+   "id": "bekant-120",
+   "brand": "IKEA",
+   "name": "BEKANT escritorio 120×80",
+   "cat": "escritorios",
+   "w": 120,
+   "d": 80,
+   "h": 74,
+   "kind": "desk",
+   "color": "#e9e6df",
+   "url": "https://www.ikea.com/es/es/search/?q=BEKANT"
+  },
+  {
+   "id": "adde",
+   "brand": "IKEA",
+   "name": "ADDE silla",
+   "cat": "sillas",
+   "w": 39,
+   "d": 47,
+   "h": 77,
+   "kind": "chair",
+   "color": "#2b2b2d",
+   "url": "https://www.ikea.com/es/es/search/?q=ADDE",
+   "params": {
+    "dining": true
+   }
+  },
+  {
+   "id": "stefan",
+   "brand": "IKEA",
+   "name": "STEFAN silla",
+   "cat": "sillas",
+   "w": 42,
+   "d": 49,
+   "h": 90,
+   "kind": "chair",
+   "color": "#5a3b27",
+   "url": "https://www.ikea.com/es/es/search/?q=STEFAN+silla",
+   "params": {
+    "dining": true
+   }
+  },
+  {
+   "id": "langsted-133",
+   "brand": "IKEA",
+   "name": "Alfombra LANGSTED 133×195",
+   "cat": "alfombras",
+   "w": 133,
+   "d": 195,
+   "h": 1,
+   "kind": "rug",
+   "color": "#bdb3a3",
+   "url": "https://www.ikea.com/es/es/search/?q=LANGSTED+alfombra"
+  },
+  {
+   "id": "alfombra-200x300",
+   "brand": "IKEA",
+   "name": "Alfombra 200×300",
+   "cat": "alfombras",
+   "w": 200,
+   "d": 300,
+   "h": 1,
+   "kind": "rug",
+   "color": "#a8a08f",
+   "url": "https://www.ikea.com/es/es/search/?q=alfombra"
   }
  ]
 }

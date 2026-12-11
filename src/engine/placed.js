@@ -3,7 +3,7 @@
 // plan's own units, so this must run with the plan's real scale (unlike the legacy 1.9 cm builders in furnish.js).
 import * as T from 'three';
 import { ctx, obs, rnd } from './ctx.js';
-import { box, soft } from './primitives.js';
+import { box, soft, cylinder } from './primitives.js';
 import { mat, metal, black, clothtex } from './materials.js';
 import { catalogItem, footprint, quarter } from '../furniture/index.js';
 
@@ -21,7 +21,7 @@ function frame(/** @type {any} */ it, /** @type {number} */ unitCm) {
   // z and h are centimetres here
   const b = (lx, ly, w, d, z, h, m) => box(...rect(lx, ly, w, d), z / 100, h / 100, m);
   const s_ = (lx, ly, w, d, z, h, m, r = 0.01) => soft(...rect(lx, ly, w, d), z / 100, h / 100, m, r);
-  return { b, s: s_ };
+  return { b, s: s_, c: /** @type {[number, number]} */ ([it.x, it.y]), k };
 }
 
 const cloth = (/** @type {string} */ c) => mat(c, 0.95, 0, clothtex);
@@ -97,7 +97,13 @@ const kinds = {
     }
   },
 
-  table({ b, s }, { w, d, h }, base) {
+  table({ b, s, c, k }, { w, d, h, params: p }, base) {
+    if (p?.round) { // round top on a central column
+      cylinder(c[0], c[1], (w / 2) * k, (h - 3.5) / 100, 0.035, base);
+      cylinder(c[0], c[1], 4 * k, 2 / 100, (h - 5.5) / 100, base);
+      cylinder(c[0], c[1], (w / 5) * k, 0, 0.02, base);
+      return;
+    }
     s(-w / 2, -d / 2, w, d, h - 3.5, 3.5, base, 0.01);
     for (const x of [-w / 2 + 3, w / 2 - 7]) for (const y of [-d / 2 + 3, d / 2 - 7]) b(x, y, 4, 4, 0, h - 3.5, base);
   },
@@ -108,7 +114,14 @@ const kinds = {
     else for (const x of [-w / 2 + 2, w / 2 - 5]) b(x, -d / 2 + 2, 3, d - 4, 0, h - 3, base);
   },
 
-  chair({ b, s }, { w, d, h }, base) {
+  chair({ b, s }, { w, d, h, params: p }, base) {
+    if (p?.dining) { // four legs, seat and an upright back
+      const seat = 45;
+      for (const x of [-w / 2 + 1, w / 2 - 4]) for (const y of [-d / 2 + 1, d / 2 - 4]) b(x, y, 3, 3, 0, seat, base);
+      s(-w / 2, -d / 2, w, d, seat - 3, 3, base, 0.01);
+      b(-w / 2 + 1, -d / 2, w - 2, 2.5, seat, h - seat, base);
+      return;
+    }
     b(-w / 2 + 3, -3, w - 6, 5, 4, 3, black); // base star (two bars)
     b(-3, -d / 2 + 3, 5, d - 6, 4, 3, black);
     b(-2.5, -2.5, 5, 5, 7, 38, black);
