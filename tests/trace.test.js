@@ -26,6 +26,15 @@ describe('traceImage', () => {
     expect(kinds).toEqual(['door', 'window']);
   });
 
+  it('takes the scale from a measured distance when given', () => {
+    // the drawing spans 600 px (50..650): 8 cm per px means 48 m... use 1 cm per px so the outer width is ~6 m
+    const plan = traceImage(drawing(), { cmPerPx: 1 });
+    const xs = plan.outline.map((p) => p[0]);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(560);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(600);
+    expect(() => traceImage(drawing(), {})).toThrow(/escala/);
+  });
+
   it('names the rooms after the text printed inside them and takes the listed area', () => {
     const words = [
       { text: 'Salon', x0: 100, y0: 200, x1: 160, y1: 214 }, // left room, one letter misread

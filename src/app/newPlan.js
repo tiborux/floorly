@@ -47,15 +47,41 @@ export function openNewPlanDialog(viewer) {
       $('tracePreview').src = URL.createObjectURL(file);
       $('traceError').textContent = '';
       $('traceW').value = '';
+      points = [];
+      drawPoints();
       step('trace');
-      $('traceW').focus();
     };
+    // scale calibration: two points on the picture, as fractions of its displayed size
+    /** @type {{x: number, y: number}[]} */ let points = [];
+    const drawPoints = () => {
+      const marks = $('traceMarks');
+      const r = $('tracePreview').getBoundingClientRect();
+      const [a, b] = points;
+      marks.innerHTML = points.map((p) => `<circle cx="${p.x * r.width}" cy="${p.y * r.height}" r="5" />`).join('') +
+        (b ? `<line x1="${a.x * r.width}" y1="${a.y * r.height}" x2="${b.x * r.width}" y2="${b.y * r.height}" />` : '');
+      $('traceCal').hidden = points.length < 2;
+      $('traceWLabel').hidden = points.length === 2;
+      $('traceHint').textContent = points.length === 0 ? 'Para fijar la escala, pulsa dos puntos de una medida que conozcas (una cota del plano, una puerta de 80 cm…).'
+        : points.length === 1 ? 'Ahora pulsa el otro extremo de esa medida.' : 'Escribe cuánto mide esa distancia en la realidad.';
+      if (points.length === 2) $('traceDist').focus();
+    };
+    $('traceStage').addEventListener('pointerdown', (e) => {
+      const r = $('tracePreview').getBoundingClientRect();
+      const p = { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
+      points = points.length >= 2 ? [p] : [...points, p];
+      drawPoints();
+    });
+    $('traceClear').onclick = () => { points = []; $('traceDist').value = ''; drawPoints(); };
+    $('tracePreview').onload = drawPoints;
     $('traceCancel').onclick = () => step('form');
     $('traceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const widthM = Number($('traceW').value);
+      const distM = Number($('traceDist').value);
       if (!picture) return;
-      if (!(widthM >= 2 && widthM <= 30)) return void ($('traceError').textContent = 'Pon el ancho total del plano, entre 2 y 30 m.');
+      const calibrated = points.length === 2;
+      if (calibrated && !(distM > 0.1 && distM <= 30)) return void ($('traceError').textContent = 'Escribe la distancia real entre los dos puntos, entre 0,1 y 30 m.');
+      if (!calibrated && !(widthM >= 2 && widthM <= 30)) return void ($('traceError').textContent = 'Fija la escala pulsando dos puntos de una medida conocida, o pon el ancho total (2–30 m).');
       const title = $('npName').value.trim() || picture.name.replace(/\.[^.]+$/, '');
       $('traceError').textContent = 'Trazando el plano…';
       try {
@@ -63,7 +89,13 @@ export function openNewPlanDialog(viewer) {
         $('traceError').textContent = 'Leyendo los nombres de las estancias…';
         const words = await readWords(picture, image.scale);
         $('traceError').textContent = 'Trazando el plano…';
-        const raw = traceImage(image, { widthM, title, words });
+        let cmPerPx;
+        if (calibrated) {
+          const px = Math.hypot((points[1].x - points[0].x) * image.width, (points[1].y - points[0].y) * image.height);
+          if (px < 8) throw new Error('Los dos puntos están demasiado juntos: sepáralos para medir mejor.');
+          cmPerPx = (distM * 100) / px;
+        }
+        const raw = traceImage(image, { widthM, cmPerPx, title, words });
         raw.id = freshId(title, ids());
         dlg.close();
         await viewer.createPlan(raw);

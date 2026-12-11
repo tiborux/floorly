@@ -86,11 +86,12 @@ function lines(/** @type {{c: number, a0: number, a1: number}[]} */ list, T, max
 
 /**
  * @param {{gray: Uint8Array | Uint8ClampedArray, width: number, height: number}} img
- * @param {{widthM: number, title?: string, words?: Word[]}} opts widthM: overall width printed on the drawing, in metres;
+ * @param {{widthM?: number, cmPerPx?: number, title?: string, words?: Word[]}} opts widthM: overall width printed on the drawing, in metres;
+ *   cmPerPx: the scale measured on the picture (two points a known distance apart), which wins over widthM;
  *   words: text read from the picture (OCR), in image pixels, used to name the rooms and take their listed area
  * @returns {any} plan JSON (schema v1)
  */
-export function traceImage(img, { widthM, title = 'Plano importado', words = [] }) {
+export function traceImage(img, { widthM, cmPerPx, title = 'Plano importado', words = [] }) {
   const { gray, width: W, height: H } = img;
   const dark = new Uint8Array(W * H);
   for (let i = 0; i < dark.length; i++) dark[i] = gray[i] < DARK ? 1 : 0;
@@ -105,7 +106,8 @@ export function traceImage(img, { widthM, title = 'Plano importado', words = [] 
   // scale: the printed width spans the outer faces of the outermost walls
   const xs = [...rawV.map((b) => b.c), ...rawH.flatMap((b) => [b.a0, b.a1])];
   const outerPx = Math.max(...xs) - Math.min(...xs) + T;
-  const cm = (widthM * 100) / outerPx; // cm per pixel
+  const cm = cmPerPx ?? ((widthM ?? 0) * 100) / outerPx; // cm per pixel
+  if (!(cm > 0 && isFinite(cm))) throw new Error('Falta la escala del plano.');
   const maxGap = 450 / cm; // a wide window or a passage
 
   const vert = lines(rawV, T, maxGap), hori = lines(rawH, T, maxGap);
@@ -252,7 +254,7 @@ export function traceImage(img, { widthM, title = 'Plano importado', words = [] 
     schemaVersion: 1,
     id: 'importado',
     title,
-    subtitle: `Plano trazado desde una imagen: ${widthM.toString().replace('.', ',')} m de ancho. Revisa muros, huecos y nombres con el lápiz.`,
+    subtitle: `Plano trazado desde una imagen: ${(Math.round(Math.max(...outline.map((p) => p[0])) + thickness) / 100).toString().replace('.', ',')} m de ancho. Revisa muros, huecos y nombres con el lápiz.`,
     infoTitle: 'Importado de una imagen',
     info: ['Unidades: centímetros', 'Trazado automático: conviene revisarlo'],
     unitCm: 1,

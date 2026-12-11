@@ -183,7 +183,7 @@ body.touch-mode #contextActions { top: calc(max(12px, env(safe-area-inset-top)) 
 #roomLabels .room-label input { width: 120px; font: inherit; font-size: 13px; text-align: center; color: #18181b; background: #fff; border: 0; border-radius: 6px; padding: 4px 6px; }
 
 /* ---- new plan dialog ---- */
-#newPlanDialog { border: 1px solid var(--border); border-radius: 20px; padding: 22px 24px 18px; width: min(420px, calc(100vw - 32px)); color: var(--fg);
+#newPlanDialog { border: 1px solid var(--border); border-radius: 20px; padding: 22px 24px 18px; width: min(560px, calc(100vw - 32px)); color: var(--fg);
   background: rgba(32, 33, 38, 0.94); backdrop-filter: blur(18px); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5); }
 #newPlanDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 #newPlanDialog h2 { margin: 0 0 14px; font-size: 17px; font-weight: 650; }
@@ -210,7 +210,12 @@ body.touch-mode #contextActions { top: calc(max(12px, env(safe-area-inset-top)) 
 #delConfirm button.ghost { background: transparent; }
 #delConfirm button.danger { background: #ff3b30; border-color: transparent; color: #fff; font-weight: 600; }
 #delConfirm button:last-child { margin-left: auto; }
-#tracePreview { display: block; max-width: 100%; max-height: 220px; margin: 0 auto 12px; border-radius: 10px; background: #fff; object-fit: contain; }
+#traceStage { position: relative; width: fit-content; max-width: 100%; margin: 0 auto 10px; line-height: 0; cursor: crosshair; touch-action: none; user-select: none; }
+#tracePreview { display: block; max-width: 100%; max-height: 300px; border-radius: 10px; background: #fff; }
+#traceMarks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#traceMarks line { stroke: #e0412f; stroke-width: 2; }
+#traceMarks circle { fill: #e0412f; stroke: #fff; stroke-width: 2; }
+#newPlanDialog .row button { align-self: flex-end; margin-bottom: 12px; white-space: nowrap; }
 
 /* ---- brand: "fl" + eyes + "rly" ---- */
 .brand { display: flex; align-items: center; height: 42px; padding: 0 16px; gap: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #e8d5b7; user-select: none; }
