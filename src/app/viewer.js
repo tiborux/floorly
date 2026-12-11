@@ -12,6 +12,7 @@ import { optimizeStatic, cullDetail } from '../engine/optimize.js';
 import { touchInput, touchLabels } from '../engine/touch.js';
 import { allPlans, loadPlan, DEFAULT_PLAN } from '../plans/index.js';
 import { deleteFicha } from '../plans/ficha.js';
+import { PREFIX } from '../plans/storage.js';
 import { saveCustomPlan, deleteCustomPlan, isCustom, saveOverride, clearOverride, getOverride, hidePlan } from '../plans/custom.js';
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
@@ -61,7 +62,7 @@ export class Viewer {
     this.detailMeshes = [];
     this.shadowsDirty = true;
     this.contextLost = false;
-    this.detailChoice = localStorage.getItem('detail') ?? 'auto';
+    this.detailChoice = localStorage.getItem(PREFIX + 'detail') ?? 'auto';
 
     this.hud = createHud(this);
     this.minimap = createMinimap(document.getElementById('map'));
@@ -223,7 +224,7 @@ export class Viewer {
 
   async setDetail(choice) {
     this.detailChoice = choice;
-    localStorage.setItem('detail', choice);
+    localStorage.setItem(PREFIX + 'detail', choice);
     await this.open(this.planId);
   }
 

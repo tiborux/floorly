@@ -1,10 +1,11 @@
 // @ts-check
 // The collapsible "Ficha del piso" card (data from the estate agent) and the table that compares the fichas of several dwellings.
 import { allPlans } from '../plans/index.js';
+import { PREFIX } from '../plans/storage.js';
 import { FIELDS, GROUPS, compareRows, derived, loadFicha, saveFicha, summaryLine } from '../plans/ficha.js';
 
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
-const OPEN_KEY = 'ficha-open';
+const OPEN_KEY = PREFIX + 'ficha-open';
 
 /** @type {string} */ let planId = '';
 /** @type {import('../plans/ficha.js').Ficha} */ let ficha = {};

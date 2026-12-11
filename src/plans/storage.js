@@ -4,6 +4,7 @@
 
 export const PREFIX = 'floorly:';
 const OLD = 'visor-viviendas:';
+const BARE = ['detail', 'ficha-open']; // settings that were stored without any prefix
 
 /** Copies every `visor-viviendas:*` entry to `floorly:*` (unless already there) and removes the old one. Returns how many moved. */
 export function migrateStorage(/** @type {Storage} */ store = localStorage) {
@@ -13,6 +14,12 @@ export function migrateStorage(/** @type {Storage} */ store = localStorage) {
       if (!key.startsWith(OLD)) continue;
       const next = PREFIX + key.slice(OLD.length);
       if (store.getItem(next) == null) { store.setItem(next, /** @type {string} */ (store.getItem(key))); moved++; }
+      store.removeItem(key);
+    }
+    for (const key of BARE) {
+      const value = store.getItem(key);
+      if (value == null) continue;
+      if (store.getItem(PREFIX + key) == null) { store.setItem(PREFIX + key, value); moved++; }
       store.removeItem(key);
     }
   } catch { /* storage blocked or full: the old entries stay where they are */ }
