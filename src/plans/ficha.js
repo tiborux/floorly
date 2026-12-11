@@ -2,6 +2,8 @@
 // The "ficha" of a dwelling: the data an estate agent gives (price, gas, façade, garage, IBI, lift…), kept next to the plan
 // so several dwellings can be compared. It lives in localStorage, keyed by plan id, and never touches the plan JSON.
 
+import { PREFIX } from './storage.js';
+
 /**
  * @typedef {{
  *   key: string, label: string, group: string,
@@ -47,7 +49,7 @@ export const GROUPS = [...new Set(FIELDS.map((f) => f.group))];
 
 /** @typedef {Record<string, string | number>} Ficha */
 
-const KEY = 'visor-viviendas:ficha:';
+const KEY = PREFIX + 'ficha:';
 
 /** @returns {Ficha} */
 export function loadFicha(/** @type {string} */ planId) {

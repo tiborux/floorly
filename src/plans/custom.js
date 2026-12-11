@@ -1,7 +1,9 @@
 // @ts-check
 // Plans created or imported by the user. They live in localStorage (no server), next to the ones shipped in src/plans/.
 
-const KEY = 'visor-viviendas:planes-propios';
+import { PREFIX } from './storage.js';
+
+const KEY = PREFIX + 'planes-propios';
 /** Value of the "new plan" entry of the plan selector. */
 export const NEW_PLAN = '__new__';
 
@@ -83,7 +85,7 @@ export function checkPlan(/** @type {any} */ p) {
 }
 
 // Edits made to the plans that ship with the viewer are kept as an "override" next to the original, so they survive reloads.
-const overrideKey = (/** @type {string} */ id) => `visor-viviendas:cambios:${id}`;
+const overrideKey = (/** @type {string} */ id) => `${PREFIX}cambios:${id}`;
 
 export function getOverride(/** @type {string} */ id) {
   try {
@@ -106,7 +108,7 @@ export function clearOverride(/** @type {string} */ id) {
 }
 
 // Shipped plans cannot be deleted (they are part of the project), but they can be hidden from the selector.
-const HIDDEN = 'visor-viviendas:ocultos';
+const HIDDEN = PREFIX + 'ocultos';
 
 /** @returns {string[]} */
 export function hiddenPlans() {

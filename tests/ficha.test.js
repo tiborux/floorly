@@ -12,7 +12,7 @@ describe('ficha storage', () => {
     expect(loadFicha('a')).toEqual({});
   });
   it('tolerates corrupt data', () => {
-    localStorage.setItem('visor-viviendas:ficha:x', '[1,2');
+    localStorage.setItem('floorly:ficha:x', '[1,2');
     expect(loadFicha('x')).toEqual({});
   });
 });
