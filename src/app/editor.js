@@ -515,6 +515,13 @@ export function createEditor(viewer) {
   const grabHint = $('grabHint');
   const REACH = 3.5; // metres
   const aimRay = new T.Raycaster();
+  /** Where the mouse is over the canvas, in normalised device coordinates (the screen centre until it moves; touch has no pointer). */
+  const pointer = new T.Vector2(0, 0);
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = canvas.getBoundingClientRect();
+    pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  }, true);
   const floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   /** @type {{i: number, planId: string, pos: {x: number, y: number, rot: number}, orig: {x: number, y: number}, group: T.Group, issue: string | null, msg: string} | null} */ let held = null;
   let aimed = -1;
@@ -533,7 +540,7 @@ export function createEditor(viewer) {
     const plan = planNow();
     if (!plan?.furniture?.length) return -1;
     viewer.camera.updateMatrixWorld(); // this frame's pose, not the one last rendered
-    aimRay.setFromCamera(new T.Vector2(0, 0), viewer.camera);
+    aimRay.setFromCamera(pointer, viewer.camera);
     const S = unit() / 100, hit = new T.Vector3(), box = new T.Box3();
     let best = -1, bestDist = REACH;
     for (let i = 0; i < plan.furniture.length; i++) {
@@ -551,7 +558,7 @@ export function createEditor(viewer) {
   /** Floor point under the crosshair in plan units (3 m ahead when it points at the horizon or too far). */
   function floorPoint() {
     viewer.camera.updateMatrixWorld(); // this frame's pose, not the one last rendered
-    aimRay.setFromCamera(new T.Vector2(0, 0), viewer.camera);
+    aimRay.setFromCamera(pointer, viewer.camera);
     const S = unit() / 100, p = new T.Vector3(), o = aimRay.ray.origin, d = aimRay.ray.direction;
     if (!aimRay.ray.intersectPlane(floorPlane, p) || o.distanceTo(p) > 4) {
       const h = Math.hypot(d.x, d.z) || 1;
@@ -591,8 +598,10 @@ export function createEditor(viewer) {
     }
   }
 
+  let grabCursor = false;
   function walkTick() {
     if (!walking()) {
+      if (grabCursor) { canvas.style.cursor = ''; grabCursor = false; }
       if (held) release();
       if (aimed >= 0) { aimed = -1; hoverMark.visible = false; hovered = -1; }
       if (!grabHint.hidden) setHint('');
@@ -609,13 +618,34 @@ export function createEditor(viewer) {
       held.pos = { ...snapped, rot: held.pos.rot };
       held.issue = showFurn(held.i, held.pos);
       held.group.position.set((held.pos.x - held.orig.x) * (unit() / 100), 0, (held.pos.y - held.orig.y) * (unit() / 100));
-      setHint(held.msg || `F soltar · R girar · Esc cancelar${held.issue ? ` · ⚠ ${ISSUES[held.issue]}` : ''}`);
+      canvas.style.cursor = 'grabbing';
+      grabCursor = true;
+      setHint(held.msg || `Clic o F soltar · R girar · Esc cancelar${held.issue ? ` · ⚠ ${ISSUES[held.issue]}` : ''}`);
       return;
     }
     const i = aim();
     if (i !== aimed) { aimed = i; setHover(i, false); }
     const q = piece(i);
-    setHint(q ? `F coger ${q.def.name} · Supr quitar` : '');
+    canvas.style.cursor = q ? 'grab' : '';
+    grabCursor = !!q;
+    setHint(q ? `Clic o F coger ${q.def.name} · Supr quitar` : '');
+  }
+
+  /** Picks up the piece under the pointer: the scene is rebuilt without it and a loose copy follows the pointer. */
+  function grab() {
+    const q = piece(aimed);
+    if (!q || held) return;
+    const i = aimed, rot = quarter(q.it.rot) * 90, orig = { x: q.it.x, y: q.it.y };
+    const group = carried(i, rot); // built from the plan as it is, then the plan is rebuilt without the piece
+    const bare = structuredClone(viewer.raw);
+    bare.furniture[i].hidden = true;
+    viewer.rebuild(bare);
+    scene.add(group);
+    held = { i, planId: viewer.planId, pos: { ...orig, rot }, orig, group, issue: null, msg: '' };
+    aimed = -1;
+    hoverMark.visible = false;
+    hovered = -1;
+    walkTick();
   }
 
   function drop() {
@@ -636,6 +666,15 @@ export function createEditor(viewer) {
     });
   }
 
+  // With a mouse, a click on a piece picks it up (instead of starting to look around) and a click puts it down.
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!walking() || e.pointerType !== 'mouse' || e.button !== 0) return;
+    pointer.set(((e.clientX - canvas.getBoundingClientRect().left) / canvas.clientWidth) * 2 - 1, -((e.clientY - canvas.getBoundingClientRect().top) / canvas.clientHeight) * 2 + 1);
+    if (held) { e.stopImmediatePropagation(); drop(); return; }
+    aimed = aim();
+    if (aimed >= 0) { e.stopImmediatePropagation(); grab(); }
+  }, true);
+
   window.addEventListener('keydown', (e) => {
     if (!walking() || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = /** @type {HTMLElement} */ (e.target).tagName;
@@ -644,21 +683,7 @@ export function createEditor(viewer) {
     if (k === 'f') {
       e.preventDefault();
       if (held) drop();
-      else if (aimed >= 0) {
-        const q = piece(aimed);
-        if (!q) return;
-        const i = aimed, rot = quarter(q.it.rot) * 90, orig = { x: q.it.x, y: q.it.y };
-        const group = carried(i, rot); // built from the plan as it is, then the plan is rebuilt without the piece
-        const bare = structuredClone(viewer.raw);
-        bare.furniture[i].hidden = true;
-        viewer.rebuild(bare);
-        scene.add(group);
-        held = { i, planId: viewer.planId, pos: { ...orig, rot }, orig, group, issue: null, msg: '' };
-        aimed = -1;
-        hoverMark.visible = false;
-        hovered = -1;
-        walkTick();
-      }
+      else grab();
     } else if (k === 'r' && held) {
       held.pos.rot = ((quarter(held.pos.rot) + 1) % 4) * 90;
       disposeGroup(held.group);
