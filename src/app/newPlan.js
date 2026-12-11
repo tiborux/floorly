@@ -53,12 +53,22 @@ export function openNewPlanDialog(viewer) {
     };
     // scale calibration: two points on the picture, as fractions of its displayed size
     /** @type {{x: number, y: number}[]} */ let points = [];
-    const drawPoints = () => {
-      const marks = $('traceMarks');
+    const svg = (/** @type {string} */ tag, /** @type {Record<string, number>} */ attrs) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      return el;
+    };
+    const renderMarks = () => {
       const r = $('tracePreview').getBoundingClientRect();
       const [a, b] = points;
-      marks.innerHTML = points.map((p) => `<circle cx="${p.x * r.width}" cy="${p.y * r.height}" r="5" />`).join('') +
-        (b ? `<line x1="${a.x * r.width}" y1="${a.y * r.height}" x2="${b.x * r.width}" y2="${b.y * r.height}" />` : '');
+      $('traceMarks').replaceChildren(
+        ...(b ? [svg('line', { x1: a.x * r.width, y1: a.y * r.height, x2: b.x * r.width, y2: b.y * r.height })] : []),
+        ...points.map((p) => svg('circle', { cx: p.x * r.width, cy: p.y * r.height, r: 5 })),
+      );
+    };
+    new ResizeObserver(renderMarks).observe($('tracePreview')); // the points are stored as fractions, so a resize or rotation only redraws them
+    const drawPoints = () => {
+      renderMarks();
       $('traceCal').hidden = points.length < 2;
       $('traceWLabel').hidden = points.length === 2;
       $('traceHint').textContent = points.length === 0 ? 'Para fijar la escala, pulsa dos puntos de una medida que conozcas (una cota del plano, una puerta de 80 cm…).'
