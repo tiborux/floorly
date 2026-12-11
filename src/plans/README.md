@@ -42,6 +42,10 @@ first match wins, `null` = unbounded) and otherwise from each room's `polygon`; 
 `box`, `table`, `bed`, `daybed` (`style`: `walnut`/`oak`, with a hidden pull-out trundle), `diningTable` (round, `x`/`y` = centre, `r` = radius), `bookcase`, `rug`, `sofa`, `desk`, `chair`, `cabinet`, `wardrobe`, `shelf`, `plant`, `pendant`.
 Solid pieces register collision automatically. See `puerto-tarna-11-real/plan.json` for a complete example.
 
+### Catalog pieces
+
+`{ "type": "catalog", "item": "kallax-77x147", "x": 300, "y": 220, "rot": 90 }` places a piece from `src/furniture/catalog.json` (real sizes in cm). Here `x, y` is the **centre** of the footprint, `rot` is 0/90/180/270 clockwise, and the front faces +y at rot 0. They are added and moved from the editor (furniture button), which snaps them to wall faces and rejects spots outside the plan, across a wall or on top of another piece. Sizes in the catalog are approximate until checked against each product page.
+
 ## Level of detail
 
 `"detail": "low"` in plan.json makes the plan open in "maqueta" mode by default (about a third of the triangles: fewer

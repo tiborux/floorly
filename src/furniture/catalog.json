@@ -1,0 +1,439 @@
+{
+ "_note": "Medidas aproximadas en cm (ancho × fondo × alto), escritas de memoria: contrástalas con la ficha de cada producto (enlace) antes de decidir una compra. No hay precios: cambian y no se han consultado.",
+ "items": [
+  {
+   "id": "kallax-77x77",
+   "brand": "IKEA",
+   "name": "KALLAX 77×77",
+   "cat": "almacenaje",
+   "w": 77,
+   "d": 39,
+   "h": 77,
+   "kind": "shelf",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=KALLAX",
+   "params": {
+    "cols": 2,
+    "rows": 2
+   }
+  },
+  {
+   "id": "kallax-77x147",
+   "brand": "IKEA",
+   "name": "KALLAX 77×147",
+   "cat": "almacenaje",
+   "w": 77,
+   "d": 39,
+   "h": 147,
+   "kind": "shelf",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=KALLAX",
+   "params": {
+    "cols": 2,
+    "rows": 4
+   }
+  },
+  {
+   "id": "kallax-147x147",
+   "brand": "IKEA",
+   "name": "KALLAX 147×147",
+   "cat": "almacenaje",
+   "w": 147,
+   "d": 39,
+   "h": 147,
+   "kind": "shelf",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=KALLAX",
+   "params": {
+    "cols": 4,
+    "rows": 4
+   }
+  },
+  {
+   "id": "billy-80",
+   "brand": "IKEA",
+   "name": "BILLY 80×202",
+   "cat": "almacenaje",
+   "w": 80,
+   "d": 28,
+   "h": 202,
+   "kind": "shelf",
+   "color": "#f4f2ec",
+   "url": "https://www.ikea.com/es/es/search/?q=BILLY",
+   "params": {
+    "cols": 1,
+    "rows": 6,
+    "books": true
+   }
+  },
+  {
+   "id": "billy-40",
+   "brand": "IKEA",
+   "name": "BILLY 40×202",
+   "cat": "almacenaje",
+   "w": 40,
+   "d": 28,
+   "h": 202,
+   "kind": "shelf",
+   "color": "#f4f2ec",
+   "url": "https://www.ikea.com/es/es/search/?q=BILLY",
+   "params": {
+    "cols": 1,
+    "rows": 6,
+    "books": true
+   }
+  },
+  {
+   "id": "billy-80-low",
+   "brand": "IKEA",
+   "name": "BILLY 80×106",
+   "cat": "almacenaje",
+   "w": 80,
+   "d": 28,
+   "h": 106,
+   "kind": "shelf",
+   "color": "#f4f2ec",
+   "url": "https://www.ikea.com/es/es/search/?q=BILLY",
+   "params": {
+    "cols": 1,
+    "rows": 3,
+    "books": true
+   }
+  },
+  {
+   "id": "besta-tv-180",
+   "brand": "IKEA",
+   "name": "BESTÅ banco TV 180×42",
+   "cat": "almacenaje",
+   "w": 180,
+   "d": 42,
+   "h": 38,
+   "kind": "cabinet",
+   "color": "#3b3b3d",
+   "url": "https://www.ikea.com/es/es/search/?q=BESTA+banco+TV",
+   "params": {
+    "cols": 3,
+    "rows": 1,
+    "legs": true
+   }
+  },
+  {
+   "id": "besta-tv-120",
+   "brand": "IKEA",
+   "name": "BESTÅ banco TV 120×42",
+   "cat": "almacenaje",
+   "w": 120,
+   "d": 42,
+   "h": 38,
+   "kind": "cabinet",
+   "color": "#3b3b3d",
+   "url": "https://www.ikea.com/es/es/search/?q=BESTA+banco+TV",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "legs": true
+   }
+  },
+  {
+   "id": "eket-70",
+   "brand": "IKEA",
+   "name": "EKET armario 70×35",
+   "cat": "almacenaje",
+   "w": 70,
+   "d": 35,
+   "h": 35,
+   "kind": "cabinet",
+   "color": "#e9e6df",
+   "url": "https://www.ikea.com/es/es/search/?q=EKET",
+   "params": {
+    "cols": 2,
+    "rows": 1
+   }
+  },
+  {
+   "id": "malm-chest-6",
+   "brand": "IKEA",
+   "name": "MALM cómoda 6 cajones",
+   "cat": "almacenaje",
+   "w": 160,
+   "d": 48,
+   "h": 123,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=MALM+comoda",
+   "params": {
+    "cols": 2,
+    "rows": 3,
+    "drawers": true
+   }
+  },
+  {
+   "id": "malm-chest-4",
+   "brand": "IKEA",
+   "name": "MALM cómoda 4 cajones",
+   "cat": "almacenaje",
+   "w": 80,
+   "d": 48,
+   "h": 100,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=MALM+comoda",
+   "params": {
+    "cols": 1,
+    "rows": 4,
+    "drawers": true
+   }
+  },
+  {
+   "id": "alex-drawers",
+   "brand": "IKEA",
+   "name": "ALEX cajonera 36×58",
+   "cat": "almacenaje",
+   "w": 36,
+   "d": 58,
+   "h": 70,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=ALEX+cajonera",
+   "params": {
+    "cols": 1,
+    "rows": 5,
+    "drawers": true
+   }
+  },
+  {
+   "id": "pax-100",
+   "brand": "IKEA",
+   "name": "PAX armario 100×58",
+   "cat": "armarios",
+   "w": 100,
+   "d": 58,
+   "h": 201,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=PAX",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "pax-150",
+   "brand": "IKEA",
+   "name": "PAX armario 150×58",
+   "cat": "armarios",
+   "w": 150,
+   "d": 58,
+   "h": 201,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=PAX",
+   "params": {
+    "cols": 3,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "pax-200",
+   "brand": "IKEA",
+   "name": "PAX armario 200×58",
+   "cat": "armarios",
+   "w": 200,
+   "d": 58,
+   "h": 201,
+   "kind": "cabinet",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=PAX",
+   "params": {
+    "cols": 4,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "malm-bed-140",
+   "brand": "IKEA",
+   "name": "MALM cama 140×200",
+   "cat": "camas",
+   "w": 156,
+   "d": 209,
+   "h": 100,
+   "kind": "bed",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=MALM+cama"
+  },
+  {
+   "id": "malm-bed-160",
+   "brand": "IKEA",
+   "name": "MALM cama 160×200",
+   "cat": "camas",
+   "w": 176,
+   "d": 209,
+   "h": 100,
+   "kind": "bed",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=MALM+cama"
+  },
+  {
+   "id": "kivik-2",
+   "brand": "IKEA",
+   "name": "KIVIK sofá 2 plazas",
+   "cat": "sofás",
+   "w": 190,
+   "d": 95,
+   "h": 83,
+   "kind": "sofa",
+   "color": "#b9b2a6",
+   "url": "https://www.ikea.com/es/es/search/?q=KIVIK",
+   "params": {
+    "seats": 2
+   }
+  },
+  {
+   "id": "kivik-3",
+   "brand": "IKEA",
+   "name": "KIVIK sofá 3 plazas",
+   "cat": "sofás",
+   "w": 228,
+   "d": 95,
+   "h": 83,
+   "kind": "sofa",
+   "color": "#b9b2a6",
+   "url": "https://www.ikea.com/es/es/search/?q=KIVIK",
+   "params": {
+    "seats": 3
+   }
+  },
+  {
+   "id": "ektorp-3",
+   "brand": "IKEA",
+   "name": "EKTORP sofá 3 plazas",
+   "cat": "sofás",
+   "w": 218,
+   "d": 88,
+   "h": 88,
+   "kind": "sofa",
+   "color": "#d9d4c8",
+   "url": "https://www.ikea.com/es/es/search/?q=EKTORP",
+   "params": {
+    "seats": 3
+   }
+  },
+  {
+   "id": "poang",
+   "brand": "IKEA",
+   "name": "POÄNG sillón",
+   "cat": "sofás",
+   "w": 68,
+   "d": 82,
+   "h": 100,
+   "kind": "sofa",
+   "color": "#8a7459",
+   "url": "https://www.ikea.com/es/es/search/?q=POANG",
+   "params": {
+    "seats": 1
+   }
+  },
+  {
+   "id": "lack-coffee",
+   "brand": "IKEA",
+   "name": "LACK mesa de centro 90×55",
+   "cat": "mesas",
+   "w": 90,
+   "d": 55,
+   "h": 45,
+   "kind": "table",
+   "color": "#2e2e30",
+   "url": "https://www.ikea.com/es/es/search/?q=LACK+mesa+centro"
+  },
+  {
+   "id": "lack-side",
+   "brand": "IKEA",
+   "name": "LACK mesa auxiliar 55×55",
+   "cat": "mesas",
+   "w": 55,
+   "d": 55,
+   "h": 45,
+   "kind": "table",
+   "color": "#2e2e30",
+   "url": "https://www.ikea.com/es/es/search/?q=LACK+mesa+auxiliar"
+  },
+  {
+   "id": "ekedalen-120",
+   "brand": "IKEA",
+   "name": "EKEDALEN mesa 120×80",
+   "cat": "mesas",
+   "w": 120,
+   "d": 80,
+   "h": 75,
+   "kind": "table",
+   "color": "#6b4a32",
+   "url": "https://www.ikea.com/es/es/search/?q=EKEDALEN"
+  },
+  {
+   "id": "micke-desk",
+   "brand": "IKEA",
+   "name": "MICKE escritorio 105×50",
+   "cat": "escritorios",
+   "w": 105,
+   "d": 50,
+   "h": 75,
+   "kind": "desk",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=MICKE"
+  },
+  {
+   "id": "linnmon-desk",
+   "brand": "IKEA",
+   "name": "LINNMON escritorio 120×60",
+   "cat": "escritorios",
+   "w": 120,
+   "d": 60,
+   "h": 74,
+   "kind": "desk",
+   "color": "#e9e6df",
+   "url": "https://www.ikea.com/es/es/search/?q=LINNMON+escritorio",
+   "params": {
+    "legs": true
+   }
+  },
+  {
+   "id": "alex-desk",
+   "brand": "IKEA",
+   "name": "ALEX escritorio 132×58",
+   "cat": "escritorios",
+   "w": 132,
+   "d": 58,
+   "h": 76,
+   "kind": "desk",
+   "color": "#f1efe9",
+   "url": "https://www.ikea.com/es/es/search/?q=ALEX+escritorio"
+  },
+  {
+   "id": "markus-chair",
+   "brand": "IKEA",
+   "name": "MARKUS silla de oficina",
+   "cat": "sillas",
+   "w": 62,
+   "d": 60,
+   "h": 140,
+   "kind": "chair",
+   "color": "#2b2b2d",
+   "url": "https://www.ikea.com/es/es/search/?q=MARKUS"
+  },
+  {
+   "id": "stockholm-rug",
+   "brand": "IKEA",
+   "name": "Alfombra 170×240",
+   "cat": "alfombras",
+   "w": 170,
+   "d": 240,
+   "h": 1,
+   "kind": "rug",
+   "color": "#c9bba4",
+   "url": "https://www.ikea.com/es/es/search/?q=alfombra"
+  }
+ ]
+}

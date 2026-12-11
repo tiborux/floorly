@@ -7,6 +7,7 @@
 import { ctx, furniture, obs, S, setScale } from './ctx.js';
 import { box, soft, pillow } from './primitives.js';
 import { mat, oak, fabric, clothtex, metal } from './materials.js';
+import { buildPlaced } from './placed.js';
 import { cabinet, shelf, desk, chair, sofa, plant, pendant, bookcase, diningTable, daybed } from './catalog.js';
 
 const color = (it, fallback) => (it.color ? mat(it.color, it.roughness ?? 0.8) : fallback);
@@ -68,6 +69,7 @@ export function buildFurniture(items, plan) {
   setScale(0.019);
   try {
     for (const it of items) {
+      if (it.type === 'catalog') continue;
       const build = builders[it.type];
       if (!build) throw new Error(`Unknown furniture type "${it.type}"`);
       const scaled = { ...it };
@@ -81,4 +83,6 @@ export function buildFurniture(items, plan) {
     setScale(S0);
     ctx.group = furniture;
   }
+  // catalog pieces work in the plan's real scale
+  for (const it of items) if (it.type === 'catalog') buildPlaced(it, plan.unitCm);
 }

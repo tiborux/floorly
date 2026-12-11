@@ -3,6 +3,8 @@
 // reset, or export the edited plan.json. Every change rebuilds the scene from a modified copy of the plan JSON.
 import * as T from 'three';
 import { scene, P } from '../engine/ctx.js';
+import { createCatalogPanel } from './catalogPanel.js';
+import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter } from '../furniture/index.js';
 import { hitWall, wallFrame, moveWall, deleteWall, addWall, snapPoint, isExterior, splitWalls, cornerPoints } from '../engine/edit.js';
 
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
@@ -29,6 +31,20 @@ export function createEditor(viewer) {
   marker.visible = false;
   scene.add(marker);
 
+  // Catalog pieces: a wire box + tinted footprint around the selected one (blue = fits, red = does not).
+  const furnMark = new T.Group();
+  const markMats = [new T.LineBasicMaterial({ color: '#4aa8ff', depthTest: false, transparent: true }), new T.MeshBasicMaterial({ color: '#4aa8ff', depthTest: false, transparent: true, opacity: 0.22 })];
+  const markFill = new T.Mesh(new T.PlaneGeometry(1, 1), markMats[1]);
+  markFill.rotation.x = -Math.PI / 2;
+  markFill.position.y = -0.5;
+  furnMark.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1, 1, 1)), markMats[0]), markFill);
+  for (const c of furnMark.children) { c.renderOrder = 999; c.castShadow = c.receiveShadow = false; }
+  furnMark.visible = false;
+  scene.add(furnMark);
+  /** Index in work.furniture of the selected catalog piece (-1 = none), and the drag in progress. */
+  let fsel = -1;
+  /** @type {{start: [number, number], at: [number, number], pos: {x: number, y: number}, issue: string | null} | null} */ let fdrag = null;
+
   /** @type {any} */ let work = null; // plan JSON being edited
   /** @type {string[]} */ let history = [];
   let selected = -1;
@@ -49,6 +65,7 @@ export function createEditor(viewer) {
     viewer.persist(work); // plans created by the user are saved as they are edited
     if (!highlight.parent) scene.add(highlight);
     if (!marker.parent) scene.add(marker);
+    if (!furnMark.parent) scene.add(furnMark);
   }
 
   /** Pointer → plan coordinates (on the wall-top plane). */
@@ -74,9 +91,58 @@ export function createEditor(viewer) {
     highlight.visible = true;
   }
 
+  const ISSUES = { outside: 'fuera del plano', wall: 'atraviesa un muro', overlap: 'se solapa con otro mueble' };
+  const piece = (/** @type {number} */ i) => {
+    const it = work?.furniture?.[i];
+    const def = it?.type === 'catalog' ? catalogItem(it.item) : null;
+    return def ? { it, def } : null;
+  };
+
+  /** Draws the selection around piece `i` (at `pos` while dragging) and returns why it does not fit, if so. */
+  function showFurn(/** @type {number} */ i, pos = null) {
+    const p = piece(i);
+    if (!p) { furnMark.visible = false; return null; }
+    const at = { ...p.it, ...(pos ?? {}) };
+    const rect = footprint(at, p.def, unit()), S = unit() / 100, h = p.def.h / 100;
+    const issue = placementIssue(work, rect, i, p.def.kind === 'rug');
+    furnMark.position.set((rect[0] + rect[2] / 2) * S, h / 2 + 0.01, (rect[1] + rect[3] / 2) * S);
+    furnMark.scale.set(rect[2] * S, h, rect[3] * S);
+    for (const m of markMats) m.color.set(issue ? '#ff3b30' : '#4aa8ff');
+    furnMark.visible = true;
+    return issue;
+  }
+
+  /** Topmost catalog piece under a plan point (rugs only when nothing else is there). */
+  function hitFurn(/** @type {[number, number]} */ p) {
+    for (const rugs of [false, true])
+      for (let i = (work.furniture?.length ?? 0) - 1; i >= 0; i--) {
+        const q = piece(i);
+        if (!q || (q.def.kind === 'rug') !== rugs) continue;
+        const [x, y, w, d] = footprint(q.it, q.def, unit());
+        if (p[0] >= x && p[0] <= x + w && p[1] >= y && p[1] <= y + d) return i;
+      }
+    return -1;
+  }
+
+  function selectFurn(/** @type {number} */ i) {
+    fsel = i;
+    if (i >= 0) { selected = -1; showHighlight(); }
+    showFurn(i);
+    describe();
+    refreshButtons();
+  }
+
   function describe() {
     const w = work?.walls[selected];
     $('editBearing').disabled = !w || demolish || adding.on;
+    const fp = piece(fsel);
+    $('editRotate').disabled = $('editRemove').disabled = !fp || demolish || adding.on;
+    if (fp && !demolish && !adding.on) {
+      const issue = showFurn(fsel, fdrag?.pos ?? null);
+      const warn = issue ? ` · ⚠ ${ISSUES[issue]}` : '';
+      info.textContent = `${fp.def.brand} ${fp.def.name} · ${fp.def.w}×${fp.def.d}×${fp.def.h} cm${warn} · R gira · Supr quita`;
+      return;
+    }
     $('editBearing').classList.toggle('on', !!w?.loadBearing);
     if (demolish) { info.textContent = 'Clic en un muro (en rojo) para tirarlo · los exteriores no · Esc sale'; return; }
     if (adding.on) { info.textContent = 'Clic en el inicio y en el final · Alt = ángulo libre · Esc cancela'; return; }
@@ -153,6 +219,7 @@ export function createEditor(viewer) {
   function setDemolish(on) {
     if (on) setAdding(false);
     demolish = on;
+    if (on) fsel = -1, furnMark.visible = false;
     $('editDemolish').classList.toggle('on', on);
     canvas.style.cursor = on ? HAMMER : '';
     selected = -1;
@@ -165,6 +232,7 @@ export function createEditor(viewer) {
   function setAdding(on) {
     if (on) demolish = false, $('editDemolish').classList.remove('on'), canvas.style.cursor = '';
     adding.on = on;
+    if (on) fsel = -1, furnMark.visible = false;
     syncLabels();
     adding.start = adding.end = null;
     marker.visible = false;
@@ -185,7 +253,7 @@ export function createEditor(viewer) {
   function commit(next, keepSelection = false) {
     history.push(JSON.stringify(work));
     work = next;
-    if (!keepSelection) selected = -1;
+    if (!keepSelection) selected = -1, fsel = -1;
     rebuild();
     showHighlight();
     describe();
@@ -198,6 +266,7 @@ export function createEditor(viewer) {
     if (!prev) return;
     work = JSON.parse(prev);
     selected = -1;
+    fsel = piece(fsel) ? fsel : -1;
     rebuild();
     showHighlight();
     describe();
@@ -223,12 +292,23 @@ export function createEditor(viewer) {
       return;
     }
     const p = toPlan(e);
+    const fi = p ? hitFurn(p) : -1;
+    if (fi >= 0 && p) { // a catalog piece: select it and start dragging
+      e.stopImmediatePropagation();
+      const it = work.furniture[fi];
+      fdrag = { start: p, at: [it.x, it.y], pos: { x: it.x, y: it.y }, issue: null };
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
+      selectFurn(fi);
+      return;
+    }
     const i = p ? hitWall(work, p, 10 / unit()) : -1;
     if (i < 0) { // empty space: deselect, and let the click through so the view can still be orbited
-      if (selected >= 0) { selected = -1; showHighlight(); describe(); refreshButtons(); }
+      if (selected >= 0 || fsel >= 0) { selected = -1; fsel = -1; furnMark.visible = false; showHighlight(); describe(); refreshButtons(); }
       return;
     }
     e.stopImmediatePropagation();
+    fsel = -1;
+    furnMark.visible = false;
     selected = i;
     drag = { start: /** @type {[number, number]} */ (p), offCm: 0 };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
@@ -261,6 +341,21 @@ export function createEditor(viewer) {
       if (adding.start && p) { adding.end = p; showPreview(); }
       return;
     }
+    if (fdrag) {
+      e.stopImmediatePropagation();
+      const p = toPlan(e), q = piece(fsel);
+      if (!p || !q) return;
+      const grid = (e.shiftKey ? 1 : 5) / unit();
+      let pos = { x: fdrag.at[0] + p[0] - fdrag.start[0], y: fdrag.at[1] + p[1] - fdrag.start[1] };
+      pos = { x: Math.round(pos.x / grid) * grid, y: Math.round(pos.y / grid) * grid };
+      if (!e.altKey) {
+        const [, , w, d] = footprint({ ...q.it, x: 0, y: 0 }, q.def, unit());
+        pos = snapToWalls(work, pos, [w, d]); // flush against wall faces (Alt = no snapping)
+      }
+      fdrag.pos = pos;
+      describe();
+      return;
+    }
     if (!drag || selected < 0) return;
     e.stopImmediatePropagation();
     const p = toPlan(e);
@@ -277,6 +372,20 @@ export function createEditor(viewer) {
     if (adding.on) { // dragging out a wall: releasing far from the start finishes it; a plain click keeps the first corner
       const p = adding.start && performance.now() - adding.down > 150 ? snapped(e) : null;
       if (p && adding.start && Math.hypot(p[0] - adding.start[0], p[1] - adding.start[1]) * unit() >= 15) finishWall(p);
+      return;
+    }
+    if (fdrag) {
+      e.stopImmediatePropagation();
+      const { pos, at } = fdrag, q = piece(fsel);
+      fdrag = null;
+      const moved = Math.hypot(pos.x - at[0], pos.y - at[1]) * unit() >= 1;
+      if (q && moved) {
+        const issue = placementIssue(work, footprint({ ...q.it, ...pos }, q.def, unit()), fsel, q.def.kind === 'rug');
+        if (issue) { describe(); info.textContent = `No se puede dejar ahí: ${ISSUES[issue]}`; showFurn(fsel); return; }
+        const next = structuredClone(work);
+        Object.assign(next.furniture[fsel], pos);
+        commit(next, true);
+      } else describe();
       return;
     }
     if (!drag) return;
@@ -296,11 +405,42 @@ export function createEditor(viewer) {
     if (!active) return;
     const tag = /** @type {HTMLElement} */ (e.target).tagName;
     if (tag === 'SELECT' || tag === 'INPUT') return;
-    if ((e.key === 'Delete' || e.key === 'Backspace') && selected >= 0) { e.preventDefault(); if (!isExterior(work, selected)) commit(deleteWall(work, selected)); }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && piece(fsel)) { e.preventDefault(); removeFurn(); }
+    else if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey && piece(fsel)) { e.preventDefault(); rotateFurn(); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && selected >= 0) { e.preventDefault(); if (!isExterior(work, selected)) commit(deleteWall(work, selected)); }
     else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
-    else if (e.key === 'Escape') { if (adding.on && adding.start) { adding.start = adding.end = null; highlight.visible = false; describe(); } else if (adding.on) setAdding(false); else if (demolish) setDemolish(false); else api.stop(); }
+    else if (e.key === 'Escape') { if (adding.on && adding.start) { adding.start = adding.end = null; highlight.visible = false; describe(); } else if (adding.on) setAdding(false); else if (demolish) setDemolish(false); else if (fsel >= 0) selectFurn(-1); else if (catalog.open) catalog.show(false), syncCatalogBtn(); else api.stop(); }
   });
 
+  function rotateFurn() {
+    const q = piece(fsel);
+    if (!q) return;
+    const next = structuredClone(work);
+    next.furniture[fsel].rot = ((quarter(q.it.rot) + 1) % 4) * 90;
+    commit(next, true);
+  }
+  function removeFurn() {
+    if (!piece(fsel)) return;
+    const next = structuredClone(work);
+    next.furniture.splice(fsel, 1);
+    commit(next);
+    describe();
+  }
+  const catalog = createCatalogPanel($('catalogPanel'), (def) => {
+    if (adding.on) setAdding(false);
+    if (demolish) setDemolish(false);
+    const next = structuredClone(work);
+    next.furniture ??= [];
+    next.furniture.push(newPiece(work, def));
+    commit(next);
+    selectFurn(next.furniture.length - 1);
+    if (innerWidth <= 700) { catalog.show(false); syncCatalogBtn(); } // on phones the panel would cover the plan
+  });
+  const syncCatalogBtn = () => $('editFurnish').classList.toggle('on', catalog.open);
+  catalog.onClose(() => { catalog.show(false); syncCatalogBtn(); });
+  $('editFurnish').onclick = () => { catalog.show(!catalog.open); syncCatalogBtn(); };
+  $('editRotate').onclick = rotateFurn;
+  $('editRemove').onclick = removeFurn;
   $('editDemolish').onclick = () => setDemolish(!demolish);
   $('editBearing').onclick = () => {
     if (selected < 0 || !work) return;
@@ -317,6 +457,8 @@ export function createEditor(viewer) {
     history = [];
     work = splitWalls(viewer.loaded.original);
     selected = -1;
+    fsel = -1;
+    furnMark.visible = false;
     rebuild();
     viewer.forgetChanges(); // shipped plans: the saved edits are dropped as well
     showHighlight();
@@ -339,10 +481,12 @@ export function createEditor(viewer) {
       if (active) return;
       active = true;
       if (!highlight.parent) scene.add(highlight);
+      if (!furnMark.parent) scene.add(furnMark);
       if (!marker.parent) scene.add(marker); // building a scene clears everything that is not part of the plan
       work = splitWalls(viewer.raw); // keeps what was already edited, also across leaving and re-entering the editor
       history = [];
       selected = -1;
+      fsel = -1;
       if (!viewer.st.aerial) viewer.toggleAerial();
       panel.hidden = false;
       viewer.labels.setEditing(true);
@@ -359,7 +503,12 @@ export function createEditor(viewer) {
       setDemolish(false);
       viewer.labels.setEditing(false);
       drag = null;
+      fdrag = null;
       selected = -1;
+      fsel = -1;
+      furnMark.visible = false;
+      catalog.show(false);
+      syncCatalogBtn();
       highlight.visible = false;
       panel.hidden = true;
       $('hint').style.display = '';
