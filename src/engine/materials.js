@@ -88,11 +88,33 @@ function createLibrary() {
   metal = mat('#b9c1c2', 0.29, 0.82, metaltex);
   black = mat('#252a2d', 0.38, 0.22);
   ceramic = mat('#f7f6f1', 0.22);
-  glass = new T.MeshPhysicalMaterial({
-    color: '#e4eff2', transparent: true, opacity: 0.11, roughness: 0.08, metalness: 0, side: T.DoubleSide, depthWrite: false,
-  });
+  glass = glassify(new T.MeshPhysicalMaterial({
+    color: '#dcebea', transparent: true, opacity: 0.12, roughness: 0.03, metalness: 0, side: T.DoubleSide, depthWrite: false,
+  }));
   glow = new T.MeshStandardMaterial({ color: '#fff1d2', emissive: '#ffce82', emissiveIntensity: 0.42 });
   for (const m of [white, oak, beige, fabric, sage, stone, metal, black, ceramic, glass, glow]) sharedMaterials.add(m);
+}
+
+/**
+ * Makes a transparent material read as glass: nearly clear when you look straight through it, but opaque enough at
+ * grazing angles (Fresnel) and wherever it catches a reflection or a sun glint, so reflections do not fade with the opacity.
+ * @template {T.MeshPhysicalMaterial} M @param {M} m @returns {M}
+ */
+export function glassify(m) {
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `{
+        float ndv = abs(dot(normalize(normal), normalize(vViewPosition)));
+        float fres = pow(1.0 - ndv, 6.0);
+        float spec = dot(reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3(0.3333));
+        diffuseColor.a = clamp(mix(diffuseColor.a, 0.6, fres) + spec * 0.5, 0.0, 0.65);
+      }
+      #include <opaque_fragment>`,
+    );
+  };
+  m.customProgramCacheKey = () => 'glassify';
+  return m;
 }
 
 /** Low-energy procedural reflection environment (a grey room with two window patches). */
@@ -120,6 +142,8 @@ export function initEnvironment(renderer) {
   const pmrem = new T.PMREMGenerator(renderer);
   const envTarget = pmrem.fromEquirectangular(envTex);
   scene.environment = envTarget.texture;
+  glass.envMap = envTarget.texture; // glass reflects more than the rest of the flat (its own intensity, not the scene's)
+  glass.envMapIntensity = 0.7;
   scene.environmentIntensity = 0.28;
   pmrem.dispose();
   envTex.dispose();

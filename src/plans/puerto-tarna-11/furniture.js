@@ -32,6 +32,7 @@ import {
   black,
   ceramic,
   glass,
+  glassify,
   glow,
   woodtex,
   veneer,
@@ -702,7 +703,7 @@ export function build({ changed }) {
   box(417, 459, 1.5, 2, 0.9, 1.14, metal);
   box(417, 449, 1.5, 10, 2.04, 0.025, metal);
   cylinder(418, 448, 8, 2.015, 0.035, metal); // Single fixed screen between the wet room and the vanity. Open entry at y=365..399.
-  const wetGlass = new T.MeshPhysicalMaterial({
+  const wetGlass = glassify(new T.MeshPhysicalMaterial({
     color: '#e4f1f0',
     transparent: true,
     opacity: 0.11,
@@ -710,7 +711,7 @@ export function build({ changed }) {
     metalness: 0,
     side: T.DoubleSide,
     depthWrite: false,
-  });
+  }));
   box(397, 399, 0.55, 64, 0.03, 2.1, wetGlass).castShadow = false;
   box(397, 399, 0.75, 64, 2.13, 0.018, metal).castShadow = false;
   box(397, 462, 0.8, 1, 0.03, 2.1, metal).castShadow = false;

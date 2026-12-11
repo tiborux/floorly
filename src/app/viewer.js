@@ -3,14 +3,17 @@
 import * as T from 'three';
 import { ctx, scene, upper, exterior, furniture, S, P } from '../engine/ctx.js';
 import { initMaterials, initEnvironment } from '../engine/materials.js';
+import { createPost } from './post.js';
+import { setScenery, showScenery, setSceneryNight } from './scenery.js';
+import { setMirrors, syncMirrors, dirtyMirrors } from './mirrors.js';
 import { buildScene } from '../engine/loader.js';
 import { optimizeStatic, cullDetail } from '../engine/optimize.js';
 import { touchInput, touchLabels } from '../engine/touch.js';
 import { allPlans, loadPlan, DEFAULT_PLAN } from '../plans/index.js';
+import { deleteFicha } from '../plans/ficha.js';
 import { saveCustomPlan, deleteCustomPlan, isCustom, saveOverride, clearOverride, getOverride, hidePlan } from '../plans/custom.js';
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
-import { deleteFicha } from '../plans/ficha.js';
 import { createRoomLabels } from './labels.js';
 import { createEditor } from './editor.js';
 import { attachInput } from './input.js';
@@ -46,7 +49,7 @@ export class Viewer {
     r.toneMappingExposure = 0.92;
     r.outputColorSpace = T.SRGBColorSpace;
     document.getElementById('stage').prepend(r.domElement);
-    this.camera = new T.PerspectiveCamera(65, 1, 0.045, 100);
+    this.camera = new T.PerspectiveCamera(65, 1, 0.045, 320);
     this.scene = scene;
     scene.background = new T.Color('#c7d7de');
 
@@ -163,6 +166,7 @@ export class Viewer {
     this.minimap.setPlan(this.plan);
     this.labels.setPlan(this.plan);
     setWindowMarks(this.plan, this.st.aerial);
+    setScenery(this.plan, this.loaded.id, !this.st.aerial, this.st.night);
     this.applyQuality();
     this.shadowsDirty = true;
   }
@@ -185,6 +189,7 @@ export class Viewer {
     if (!st.aerial) this.editor.stop();
     upper.visible = exterior.visible = !st.aerial;
     showWindowMarks(st.aerial);
+    showScenery(!st.aerial);
     this.hud.updateAerialButton();
     this.hud.setRoomText(this.rooms.get(st.currentRoom));
     touchLabels(st.aerial);
@@ -210,6 +215,7 @@ export class Viewer {
 
   refreshLighting() {
     this.lighting.update(this.st.night, this.st.lampsOn);
+    setSceneryNight(this.st.night);
     this.hud.updateLightingLabels();
     this.shadowsDirty = true;
   }
@@ -222,7 +228,10 @@ export class Viewer {
 
   applyQuality() {
     const high = this.hud.quality === 'high', r = this.renderer;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25));
+    this.#ratioMax = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25);
+    this.#ratio = this.#ratioCeil = Math.min(this.#ratioMax, 1.5); // start moderate; it climbs back up if the machine copes
+    this.#ratioAt = performance.now() + 1500; // let shaders compile before judging the frame rate
+    r.setPixelRatio(this.#ratio);
     const size = Math.min(r.capabilities.maxTextureSize, high ? 4096 : 2048), sun = this.lighting.sun;
     if (sun.shadow.mapSize.x !== size) {
       sun.shadow.map?.dispose();
@@ -230,14 +239,68 @@ export class Viewer {
       sun.shadow.mapSize.set(size, size);
     }
     this.shadowsDirty = true;
+    this.#syncPost(high);
+    setMirrors(high);
     this.resize();
     this.hud.setStats('Materiales HD · ' + (high ? 'sombras altas' : 'modo compatible'));
+  }
+
+  /** @type {Awaited<ReturnType<typeof createPost>> | null} */ #post = null;
+  #postBusy = false;
+
+  /** Turns the AO + bloom pipeline on for high quality and off (freeing its buffers) otherwise. */
+  async #syncPost(high) {
+    if (!high) {
+      this.#post?.dispose();
+      this.#post = null;
+      return;
+    }
+    if (this.#post || this.#postBusy) return;
+    this.#postBusy = true;
+    try {
+      const post = await createPost(this.renderer, scene, this.camera);
+      if (this.hud.quality === 'high') {
+        this.#post = post;
+        this.resize();
+        this.shadowsDirty = true;
+      } else post.dispose();
+    } catch (e) {
+      console.error('post-processing unavailable', e);
+    } finally {
+      this.#postBusy = false;
+    }
+  }
+
+  /**
+   * Dynamic resolution: when the frame rate sags, render fewer pixels (down to 1x) and keep the UI sharp; every
+   * 15 s without trouble it tries one step higher again.
+   */
+  #adaptResolution(fps, now) {
+    if (now - this.#ratioAt < 1500 || document.hidden) return;
+    const STEP = 0.25, MIN = Math.min(1, this.#ratioMax);
+    let next = this.#ratio;
+    if (fps < 54 && this.#ratio > MIN) {
+      next = Math.max(MIN, this.#ratio - STEP);
+      this.#ratioCeil = next;
+      this.#ratioDrop = now;
+    } else if (fps >= 57 && this.#ratio < this.#ratioMax && now - this.#ratioDrop > 15000) {
+      this.#ratioCeil = Math.min(this.#ratioMax, this.#ratioCeil + STEP);
+      next = this.#ratioCeil;
+      this.#ratioDrop = now; // the retry counts as a new attempt
+    }
+    this.#ratioAt = now;
+    if (next === this.#ratio) return;
+    this.#ratio = next;
+    this.renderer.setPixelRatio(next);
+    this.resize();
+    this.shadowsDirty = true;
   }
 
   resize() {
     const stage = document.getElementById('stage');
     const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
     this.renderer.setSize(w, h, false);
+    this.#post?.resize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -316,9 +379,23 @@ export class Viewer {
   #prev = performance.now();
   #lastStats = 0;
   #lastCull = 0;
+  #fpsFrames = 0;
+  #ratio = 1;
+  #ratioMax = 1;
+  #ratioCeil = 1;
+  #ratioAt = 0;
+  #ratioDrop = 0;
+  #fpsSince = performance.now();
 
   #frame(now) {
     const dt = Math.min(0.05, (now - this.#prev) / 1000);
+    this.#fpsFrames++;
+    if (now - this.#fpsSince >= 500) {
+      const ms = (now - this.#fpsSince) / this.#fpsFrames;
+      this.#adaptResolution(1000 / ms, now);
+      this.#fpsFrames = 0;
+      this.#fpsSince = now;
+    }
     this.#prev = now;
     this.#updateCamera(dt);
     if (this.contextLost) return;
@@ -335,7 +412,10 @@ export class Viewer {
       }
       r.setRenderTarget(null);
       r.setScissorTest(false);
-      r.render(scene, this.camera);
+      if (this.shadowsDirty) dirtyMirrors();
+      syncMirrors(!this.st.aerial, this.camera.position);
+      if (this.#post) this.#post.render();
+      else r.render(scene, this.camera);
       if (this.shadowsDirty) {
         this.shadowsDirty = false;
         cullDetail(this.detailMeshes, this.camera.position, radius);
