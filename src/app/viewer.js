@@ -227,9 +227,14 @@ export class Viewer {
     await this.open(this.planId);
   }
 
+  /** @type {boolean | null} */ #appliedHigh = null;
+
   applyQuality() {
     const high = this.hud.quality === 'high', r = this.renderer;
-    r.setPixelRatio(this.#res.reset(Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25), performance.now()));
+    // a plain rebuild (an edit in the editor) keeps what the controller learned; only a quality change starts over
+    const max = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25);
+    if (this.#appliedHigh !== high) { this.#appliedHigh = high; this.#res.reset(max, performance.now()); }
+    r.setPixelRatio(this.#res.ratio);
     const size = Math.min(r.capabilities.maxTextureSize, high ? 4096 : 2048), sun = this.lighting.sun;
     if (sun.shadow.mapSize.x !== size) {
       sun.shadow.map?.dispose();
@@ -238,7 +243,7 @@ export class Viewer {
     }
     this.shadowsDirty = true;
     this.#syncPost(high);
-    setMirrors(high);
+    setMirrors(high).catch((e) => console.error('mirrors unavailable', e));
     this.resize();
     this.hud.setStats('Materiales HD · ' + (high ? 'sombras altas' : 'modo compatible'));
   }

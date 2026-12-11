@@ -100,6 +100,7 @@ function skyDome() {
 export function setScenery(/** @type {import('../engine/types.js').Plan} */ plan, id, visible, night) {
   const b = plan.bounds, k = `${id}|${b.minX}|${b.maxX}|${b.minY}|${b.maxY}|${S}`;
   if (group && k === key) {
+    if (group.parent !== scene) scene.add(group); // clearScene() empties the scene on every rebuild
     showScenery(visible);
     setSceneryNight(night);
     return;

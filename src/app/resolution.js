@@ -6,6 +6,7 @@ const STEP = 0.25;
 const WINDOW_MS = 500; // frame rate is averaged over this long
 const SETTLE_MS = 1500; // after a change (or at start, while shaders compile) wait before judging again
 const RETRY_MS = 15000; // without drops for this long, try one step higher
+const STALL_MS = 2000; // a window this long means the loop was paused (hidden tab…), not that the machine is slow
 
 export class AdaptiveResolution {
   /** Current render scale (pixel ratio). */
@@ -30,15 +31,20 @@ export class AdaptiveResolution {
   /** Call once per frame. Returns the new ratio when it changed, otherwise null. */
   tick(/** @type {number} */ now, hidden = false) {
     this.#frames++;
-    if (now - this.#since < WINDOW_MS) return null;
-    const fps = 1000 / ((now - this.#since) / this.#frames);
+    const elapsed = now - this.#since;
+    if (elapsed < WINDOW_MS) return null;
+    const fps = 1000 / (elapsed / this.#frames);
     this.#frames = 0;
     this.#since = now;
-    return this.#adapt(fps, now, hidden);
+    if (elapsed > STALL_MS || hidden) {
+      this.#at = now; // measure again from scratch, after a settle period
+      return null;
+    }
+    return this.#adapt(fps, now);
   }
 
-  #adapt(/** @type {number} */ fps, /** @type {number} */ now, /** @type {boolean} */ hidden) {
-    if (now - this.#at < SETTLE_MS || hidden) return null;
+  #adapt(/** @type {number} */ fps, /** @type {number} */ now) {
+    if (now - this.#at < SETTLE_MS) return null;
     const min = Math.min(1, this.#max);
     let next = this.ratio;
     if (fps < 54 && this.ratio > min) {

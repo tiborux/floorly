@@ -49,6 +49,17 @@ describe('AdaptiveResolution', () => {
     expect(run(res, fast.t, 6, 25).changes.map(([, r]) => r)).toEqual([1]); // 40 fps again
   });
 
+  it('does not mistake a paused loop (hidden tab) for a slow machine', () => {
+    const res = new AdaptiveResolution();
+    res.reset(2, 0);
+    run(res, 0, 3, 14); // healthy
+    expect(res.tick(33000)).toBeNull(); // back after 30 s: one huge frame
+    expect(res.ratio).toBe(1.5);
+    expect(run(res, 33014, 1, 14).changes).toEqual([]); // and it settles again before judging
+    expect(res.ratio).toBe(1.5);
+    expect(run(res, 34100, 10, 14).changes.every(([, r]) => r > 1.5)).toBe(true); // a healthy machine never steps down
+  });
+
   it('does not move while the tab is hidden', () => {
     const res = new AdaptiveResolution();
     res.reset(2, 0);
