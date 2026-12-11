@@ -6,6 +6,7 @@ import { NEW_PLAN, isCustom } from '../plans/custom.js';
 import { allPlans } from '../plans/index.js';
 import { openNewPlanDialog } from './newPlan.js';
 import { refreshFicha } from './ficha.js';
+import { createPlanPicker } from './planPicker.js';
 /** DOM lookup; the ids are all defined in index.html, so the element type is deliberately loose. */
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
 
@@ -88,6 +89,7 @@ export function createHud(viewer) {
       openNewPlanDialog(viewer);
     } else viewer.open(e.target.value);
   };
+  const picker = createPlanPicker({ select: $('plan'), button: $('planBtn'), menu: $('planMenu') });
   // The trash button opens a small confirmation instead of acting right away.
   const confirmBox = $('delConfirm');
   const closeConfirm = () => { confirmBox.hidden = true; };
@@ -134,6 +136,7 @@ export function createHud(viewer) {
     },
     setPlanList(plans) {
       $('plan').replaceChildren(...plans.map((p) => new Option(p.title, p.id)), new Option('＋ Nuevo plano…', NEW_PLAN));
+      picker.refresh();
     },
     /** The trash button: delete (own plans) or discard edits (shipped plans that have saved edits). */
     updateDeleteButton(planId) {
@@ -145,6 +148,7 @@ export function createHud(viewer) {
     /** Called every time a plan has been (re)built. */
     setPlan(plan, plug, planId) {
       $('plan').value = planId;
+      picker.refresh();
       hud.updateDeleteButton(planId);
       document.title = `${plan.title ?? plan.id} · Floorly`;
       refreshFicha(planId);

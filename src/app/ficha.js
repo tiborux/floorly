@@ -76,6 +76,7 @@ function read() {
   }
   ficha = next;
   saveFicha(planId, ficha);
+  document.dispatchEvent(new Event('ficha-changed'));
 }
 
 /** Ficha → form. */
