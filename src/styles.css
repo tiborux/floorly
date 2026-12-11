@@ -181,6 +181,10 @@ body.touch-mode #contextActions { top: calc(max(12px, env(safe-area-inset-top)) 
 #editPanel #editDemolish.on { background: #ff3b30; color: #fff; }
 #roomLabels.editing { pointer-events: none; }
 #roomLabels.editing .room-label { pointer-events: auto; cursor: text; outline: 1.5px dashed rgba(255, 255, 255, 0.55); outline-offset: 2px; }
+#roomLabels .room-label u { text-decoration: none; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0 7px; border-radius: 999px; background: #f2c14e; color: #2b1d16; justify-self: center; }
+#roomLabels .room-label .entry-btn { display: none; font: inherit; font-size: 10.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.1); color: var(--fg); cursor: pointer; }
+@media (hover: hover) { #roomLabels.editing .room-label:hover .entry-btn { display: block; } } /* with a mouse the button shows on hover, so the labels stay small */
+@media (hover: none) { #roomLabels.editing .room-label .entry-btn { display: block; } }
 #roomLabels .room-label input { width: 120px; font: inherit; font-size: 13px; text-align: center; color: #18181b; background: #fff; border: 0; border-radius: 6px; padding: 4px 6px; }
 
 /* ---- new plan dialog ---- */

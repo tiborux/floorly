@@ -131,6 +131,14 @@ export function createEditor(viewer) {
     commit(next);
   });
 
+  viewer.labels.setStartHandler((id) => {
+    const room = work.rooms.find((r) => String(r.id) === String(id));
+    if (!room || work.startRoom === room.id) return;
+    const next = structuredClone(work);
+    next.startRoom = room.id;
+    commit(next);
+  });
+
   const syncLabels = () => viewer.labels.setEditing(active && !adding.on && !demolish); // labels would cover the walls
 
   /** Marks a wall in red (can be torn down) or grey (exterior, protected) while hovering in demolition mode. */

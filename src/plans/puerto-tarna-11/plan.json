@@ -459,7 +459,7 @@
   }
  ],
  "defaultRoom": 2,
- "startRoom": 6,
+ "startRoom": 0,
  "overview": {
   "center": [336.842105, 347.368421],
   "distance": 18,

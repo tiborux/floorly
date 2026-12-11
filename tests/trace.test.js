@@ -51,6 +51,14 @@ describe('traceImage', () => {
     expect(byName['Dormitorio'].area).toBeUndefined();
   });
 
+  it('starts the walk at the room named like an entrance', () => {
+    const words = [{ text: 'Salon', x0: 100, y0: 200, x1: 160, y1: 214 }, { text: 'Recibidor', x0: 450, y0: 200, x1: 540, y1: 214 }];
+    const plan = traceImage(drawing(), { widthM: 6, words });
+    const entrance = plan.rooms.find((r) => r.name === 'Recibidor');
+    expect(plan.startRoom).toBe(entrance.id);
+    expect(plan.startRoom).not.toBe(plan.rooms.find((r) => r.name === 'Salón').id);
+  });
+
   it('fails clearly on an empty picture', () => {
     expect(() => traceImage({ gray: new Uint8Array(100 * 100).fill(255), width: 100, height: 100 }, { widthM: 5 })).toThrow(/muros/);
   });

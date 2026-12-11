@@ -79,3 +79,15 @@ describe('new plans', () => {
     expect(checkPlan({})).toMatch(/contorno/);
   });
 });
+
+describe('entry room', () => {
+  const rooms = (...names) => names.map((name, id) => ({ id, name }));
+  it('finds the entrance by its name', async () => {
+    const { entryRoom } = await import('../src/engine/plan.js');
+    expect(entryRoom(rooms('Salón', 'Recibidor', 'Baño'))?.id).toBe(1);
+    expect(entryRoom(rooms('Cocina', 'Entrada principal'))?.id).toBe(1);
+    expect(entryRoom(rooms('Salón', 'Hall'))?.id).toBe(1);
+    expect(entryRoom(rooms('Salón', 'Cocina'))).toBeNull();
+    expect(entryRoom(rooms('Hallazgo'))).toBeNull(); // a word that merely starts like one
+  });
+});

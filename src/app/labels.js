@@ -16,11 +16,15 @@ export function createRoomLabels(container, camera) {
   const v = new T.Vector3();
   /** @type {((id: number | string, name: string) => void) | null} */
   let onRename = null;
+  /** @type {((id: number | string) => void) | null} */
+  let onStart = null;
 
   // In rename mode (container.editing) a click turns the label into a text field.
   container.addEventListener('click', (e) => {
-    const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('.room-label'));
+    const target = /** @type {HTMLElement} */ (e.target);
+    const el = /** @type {HTMLElement | null} */ (target.closest('.room-label'));
     if (!el || !container.classList.contains('editing') || el.querySelector('input')) return;
+    if (target.closest('.entry-btn')) { onStart?.(el.dataset.room ?? ''); return; } // "make this the entrance
     const id = el.dataset.room ?? '';
     const input = Object.assign(document.createElement('input'), { type: 'text', value: el.dataset.name ?? '', maxLength: 40 });
     el.replaceChildren(input);
@@ -41,6 +45,8 @@ export function createRoomLabels(container, camera) {
   return {
     /** @param {(id: number | string, name: string) => void} fn */
     setRenameHandler(fn) { onRename = fn; },
+    /** @param {(id: number | string) => void} fn */
+    setStartHandler(fn) { onStart = fn; },
     /** @param {boolean} on */
     setEditing(on) { container.classList.toggle('editing', on); },
     /** @param {import('../engine/types.js').Plan} plan */
@@ -61,6 +67,12 @@ export function createRoomLabels(container, camera) {
         if (!narrow) el.append(Object.assign(document.createElement('b'), { textContent: room.name }));
         el.append(Object.assign(document.createElement('span'), { className: 'area', textContent: narrow ? `${room.name} · ${areaText}` : areaText }));
         if (!small && m.size) el.append(Object.assign(document.createElement('i'), { textContent: `${fmt(m.size[0], 2)} × ${fmt(m.size[1], 2)} m` }));
+        if (room.id === plan.startRoom) {
+          el.classList.add('is-entry');
+          el.append(Object.assign(document.createElement('u'), { textContent: 'Entrada' }));
+        } else {
+          el.append(Object.assign(document.createElement('button'), { type: 'button', className: 'entry-btn', textContent: 'Hacer entrada', title: 'El personaje empezará aquí' }));
+        }
         container.append(el);
         items.push({ el, pos: P(m.center[0], m.center[1], 0.05) });
       }

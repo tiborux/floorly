@@ -7,6 +7,7 @@
 // doors or windows (a window has thin glass lines inside the gap, a door does not). The scale comes from the total
 // width the listing prints on the drawing. Rooms are then recomputed from the walls.
 import { syncRooms } from './edit.js';
+import { entryRoom } from './plan.js';
 
 /** @typedef {[number, number]} Pt */
 /** @typedef {{text: string, x0: number, y0: number, x1: number, y1: number}} Word */
@@ -268,7 +269,8 @@ export function traceImage(img, { widthM, cmPerPx, title = 'Plano importado', wo
   });
   labelRooms(plan, words, (x, y) => [toCm(x, ox), toCm(y, oy)]);
   const first = plan.rooms[0];
-  plan.defaultRoom = plan.startRoom = first.id;
+  plan.defaultRoom = first.id;
+  plan.startRoom = (entryRoom(plan.rooms) ?? first).id;
   return plan;
 }
 

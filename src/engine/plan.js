@@ -39,6 +39,13 @@ export function pointInPolygon(a, b, poly) {
   return v;
 }
 
+const ENTRY_NAME = /^(recibidor|entrada|hall|vest[ií]bulo|portal|rellano)\b/i;
+
+/** The room that works as the entrance, judging by its name (Recibidor, Entrada, Hall…), or null. */
+export function entryRoom(/** @type {{id: number, name: string}[]} */ rooms) {
+  return rooms.find((r) => ENTRY_NAME.test(String(r.name).trim())) ?? null;
+}
+
 export function bounds(points) {
   const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
   return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
@@ -58,7 +65,7 @@ export function normalizePlan(raw) {
   plan.actions ??= [];
   plan.rooms ??= [];
   plan.defaultRoom ??= plan.rooms[0]?.id ?? 0;
-  plan.startRoom ??= plan.rooms[0]?.id ?? 0;
+  plan.startRoom ??= entryRoom(plan.rooms)?.id ?? plan.rooms[0]?.id ?? 0; // the player starts at the front door unless the plan says otherwise
   plan.segments = resolveSegments(plan.walls);
   plan.bounds = bounds(plan.outline);
   const b = plan.bounds, S = plan.unitCm / 100;
