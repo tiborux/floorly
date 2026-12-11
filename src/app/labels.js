@@ -49,6 +49,8 @@ export function createRoomLabels(container, camera) {
     setStartHandler(fn) { onStart = fn; },
     /** @param {boolean} on */
     setEditing(on) { container.classList.toggle('editing', on); },
+    /** Hides the name tags while furniture is being placed (they cover the plan and swallow clicks). */
+    setFurnishing(on) { container.classList.toggle('furnishing', on); },
     /** @param {import('../engine/types.js').Plan} plan */
     setPlan(plan) {
       container.replaceChildren();

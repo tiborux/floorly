@@ -208,6 +208,7 @@ body.touch-mode #contextActions { top: calc(max(12px, env(safe-area-inset-top)) 
 @media (max-width: 700px) {
   #catalogPanel { top: calc(max(12px, env(safe-area-inset-top)) + 104px); max-height: 46dvh; }
 }
+#roomLabels.furnishing { display: none; }
 #roomLabels.editing { pointer-events: none; }
 #roomLabels.editing .room-label { pointer-events: auto; cursor: text; outline: 1.5px dashed rgba(255, 255, 255, 0.55); outline-offset: 2px; }
 #roomLabels .room-label u { text-decoration: none; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0 7px; border-radius: 999px; background: #f2c14e; color: #2b1d16; justify-self: center; }

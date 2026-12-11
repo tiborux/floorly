@@ -136,6 +136,7 @@ export function createEditor(viewer) {
     const w = work?.walls[selected];
     $('editBearing').disabled = !w || demolish || adding.on;
     const fp = piece(fsel);
+    viewer.labels.setFurnishing(active && (catalog.open || !!fp)); // name tags would cover the furniture
     $('editRotate').disabled = $('editRemove').disabled = !fp || demolish || adding.on;
     if (fp && !demolish && !adding.on) {
       const issue = showFurn(fsel, fdrag?.pos ?? null);
@@ -436,7 +437,7 @@ export function createEditor(viewer) {
     selectFurn(next.furniture.length - 1);
     if (innerWidth <= 700) { catalog.show(false); syncCatalogBtn(); } // on phones the panel would cover the plan
   });
-  const syncCatalogBtn = () => $('editFurnish').classList.toggle('on', catalog.open);
+  const syncCatalogBtn = () => { $('editFurnish').classList.toggle('on', catalog.open); describe(); };
   catalog.onClose(() => { catalog.show(false); syncCatalogBtn(); });
   $('editFurnish').onclick = () => { catalog.show(!catalog.open); syncCatalogBtn(); };
   $('editRotate').onclick = rotateFurn;
@@ -509,6 +510,7 @@ export function createEditor(viewer) {
       furnMark.visible = false;
       catalog.show(false);
       syncCatalogBtn();
+      viewer.labels.setFurnishing(false);
       highlight.visible = false;
       panel.hidden = true;
       $('hint').style.display = '';
