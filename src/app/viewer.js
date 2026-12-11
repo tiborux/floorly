@@ -4,6 +4,7 @@ import * as T from 'three';
 import { ctx, scene, upper, exterior, furniture, S, P } from '../engine/ctx.js';
 import { initMaterials, initEnvironment } from '../engine/materials.js';
 import { createPost } from './post.js';
+import { AdaptiveResolution } from './resolution.js';
 import { setScenery, showScenery, setSceneryNight } from './scenery.js';
 import { setMirrors, syncMirrors, dirtyMirrors } from './mirrors.js';
 import { buildScene } from '../engine/loader.js';
@@ -228,10 +229,7 @@ export class Viewer {
 
   applyQuality() {
     const high = this.hud.quality === 'high', r = this.renderer;
-    this.#ratioMax = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25);
-    this.#ratio = this.#ratioCeil = Math.min(this.#ratioMax, 1.5); // start moderate; it climbs back up if the machine copes
-    this.#ratioAt = performance.now() + 1500; // let shaders compile before judging the frame rate
-    r.setPixelRatio(this.#ratio);
+    r.setPixelRatio(this.#res.reset(Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25), performance.now()));
     const size = Math.min(r.capabilities.maxTextureSize, high ? 4096 : 2048), sun = this.lighting.sun;
     if (sun.shadow.mapSize.x !== size) {
       sun.shadow.map?.dispose();
@@ -269,31 +267,6 @@ export class Viewer {
     } finally {
       this.#postBusy = false;
     }
-  }
-
-  /**
-   * Dynamic resolution: when the frame rate sags, render fewer pixels (down to 1x) and keep the UI sharp; every
-   * 15 s without trouble it tries one step higher again.
-   */
-  #adaptResolution(fps, now) {
-    if (now - this.#ratioAt < 1500 || document.hidden) return;
-    const STEP = 0.25, MIN = Math.min(1, this.#ratioMax);
-    let next = this.#ratio;
-    if (fps < 54 && this.#ratio > MIN) {
-      next = Math.max(MIN, this.#ratio - STEP);
-      this.#ratioCeil = next;
-      this.#ratioDrop = now;
-    } else if (fps >= 57 && this.#ratio < this.#ratioMax && now - this.#ratioDrop > 15000) {
-      this.#ratioCeil = Math.min(this.#ratioMax, this.#ratioCeil + STEP);
-      next = this.#ratioCeil;
-      this.#ratioDrop = now; // the retry counts as a new attempt
-    }
-    this.#ratioAt = now;
-    if (next === this.#ratio) return;
-    this.#ratio = next;
-    this.renderer.setPixelRatio(next);
-    this.resize();
-    this.shadowsDirty = true;
   }
 
   resize() {
@@ -379,22 +352,15 @@ export class Viewer {
   #prev = performance.now();
   #lastStats = 0;
   #lastCull = 0;
-  #fpsFrames = 0;
-  #ratio = 1;
-  #ratioMax = 1;
-  #ratioCeil = 1;
-  #ratioAt = 0;
-  #ratioDrop = 0;
-  #fpsSince = performance.now();
+  #res = new AdaptiveResolution();
 
   #frame(now) {
     const dt = Math.min(0.05, (now - this.#prev) / 1000);
-    this.#fpsFrames++;
-    if (now - this.#fpsSince >= 500) {
-      const ms = (now - this.#fpsSince) / this.#fpsFrames;
-      this.#adaptResolution(1000 / ms, now);
-      this.#fpsFrames = 0;
-      this.#fpsSince = now;
+    const ratio = this.#res.tick(now, document.hidden);
+    if (ratio != null) {
+      this.renderer.setPixelRatio(ratio);
+      this.resize();
+      this.shadowsDirty = true;
     }
     this.#prev = now;
     this.#updateCamera(dt);
