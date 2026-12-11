@@ -3,6 +3,7 @@
 // reset, or export the edited plan.json. Every change rebuilds the scene from a modified copy of the plan JSON.
 import * as T from 'three';
 import { scene, P } from '../engine/ctx.js';
+import { buildPlacedGroup } from '../engine/placed.js';
 import { createCatalogPanel } from './catalogPanel.js';
 import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter } from '../furniture/index.js';
 import { hitWall, wallFrame, moveWall, deleteWall, addWall, snapPoint, isExterior, splitWalls, cornerPoints } from '../engine/edit.js';
@@ -515,7 +516,7 @@ export function createEditor(viewer) {
   const REACH = 3.5; // metres
   const aimRay = new T.Raycaster();
   const floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
-  /** @type {{i: number, planId: string, pos: {x: number, y: number, rot: number}, issue: string | null, msg: string} | null} */ let held = null;
+  /** @type {{i: number, planId: string, pos: {x: number, y: number, rot: number}, orig: {x: number, y: number}, group: T.Group, issue: string | null, msg: string} | null} */ let held = null;
   let aimed = -1;
   const walking = () => !active && !viewer.st.aerial && !!viewer.raw;
 
@@ -564,9 +565,30 @@ export function createEditor(viewer) {
     if (text) grabHint.textContent = text;
   }
 
+  const disposeGroup = (/** @type {T.Group} */ g) => {
+    g.removeFromParent();
+    g.traverse((o) => { if (/** @type {T.Mesh} */ (o).isMesh) /** @type {T.Mesh} */ (o).geometry.dispose(); }); // materials are shared
+  };
+
+  /** The piece in hand, drawn on its own (the scene is built without it while it is carried). */
+  function carried(/** @type {number} */ i, /** @type {number} */ rot) {
+    const g = buildPlacedGroup({ ...planNow().furniture[i], rot }, unit());
+    scene.add(g);
+    return g;
+  }
+
+  /** Puts a carried piece back where it was (or just drops the hand if the plan changed meanwhile). */
   function release() {
-    held = null;
     furnMark.visible = false;
+    if (!held) return;
+    const h = held;
+    held = null;
+    disposeGroup(h.group);
+    if (h.planId === viewer.planId && viewer.raw.furniture?.[h.i]?.hidden) {
+      const clean = structuredClone(viewer.raw);
+      delete clean.furniture[h.i].hidden;
+      viewer.rebuild(clean);
+    }
   }
 
   function walkTick() {
@@ -586,6 +608,7 @@ export function createEditor(viewer) {
       const snapped = snapToWalls(planNow(), { x: Math.round(fx / grid) * grid, y: Math.round(fy / grid) * grid }, [w, d]);
       held.pos = { ...snapped, rot: held.pos.rot };
       held.issue = showFurn(held.i, held.pos);
+      held.group.position.set((held.pos.x - held.orig.x) * (unit() / 100), 0, (held.pos.y - held.orig.y) * (unit() / 100));
       setHint(held.msg || `F soltar · R girar · Esc cancelar${held.issue ? ` · ⚠ ${ISSUES[held.issue]}` : ''}`);
       return;
     }
@@ -603,9 +626,14 @@ export function createEditor(viewer) {
       setTimeout(() => { h.msg = ''; }, 1500);
       return;
     }
-    const { i, pos } = held;
-    release();
-    walkCommit((next) => Object.assign(next.furniture[i], pos));
+    const { i, pos, group } = held;
+    held = null;
+    furnMark.visible = false;
+    disposeGroup(group);
+    walkCommit((next) => {
+      delete next.furniture[i].hidden;
+      Object.assign(next.furniture[i], pos);
+    });
   }
 
   window.addEventListener('keydown', (e) => {
@@ -619,7 +647,13 @@ export function createEditor(viewer) {
       else if (aimed >= 0) {
         const q = piece(aimed);
         if (!q) return;
-        held = { i: aimed, planId: viewer.planId, pos: { x: q.it.x, y: q.it.y, rot: quarter(q.it.rot) * 90 }, issue: null, msg: '' };
+        const i = aimed, rot = quarter(q.it.rot) * 90, orig = { x: q.it.x, y: q.it.y };
+        const group = carried(i, rot); // built from the plan as it is, then the plan is rebuilt without the piece
+        const bare = structuredClone(viewer.raw);
+        bare.furniture[i].hidden = true;
+        viewer.rebuild(bare);
+        scene.add(group);
+        held = { i, planId: viewer.planId, pos: { ...orig, rot }, orig, group, issue: null, msg: '' };
         aimed = -1;
         hoverMark.visible = false;
         hovered = -1;
@@ -627,6 +661,8 @@ export function createEditor(viewer) {
       }
     } else if (k === 'r' && held) {
       held.pos.rot = ((quarter(held.pos.rot) + 1) % 4) * 90;
+      disposeGroup(held.group);
+      held.group = carried(held.i, held.pos.rot);
       walkTick();
     } else if (k === 'escape' && held) release();
     else if ((k === 'delete' || k === 'backspace') && !held && aimed >= 0) {
@@ -650,6 +686,7 @@ export function createEditor(viewer) {
       if (!furnMark.parent) scene.add(furnMark);
       if (!hoverMark.parent) scene.add(hoverMark);
       if (!marker.parent) scene.add(marker); // building a scene clears everything that is not part of the plan
+      release(); // a piece still in hand goes back first
       work = splitWalls(viewer.raw); // keeps what was already edited, also across leaving and re-entering the editor
       history = [];
       selected = -1;

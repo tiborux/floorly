@@ -84,5 +84,5 @@ export function buildFurniture(items, plan) {
     ctx.group = furniture;
   }
   // catalog pieces work in the plan's real scale
-  for (const it of items) if (it.type === 'catalog') buildPlaced(it, plan.unitCm);
+  for (const it of items) if (it.type === 'catalog' && !it.hidden) buildPlaced(it, plan.unitCm); // `hidden`: being carried around
 }

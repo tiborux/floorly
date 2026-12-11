@@ -1,6 +1,7 @@
 // @ts-check
 // Draws catalog pieces (src/furniture) as simple volumes. Sizes come in centimetres; everything is converted to the
 // plan's own units, so this must run with the plan's real scale (unlike the legacy 1.9 cm builders in furnish.js).
+import * as T from 'three';
 import { ctx, obs, rnd } from './ctx.js';
 import { box, soft } from './primitives.js';
 import { mat, metal, black, clothtex } from './materials.js';
@@ -128,7 +129,26 @@ export function buildPlaced(/** @type {any} */ it, /** @type {number} */ unitCm)
     console.warn(`Unknown catalog piece "${it.item}"`);
     return;
   }
-  const color = it.color ?? def.color;
-  kind(frame(it, unitCm), { ...def, color, params: def.params ?? {} }, def.kind === 'rug' ? cloth(color) : mat(color, 0.6));
+  const color = it.color ?? def.color,
+    seed = ctx.seed;
+  ctx.seed = [...def.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7); // the same piece always gets the same books and boxes
+  try {
+    kind(frame(it, unitCm), { ...def, color, params: def.params ?? {} }, def.kind === 'rug' ? cloth(color) : mat(color, 0.6));
+  } finally {
+    ctx.seed = seed;
+  }
   if (def.kind !== 'rug') obs.push(footprint(it, def, unitCm));
+}
+
+/** One piece as a loose group of meshes (no collision), e.g. to carry it around while it is being moved. */
+export function buildPlacedGroup(/** @type {any} */ it, /** @type {number} */ unitCm) {
+  const group = new T.Group(), prev = ctx.group, n = obs.length;
+  ctx.group = group;
+  try {
+    buildPlaced(it, unitCm);
+  } finally {
+    ctx.group = prev;
+    obs.length = n;
+  }
+  return group;
 }
