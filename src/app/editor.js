@@ -64,7 +64,9 @@ export function createEditor(viewer) {
   const adding = { on: false, /** @type {[number, number] | null} */ start: null, /** @type {[number, number] | null} */ end: null, down: 0 };
   const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), -0.2), hit = new T.Vector3();
 
-  const unit = () => (work?.unitCm ?? 1);
+  /** The plan as it stands: the working copy while editing, the live one when just walking around. */
+  const planNow = () => (active ? work : viewer.raw);
+  const unit = () => (planNow()?.unitCm ?? 1);
 
   /** Rebuilds the scene; `clearScene()` drops every non-root child, so the highlight is put back afterwards. */
   function rebuild() {
@@ -103,7 +105,7 @@ export function createEditor(viewer) {
 
   const ISSUES = { outside: 'fuera del plano', wall: 'atraviesa un muro', overlap: 'se solapa con otro mueble' };
   const piece = (/** @type {number} */ i) => {
-    const it = work?.furniture?.[i];
+    const it = planNow()?.furniture?.[i];
     const def = it?.type === 'catalog' ? catalogItem(it.item) : null;
     return def ? { it, def } : null;
   };
@@ -115,13 +117,13 @@ export function createEditor(viewer) {
   }
 
   /** Lights up the piece under the pointer (and shows a grab cursor) so it is clear it can be moved. */
-  function setHover(/** @type {number} */ i) {
+  function setHover(/** @type {number} */ i, cursor = true) {
     if (i === hovered) return;
     hovered = i;
     const q = i >= 0 && i !== fsel ? piece(i) : null;
     if (q) { placeMark(hoverMark, footprint(q.it, q.def, unit()), q.def.h / 100); hoverMark.visible = true; }
     else hoverMark.visible = false;
-    if (!demolish && !adding.on) canvas.style.cursor = i >= 0 ? (fdrag ? 'grabbing' : 'grab') : '';
+    if (cursor && !demolish && !adding.on) canvas.style.cursor = i >= 0 ? (fdrag ? 'grabbing' : 'grab') : '';
   }
 
   /** Draws the selection around piece `i` (at `pos` while dragging) and returns why it does not fit, if so. */
@@ -130,7 +132,7 @@ export function createEditor(viewer) {
     if (!p) { furnMark.visible = false; return null; }
     const at = { ...p.it, ...(pos ?? {}) };
     const rect = footprint(at, p.def, unit());
-    const issue = placementIssue(work, rect, i, p.def.kind === 'rug');
+    const issue = placementIssue(planNow(), rect, i, p.def.kind === 'rug');
     placeMark(furnMark, rect, p.def.h / 100);
     for (const m of markMats) m.color.set(issue ? '#ff3b30' : '#4aa8ff');
     furnMark.visible = true;
@@ -140,7 +142,7 @@ export function createEditor(viewer) {
   /** Topmost catalog piece under a plan point (rugs only when nothing else is there). */
   function hitFurn(/** @type {[number, number]} */ p) {
     for (const rugs of [false, true])
-      for (let i = (work.furniture?.length ?? 0) - 1; i >= 0; i--) {
+      for (let i = (planNow().furniture?.length ?? 0) - 1; i >= 0; i--) {
         const q = piece(i);
         if (!q || (q.def.kind === 'rug') !== rugs) continue;
         const [x, y, w, d] = footprint(q.it, q.def, unit());
@@ -507,8 +509,138 @@ export function createEditor(viewer) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+
+  // ---- First person: look at a catalog piece, F picks it up, it follows the crosshair (R turns it), F puts it down ----
+  const grabHint = $('grabHint');
+  const REACH = 3.5; // metres
+  const aimRay = new T.Raycaster();
+  const floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+  /** @type {{i: number, planId: string, pos: {x: number, y: number, rot: number}, issue: string | null, msg: string} | null} */ let held = null;
+  let aimed = -1;
+  const walking = () => !active && !viewer.st.aerial && !!viewer.raw;
+
+  /** Plan modified from first person: the live plan is the base, and it is saved like any other edit. */
+  function walkCommit(/** @type {(plan: any) => void} */ change) {
+    work = structuredClone(viewer.raw);
+    const next = structuredClone(work);
+    change(next);
+    commit(next);
+  }
+
+  /** Nearest catalog piece the crosshair points at, within reach (-1 = none). */
+  function aim() {
+    const plan = planNow();
+    if (!plan?.furniture?.length) return -1;
+    viewer.camera.updateMatrixWorld(); // this frame's pose, not the one last rendered
+    aimRay.setFromCamera(new T.Vector2(0, 0), viewer.camera);
+    const S = unit() / 100, hit = new T.Vector3(), box = new T.Box3();
+    let best = -1, bestDist = REACH;
+    for (let i = 0; i < plan.furniture.length; i++) {
+      const q = piece(i);
+      if (!q) continue;
+      const [x, y, w, d] = footprint(q.it, q.def, unit());
+      box.set(new T.Vector3(x * S, 0, y * S), new T.Vector3((x + w) * S, q.def.h / 100, (y + d) * S));
+      if (!aimRay.ray.intersectBox(box, hit)) continue;
+      const dist = aimRay.ray.origin.distanceTo(hit);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    }
+    return best;
+  }
+
+  /** Floor point under the crosshair in plan units (3 m ahead when it points at the horizon or too far). */
+  function floorPoint() {
+    viewer.camera.updateMatrixWorld(); // this frame's pose, not the one last rendered
+    aimRay.setFromCamera(new T.Vector2(0, 0), viewer.camera);
+    const S = unit() / 100, p = new T.Vector3(), o = aimRay.ray.origin, d = aimRay.ray.direction;
+    if (!aimRay.ray.intersectPlane(floorPlane, p) || o.distanceTo(p) > 4) {
+      const h = Math.hypot(d.x, d.z) || 1;
+      p.set(o.x + (d.x / h) * 3, 0, o.z + (d.z / h) * 3);
+    }
+    return [p.x / S, p.z / S];
+  }
+
+  function setHint(/** @type {string} */ text) {
+    grabHint.hidden = !text;
+    if (text) grabHint.textContent = text;
+  }
+
+  function release() {
+    held = null;
+    furnMark.visible = false;
+  }
+
+  function walkTick() {
+    if (!walking()) {
+      if (held) release();
+      if (aimed >= 0) { aimed = -1; hoverMark.visible = false; hovered = -1; }
+      if (!grabHint.hidden) setHint('');
+      return;
+    }
+    if (!furnMark.parent) scene.add(furnMark); // opening a plan clears the scene, marks included
+    if (!hoverMark.parent) scene.add(hoverMark);
+    if (held) {
+      const q = piece(held.i);
+      if (!q || held.planId !== viewer.planId) { release(); return; }
+      const grid = 5 / unit(), [fx, fy] = floorPoint();
+      const [, , w, d] = footprint({ x: 0, y: 0, rot: held.pos.rot }, q.def, unit());
+      const snapped = snapToWalls(planNow(), { x: Math.round(fx / grid) * grid, y: Math.round(fy / grid) * grid }, [w, d]);
+      held.pos = { ...snapped, rot: held.pos.rot };
+      held.issue = showFurn(held.i, held.pos);
+      setHint(held.msg || `F soltar · R girar · Esc cancelar${held.issue ? ` · ⚠ ${ISSUES[held.issue]}` : ''}`);
+      return;
+    }
+    const i = aim();
+    if (i !== aimed) { aimed = i; setHover(i, false); }
+    const q = piece(i);
+    setHint(q ? `F coger ${q.def.name} · Supr quitar` : '');
+  }
+
+  function drop() {
+    if (!held) return;
+    if (held.issue) { // stays in hand: show why for a moment
+      held.msg = `No se puede dejar ahí: ${ISSUES[held.issue]}`;
+      const h = held;
+      setTimeout(() => { h.msg = ''; }, 1500);
+      return;
+    }
+    const { i, pos } = held;
+    release();
+    walkCommit((next) => Object.assign(next.furniture[i], pos));
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (!walking() || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = /** @type {HTMLElement} */ (e.target).tagName;
+    if (tag === 'SELECT' || tag === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (k === 'f') {
+      e.preventDefault();
+      if (held) drop();
+      else if (aimed >= 0) {
+        const q = piece(aimed);
+        if (!q) return;
+        held = { i: aimed, planId: viewer.planId, pos: { x: q.it.x, y: q.it.y, rot: quarter(q.it.rot) * 90 }, issue: null, msg: '' };
+        aimed = -1;
+        hoverMark.visible = false;
+        hovered = -1;
+        walkTick();
+      }
+    } else if (k === 'r' && held) {
+      held.pos.rot = ((quarter(held.pos.rot) + 1) % 4) * 90;
+      walkTick();
+    } else if (k === 'escape' && held) release();
+    else if ((k === 'delete' || k === 'backspace') && !held && aimed >= 0) {
+      const i = aimed;
+      aimed = -1;
+      setHint('');
+      walkCommit((next) => next.furniture.splice(i, 1));
+    }
+  });
+
   const api = {
     get active() { return active; },
+    /** Called every frame: lights up / carries the furniture in first person. */
+    tick: walkTick,
     /** For debugging/tests: the placement marker and the highlight mesh. */
     get overlays() { return { marker, highlight }; },
     start() {

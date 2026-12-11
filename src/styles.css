@@ -208,6 +208,8 @@ body.touch-mode #contextActions { top: calc(max(12px, env(safe-area-inset-top)) 
 @media (max-width: 700px) {
   #catalogPanel { top: calc(max(12px, env(safe-area-inset-top)) + 104px); max-height: 46dvh; }
 }
+#grabHint { position: absolute; z-index: 8; left: 50%; transform: translateX(-50%); bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px)); font-size: 12.5px; padding: 7px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
+#grabHint[hidden], body.touch-mode #grabHint { display: none; }
 #roomLabels.furnishing { display: none; }
 #roomLabels.editing { pointer-events: none; }
 #roomLabels.editing .room-label { pointer-events: auto; cursor: text; outline: 1.5px dashed rgba(255, 255, 255, 0.55); outline-offset: 2px; }

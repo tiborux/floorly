@@ -370,6 +370,7 @@ export class Viewer {
     }
     this.#prev = now;
     this.#updateCamera(dt);
+    this.editor.tick(); // first-person furniture grab follows the camera of this frame
     if (this.contextLost) return;
     const r = this.renderer;
     try {
