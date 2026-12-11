@@ -5,6 +5,7 @@ import { planAreas } from '../engine/plan.js';
 import { NEW_PLAN, isCustom } from '../plans/custom.js';
 import { allPlans } from '../plans/index.js';
 import { openNewPlanDialog } from './newPlan.js';
+import { refreshFicha } from './ficha.js';
 /** DOM lookup; the ids are all defined in index.html, so the element type is deliberately loose. */
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
 
@@ -146,6 +147,7 @@ export function createHud(viewer) {
       $('plan').value = planId;
       hud.updateDeleteButton(planId);
       document.title = `${plan.title ?? plan.id} · Floorly`;
+      refreshFicha(planId);
       $('subtitle').textContent = plan.subtitle ?? '';
       $('planInfoTitle').textContent = plan.infoTitle ?? 'Medidas de referencia';
       $('planInfoLines').innerHTML = plan.info.join('<br>');

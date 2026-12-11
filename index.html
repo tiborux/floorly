@@ -90,6 +90,11 @@
         <small id="qualityStatus"></small>
       </section>
 
+      <dialog id="compareDialog">
+        <header><h2>Comparar pisos</h2><button id="compareClose" type="button" class="icon-btn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg></button></header>
+        <p id="compareNote" class="note" hidden></p>
+        <div id="compareTable"></div>
+      </dialog>
       <div id="roomLabels" hidden></div>
       <canvas id="map" width="180" height="200"></canvas>
       <div id="delConfirm" class="pill" role="alertdialog" aria-live="polite" hidden>
@@ -135,7 +140,15 @@
           </div>
         </form>
       </dialog>
-      <div id="planInfo" class="pill"><span id="dimInfo"></span><span id="areaInfo" hidden></span></div>
+      <div id="bottomBar">
+        <div id="planInfo" class="pill"><span id="dimInfo"></span><span id="areaInfo" hidden></span></div>
+        <details id="ficha">
+          <summary><span id="fichaTitle">Ficha del piso</span><em id="fichaSum"></em></summary>
+          <div id="fichaBody"></div>
+          <p id="fichaDerived" hidden></p>
+          <div class="fichaActions"><button id="fichaCompare" type="button">Comparar pisos</button><small>Se guarda en este navegador.</small></div>
+        </details>
+      </div>
       <div id="editPanel" class="pill" hidden>
         <span id="editInfo"></span>
         <button id="editAdd" class="icon-btn" type="button" title="Añadir muro" aria-label="Añadir muro"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></button>

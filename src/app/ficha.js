@@ -1,0 +1,155 @@
+// @ts-check
+// The collapsible "Ficha del piso" card (data from the estate agent) and the table that compares the fichas of several dwellings.
+import { allPlans } from '../plans/index.js';
+import { FIELDS, GROUPS, compareRows, derived, loadFicha, saveFicha, summaryLine } from '../plans/ficha.js';
+
+const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
+const OPEN_KEY = 'ficha-open';
+
+/** @type {string} */ let planId = '';
+/** @type {import('../plans/ficha.js').Ficha} */ let ficha = {};
+let built = false;
+
+const eur = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' });
+
+function build() {
+  built = true;
+  const card = $('ficha');
+  card.open = localStorage.getItem(OPEN_KEY) === 'on';
+  card.addEventListener('toggle', () => localStorage.setItem(OPEN_KEY, card.open ? 'on' : 'off'));
+
+  const body = $('fichaBody');
+  body.replaceChildren(...GROUPS.map((group) => {
+    const section = document.createElement('details');
+    section.className = 'fgroup';
+    section.dataset.group = group;
+    const head = document.createElement('summary');
+    head.innerHTML = `<span>${group}</span><em></em>`;
+    const grid = document.createElement('div');
+    grid.className = 'fgrid';
+    for (const f of FIELDS.filter((x) => x.group === group)) {
+      const label = document.createElement('label');
+      label.className = f.key === 'notas' ? 'wide' : '';
+      const name = document.createElement('span');
+      name.textContent = f.label;
+      let input;
+      if (f.key === 'notas') {
+        input = document.createElement('textarea');
+        input.rows = 3;
+        input.placeholder = 'Ruido, estado del portal, derramas, lo que te dijo la agencia…';
+      } else if (f.type === 'choice') {
+        input = document.createElement('select');
+        input.append(new Option('—', ''), ...(f.options ?? []).map((o) => new Option(o, o)));
+      } else {
+        input = document.createElement('input');
+        input.type = f.type === 'num' ? 'number' : 'text';
+        if (f.type === 'num') { input.min = '0'; input.step = String(f.step ?? 1); input.inputMode = 'decimal'; }
+        if (f.unit) input.placeholder = f.unit;
+      }
+      input.dataset.key = f.key;
+      input.addEventListener('input', () => { read(); renderMeta(); });
+      label.append(name, input);
+      grid.append(label);
+    }
+    section.append(head, grid);
+    return section;
+  }));
+
+  $('fichaCompare').onclick = openCompare;
+  $('compareClose').onclick = () => $('compareDialog').close();
+  $('compareDialog').addEventListener('click', (/** @type {MouseEvent} */ e) => { if (e.target === $('compareDialog')) $('compareDialog').close(); });
+}
+
+/** Form → ficha (saved at once). */
+function read() {
+  /** @type {import('../plans/ficha.js').Ficha} */ const next = {};
+  for (const el of $('fichaBody').querySelectorAll('[data-key]')) {
+    const field = FIELDS.find((f) => f.key === el.dataset.key);
+    if (!field || el.value === '') continue;
+    next[field.key] = field.type === 'num' ? Number(el.value) : el.value;
+  }
+  ficha = next;
+  saveFicha(planId, ficha);
+}
+
+/** Ficha → form. */
+function fill() {
+  for (const el of $('fichaBody').querySelectorAll('[data-key]')) el.value = String(ficha[el.dataset.key] ?? '');
+  for (const g of $('fichaBody').querySelectorAll('.fgroup')) {
+    const first = g.dataset.group === GROUPS[0];
+    g.open = first || FIELDS.some((f) => f.group === g.dataset.group && ficha[f.key] != null);
+  }
+}
+
+/** Summary line, per-group counters and the computed values. */
+function renderMeta() {
+  $('fichaSum').textContent = summaryLine(ficha);
+  for (const g of $('fichaBody').querySelectorAll('.fgroup')) {
+    const fields = FIELDS.filter((f) => f.group === g.dataset.group);
+    const n = fields.filter((f) => ficha[f.key] != null).length;
+    g.querySelector('em').textContent = n ? `${n}/${fields.length}` : '';
+  }
+  const d = derived(ficha), chips = [];
+  if (d.perM2 != null) chips.push(`<b>${eur.format(d.perM2)} €/m²</b> precio por m²`);
+  if (d.monthly != null) chips.push(`<b>${eur.format(d.monthly)} €/mes</b> comunidad + IBI`);
+  $('fichaDerived').innerHTML = chips.map((c) => `<span>${c}</span>`).join('');
+  $('fichaDerived').hidden = !chips.length;
+}
+
+/** Called every time a plan has been (re)built. */
+export function refreshFicha(/** @type {string} */ id) {
+  if (!built) build();
+  planId = id;
+  ficha = loadFicha(id);
+  fill();
+  renderMeta();
+}
+
+function openCompare() {
+  const plans = allPlans().map((p) => ({ id: p.id, title: p.title, ficha: loadFicha(p.id) })).filter((p) => Object.keys(p.ficha).length);
+  const rows = compareRows(plans.map((p) => p.ficha));
+  const host = $('compareTable');
+  $('compareNote').hidden = plans.length >= 2;
+  if (!plans.length) {
+    host.replaceChildren();
+    $('compareNote').textContent = 'Aún no has rellenado la ficha de ningún piso.';
+    $('compareNote').hidden = false;
+  } else {
+    $('compareNote').textContent = 'Rellena la ficha de otro piso para compararlos.';
+    const table = document.createElement('table');
+    const head = table.createTHead().insertRow();
+    head.insertCell().outerHTML = '<th></th>';
+    for (const p of plans) {
+      const th = document.createElement('th');
+      th.textContent = p.title;
+      if (p.id === planId) th.className = 'current';
+      head.append(th);
+    }
+    const body = table.createTBody();
+    let group = '';
+    for (const row of rows) {
+      if (row.group !== group) {
+        group = row.group;
+        const tr = body.insertRow();
+        tr.className = 'group';
+        const td = tr.insertCell();
+        td.colSpan = plans.length + 1;
+        td.textContent = group;
+      }
+      const tr = body.insertRow();
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = row.label;
+      tr.append(th);
+      row.cells.forEach((text, i) => {
+        const td = tr.insertCell();
+        td.textContent = text || '—';
+        if (!text) td.className = 'empty';
+        else if (row.best.includes(i)) td.className = 'best';
+        if (row.label === 'Notas') td.className += ' note';
+      });
+    }
+    host.replaceChildren(table);
+  }
+  $('compareDialog').showModal();
+}

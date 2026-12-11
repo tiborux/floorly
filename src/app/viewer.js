@@ -10,6 +10,7 @@ import { allPlans, loadPlan, DEFAULT_PLAN } from '../plans/index.js';
 import { saveCustomPlan, deleteCustomPlan, isCustom, saveOverride, clearOverride, getOverride, hidePlan } from '../plans/custom.js';
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
+import { deleteFicha } from '../plans/ficha.js';
 import { createRoomLabels } from './labels.js';
 import { createEditor } from './editor.js';
 import { attachInput } from './input.js';
@@ -106,7 +107,7 @@ export class Viewer {
 
   /** Deletes the open plan (own plans) or hides it from the list (shipped plans), and opens another one. */
   async deletePlan() {
-    if (isCustom(this.planId)) deleteCustomPlan(this.planId);
+    if (isCustom(this.planId)) { deleteCustomPlan(this.planId); deleteFicha(this.planId); }
     else if (allPlans().length > 1) hidePlan(this.planId); // shipped plans are only hidden from the list
     else return;
     this.hud.setPlanList(allPlans());
