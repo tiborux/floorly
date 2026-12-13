@@ -2,13 +2,16 @@
 // Top-down minimap. Redraws only when the player moved/turned or the scene changed.
 import { ctx, walls, obs } from '../engine/ctx.js';
 
+/** @param {HTMLCanvasElement} canvas */
 export function createMinimap(canvas) {
-  const mc = canvas.getContext('2d');
-  let plan, k = 1, u = 1, ox = 6, oy = 6;
+  const mc = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  /** @type {import('../engine/types.js').Plan} */ let plan;
+  let k = 1, u = 1, ox = 6, oy = 6;
   let dirty = true, last = '';
 
   return {
     canvas,
+    /** @param {import('../engine/types.js').Plan} p */
     setPlan(p) {
       plan = p;
       const b = p.bounds;
@@ -22,7 +25,7 @@ export function createMinimap(canvas) {
     invalidate() {
       dirty = true;
     },
-    /** @param {{x: number, y: number, yaw: number, aerial: boolean}} st */
+    /** @param {{x: number, y: number, yaw: number, aerial: boolean}} st @param {any} plug */
     draw(st, plug) {
       const sig = `${st.x.toFixed(1)},${st.y.toFixed(1)},${st.yaw.toFixed(2)},${st.aerial}`;
       if (!dirty && sig === last) return;

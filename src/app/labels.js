@@ -4,6 +4,7 @@ import * as T from 'three';
 import { P } from '../engine/ctx.js';
 import { roomMetrics } from '../engine/plan.js';
 
+/** @param {number} n @param {number} [d] */
 const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
 
 /**
@@ -50,6 +51,7 @@ export function createRoomLabels(container, camera) {
     /** @param {boolean} on */
     setEditing(on) { container.classList.toggle('editing', on); },
     /** Hides the name tags while furniture is being placed (they cover the plan and swallow clicks). */
+    /** @param {boolean} on */
     setFurnishing(on) { container.classList.toggle('furnishing', on); },
     /** @param {import('../engine/types.js').Plan} plan */
     setPlan(plan) {

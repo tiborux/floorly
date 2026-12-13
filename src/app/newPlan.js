@@ -15,7 +15,7 @@ export function openNewPlanDialog(viewer) {
     const fail = (/** @type {string} */ msg) => { $('npError').textContent = msg; };
     const ids = () => allPlans().map((p) => p.id);
 
-    $('newPlanForm').addEventListener('submit', async (e) => {
+    $('newPlanForm').addEventListener('submit', async (/** @type {Event} */ e) => {
       e.preventDefault();
       const title = $('npName').value.trim() || 'Mi casa';
       const width = Number($('npW').value) * 100, depth = Number($('npD').value) * 100;
@@ -38,7 +38,7 @@ export function openNewPlanDialog(viewer) {
       $('traceForm').hidden = name !== 'trace';
     };
     $('npImage').onclick = () => $('npImageFile').click();
-    $('npImageFile').onchange = (e) => {
+    $('npImageFile').onchange = (/** @type {Event & {target: any}} */ e) => {
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
@@ -75,7 +75,7 @@ export function openNewPlanDialog(viewer) {
         : points.length === 1 ? 'Ahora pulsa el otro extremo de esa medida.' : 'Escribe cuánto mide esa distancia en la realidad.';
       if (points.length === 2) $('traceDist').focus();
     };
-    $('traceStage').addEventListener('pointerdown', (e) => {
+    $('traceStage').addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
       const r = $('tracePreview').getBoundingClientRect();
       const p = { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
       points = points.length >= 2 ? [p] : [...points, p];
@@ -84,7 +84,7 @@ export function openNewPlanDialog(viewer) {
     $('traceClear').onclick = () => { points = []; $('traceDist').value = ''; drawPoints(); };
     $('tracePreview').onload = drawPoints;
     $('traceCancel').onclick = () => step('form');
-    $('traceForm').addEventListener('submit', async (e) => {
+    $('traceForm').addEventListener('submit', async (/** @type {Event} */ e) => {
       e.preventDefault();
       const widthM = Number($('traceW').value);
       const distM = Number($('traceDist').value);
@@ -113,7 +113,7 @@ export function openNewPlanDialog(viewer) {
         $('traceError').textContent = err instanceof Error ? err.message : 'No se pudo trazar la imagen.';
       }
     });
-    $('npFile').onchange = async (e) => {
+    $('npFile').onchange = async (/** @type {Event & {target: any}} */ e) => {
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;

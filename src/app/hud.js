@@ -11,25 +11,33 @@ import { createPlanPicker } from './planPicker.js';
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
 
 /** Toggle-button state: highlighted when on, with a matching tooltip. */
+/**
+ * @param {HTMLElement} el
+ * @param {boolean} on
+ * @param {string} title
+ */
 function setOn(el, on, title) {
   el.classList.toggle('on', on);
   el.title = title;
   el.setAttribute('aria-pressed', String(on));
 }
 
-/** @param {import('./viewer.js').Viewer} viewer */
-/** What the trash button does for the open plan. */
+/**
+ * What the trash button does for the open plan.
+ * @param {import('./viewer.js').Viewer} viewer
+ */
 function deleteLabel(viewer) {
   if (isCustom(viewer.planId)) return 'Borrar este plano';
   return viewer.hasSavedChanges() ? 'Descartar mis cambios y volver al plano original' : 'Quitar este plano de la lista (se puede restaurar desde «Nuevo plano»)';
 }
 
+/** @param {import('./viewer.js').Viewer} viewer */
 export function createHud(viewer) {
   const st = viewer.st;
   let actionButtons = new Map();
 
   // ---- one-time bindings
-  $('room').onchange = (e) => viewer.go(+e.target.value);
+  $('room').onchange = (/** @type {Event & {target: HTMLSelectElement}} */ e) => viewer.go(+e.target.value);
   $('air').onclick = () => viewer.toggleAerial();
   $('night').onclick = () => {
     st.night = !st.night;
@@ -43,11 +51,11 @@ export function createHud(viewer) {
     st.lampsOn = !st.lampsOn;
     viewer.refreshLighting();
   };
-  $('exposure').oninput = (e) => {
+  $('exposure').oninput = (/** @type {Event & {target: HTMLInputElement}} */ e) => {
     viewer.renderer.toneMappingExposure = Number(e.target.value) / 100;
     $('exposureValue').value = viewer.renderer.toneMappingExposure.toFixed(2).replace('.', ',');
   };
-  $('fov').oninput = (e) => {
+  $('fov').oninput = (/** @type {Event & {target: HTMLInputElement}} */ e) => {
     viewer.camera.fov = +e.target.value;
     viewer.camera.updateProjectionMatrix();
   };
@@ -67,7 +75,7 @@ export function createHud(viewer) {
   };
   $('settingsBtn').onclick = () => toggleSettings();
   document.addEventListener('pointerdown', (e) => {
-    if (!settings.hidden && !settings.contains(e.target) && !$('settingsBtn').contains(e.target)) toggleSettings(false);
+    if (!settings.hidden && !settings.contains(/** @type {Node} */ (e.target)) && !$('settingsBtn').contains(/** @type {Node} */ (e.target))) toggleSettings(false);
   });
   window.addEventListener('keydown', (e) => e.key === 'Escape' && toggleSettings(false));
 
@@ -82,8 +90,8 @@ export function createHud(viewer) {
     hud.updateActions();
   };
   $('quality').onchange = () => viewer.applyQuality();
-  $('detail').onchange = (e) => viewer.setDetail(e.target.value);
-  $('plan').onchange = (e) => {
+  $('detail').onchange = (/** @type {Event & {target: HTMLSelectElement}} */ e) => viewer.setDetail(e.target.value);
+  $('plan').onchange = (/** @type {Event & {target: HTMLSelectElement}} */ e) => {
     if (e.target.value === NEW_PLAN) {
       e.target.value = viewer.planId; // the entry is an action, not a plan
       openNewPlanDialog(viewer);
@@ -132,17 +140,20 @@ export function createHud(viewer) {
   };
 
   const hud = {
+    /** @param {string} text @param {boolean} [error] */
     showMessage(text, error = false) {
       const f = $('fallback');
       f.textContent = text;
       f.style.display = text ? 'block' : 'none';
       f.dataset.error = error ? '1' : '';
     },
+    /** @param {{id: string, title: string}[]} plans */
     setPlanList(plans) {
       $('plan').replaceChildren(...plans.map((p) => new Option(p.title, p.id)), new Option('＋ Nuevo plano…', NEW_PLAN));
       picker.refresh();
     },
     /** The trash button: delete (own plans) or discard edits (shipped plans that have saved edits). */
+    /** @param {string} planId */
     updateDeleteButton(planId) {
       const b = $('delPlan');
       b.hidden = !(isCustom(planId) || viewer.hasSavedChanges() || allPlans().length > 1);
@@ -151,6 +162,7 @@ export function createHud(viewer) {
       b.setAttribute('aria-label', b.title);
     },
     /** Called every time a plan has been (re)built. */
+    /** @param {import('../engine/types.js').Plan} plan @param {import('../engine/types.js').PlanModule} plug @param {string} planId */
     setPlan(plan, plug, planId) {
       $('plan').value = planId;
       picker.refresh();
@@ -160,7 +172,8 @@ export function createHud(viewer) {
       $('subtitle').textContent = plan.subtitle ?? '';
       $('planInfoTitle').textContent = plan.infoTitle ?? 'Medidas de referencia';
       $('planInfoLines').replaceChildren(...plan.info.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
-      const a = planAreas(plan), fmt = (n) => n.toFixed(1).replace('.', ',') + ' m²';
+      const a = planAreas(plan), fmt = (/** @type {number} */ n) => n.toFixed(1).replace('.', ',') + ' m²';
+      /** @type {[string, string, boolean][]} */
       const rows = [];
       if (a.usable != null) rows.push(['Útiles', fmt(a.usable), a.computed.usable]);
       if (a.built != null) rows.push(['Construidos', fmt(a.built), a.computed.built]);
@@ -177,7 +190,7 @@ export function createHud(viewer) {
           return [dt, dd];
         }),
       );
-      $('room').replaceChildren(...plan.rooms.map((r) => new Option(r.name, r.id)));
+      $('room').replaceChildren(...plan.rooms.map((r) => new Option(r.name, String(r.id))));
       for (const b of actionButtons.values()) b.remove();
       actionButtons = new Map();
       for (const a of plan.actions) {
@@ -189,10 +202,12 @@ export function createHud(viewer) {
       }
       $('floatMenu').style.setProperty('display', plan.actions.length ? '' : 'none', plan.actions.length ? '' : 'important');
     },
+    /** @param {import('../engine/types.js').Room} room */
     setRoomText(room) {
       $('room').value = room.id;
       $('dimInfo').textContent = room.description || room.name;
     },
+    /** @param {boolean} on */
     updateEmptyButton(on) {
       setOn($('empty'), on, on ? 'Amueblar de nuevo' : 'Vaciar la casa');
     },
@@ -220,6 +235,7 @@ export function createHud(viewer) {
         b.setAttribute('aria-pressed', String(on));
       }
     },
+    /** @param {string} text */
     setStats(text) {
       $('qualityStatus').textContent = text;
     },

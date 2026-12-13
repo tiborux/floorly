@@ -12,11 +12,11 @@ export function resolveSegments(walls) {
     const [x, y] = w.from, [X, Y] = w.to;
     const L = Math.hypot(X - x, Y - y);
     const ux = (X - x) / L, uy = (Y - y) / L;
-    const at = (o) => (Math.abs(o - L) < 1e-9 ? [X, Y] : [x + ux * o, y + uy * o]);
+    const at = (/** @type {number} */ o) => (Math.abs(o - L) < 1e-9 ? [X, Y] : [x + ux * o, y + uy * o]);
     let cursor = 0;
-    const piece = (a, b, extra) => {
+    const piece = (/** @type {number} */ a, /** @type {number} */ b, /** @type {Partial<import('./types.js').Segment>} */ extra) => {
       const [x0, y0] = at(a), [x1, y1] = at(b);
-      out.push({ x: x0, y: y0, X: x1, Y: y1, ...extra });
+      out.push(/** @type {import('./types.js').Segment} */ ({ x: x0, y: y0, X: x1, Y: y1, ...extra }));
     };
     for (const o of [...(w.openings ?? [])].sort((p, q) => p.at - q.at)) {
       if (o.at - cursor > EPS) piece(cursor, o.at, { type: 'wall', t: w.thickness, bearing: w.loadBearing });
@@ -30,6 +30,7 @@ export function resolveSegments(walls) {
   return out;
 }
 
+/** @param {number} a @param {number} b @param {number[][]} poly */
 export function pointInPolygon(a, b, poly) {
   let v = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -46,6 +47,7 @@ export function entryRoom(/** @type {{id: number, name: string}[]} */ rooms) {
   return rooms.find((r) => ENTRY_NAME.test(String(r.name).trim())) ?? null;
 }
 
+/** @param {number[][]} points */
 export function bounds(points) {
   const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
   return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
@@ -74,7 +76,9 @@ export function normalizePlan(raw) {
   return plan;
 }
 
+/** @param {number[][]} poly */
 const polyArea = (poly) => Math.abs(poly.reduce((a, [x, y], i) => a + x * poly[(i + 1) % poly.length][1] - poly[(i + 1) % poly.length][0] * y, 0)) / 2;
+/** @param {number[][]} poly */
 const polyPerimeter = (poly) => poly.reduce((a, [x, y], i) => a + Math.hypot(poly[(i + 1) % poly.length][0] - x, poly[(i + 1) % poly.length][1] - y), 0);
 
 /**
@@ -127,8 +131,8 @@ export function planAreas(plan) {
 /** Which room is the point (x, y) in? Explicit ordered `roomZones` win over room polygons. */
 /** @param {import('./types.js').Plan} plan */
 export function makeRoomAt(plan) {
-  const inRange = (v, [lo, hi]) => (lo == null || v >= lo) && (hi == null || v < hi);
-  return (x, y) => {
+  const inRange = (/** @type {number} */ v, /** @type {[number|null, number|null]} */ [lo, hi]) => (lo == null || v >= lo) && (hi == null || v < hi);
+  return (/** @type {number} */ x, /** @type {number} */ y) => {
     for (const z of plan.roomZones ?? []) if (inRange(x, z.x) && inRange(y, z.y)) return z.room;
     for (const r of plan.rooms) if (r.polygon && pointInPolygon(x, y, r.polygon)) return r.id;
     return plan.defaultRoom;

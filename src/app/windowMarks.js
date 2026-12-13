@@ -9,7 +9,7 @@ const bearingMaterial = new T.MeshBasicMaterial({ color: 0xff7a2f, transparent: 
 let group = null;
 
 /** Rebuilds the markers for a plan (call after every scene build) */
-export function setWindowMarks(/** @type {import('../engine/types.js').Plan} */ plan, visible) {
+export function setWindowMarks(/** @type {import('../engine/types.js').Plan} */ plan, /** @type {boolean} */ visible) {
   if (group) {
     scene.remove(group);
     group.children.forEach((m) => /** @type {T.Mesh} */ (m).geometry.dispose());

@@ -126,11 +126,13 @@ export function newPiece(/** @type {any} */ plan, /** @type {CatalogItem} */ def
   const u = plan.unitCm ?? 1;
   const xs = plan.outline.map((/** @type {number[]} */ p) => p[0]), ys = plan.outline.map((/** @type {number[]} */ p) => p[1]);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-  const step = 10 / u, spots = [];
+  /** @type {[number, number][]} */
+  const spots = [];
+  const step = 10 / u;
   for (let x = Math.min(...xs); x <= Math.max(...xs); x += step) for (let y = Math.min(...ys); y <= Math.max(...ys); y += step) spots.push([x, y]);
   spots.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
   const rug = def.kind === 'rug', pad = 20 / u; // first try with some elbow room around it, then squeezed in
-  const roomy = ([x, y]) => { const [fx, fy, fw, fd] = footprint({ x, y }, def, u); return !placementIssue(plan, [fx - pad, fy - pad, fw + 2 * pad, fd + 2 * pad], -1, rug); };
+  const roomy = (/** @type {[number, number]} */ [x, y]) => { const [fx, fy, fw, fd] = footprint({ x, y }, def, u); return !placementIssue(plan, [fx - pad, fy - pad, fw + 2 * pad, fd + 2 * pad], -1, rug); };
   const fit = spots.find(roomy) ?? spots.find(([x, y]) => !placementIssue(plan, footprint({ x, y }, def, u), -1, rug));
   const [x, y] = fit ?? [cx, cy];
   return /** @type {Placed} */ ({ type: 'catalog', item: def.id, x, y, rot: 0 });

@@ -3,7 +3,7 @@
 import { ctx, walls, obs } from './ctx.js';
 import { pointInPolygon } from './plan.js';
 
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));
 
 // Margins were tuned in the original 1.9 cm units; `u` converts them to the plan's own unit.
 /**
@@ -12,7 +12,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
  */
 export function makePass(plan, extraBlocked = () => false) {
   const u = 1.9 / plan.unitCm;
-  return function pass(a, b) {
+  return function pass(/** @type {number} */ a, /** @type {number} */ b) {
     if (!pointInPolygon(a, b, plan.outline)) return false;
     for (const [x, y, X, Y, t] of walls) {
       const dx = X - x, dy = Y - y;

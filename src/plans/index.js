@@ -26,7 +26,7 @@ export function allPlans() {
 export const DEFAULT_PLAN = 'puerto-tarna-11';
 
 /** @returns {Promise<{id: string, raw: any, original: any, module: PlanBuilder | null}>} `raw` includes the user's saved edits, `original` does not */
-export async function loadPlan(id) {
+export async function loadPlan(/** @type {string} */ id) {
   const entry = allPlans().find((p) => p.id === id) ?? plans.find((p) => p.id === DEFAULT_PLAN) ?? plans[0];
   const load = modules[`./${entry.id}/furniture.js`]; // custom plans have no module
   const saved = /** @type {any} */ (entry).custom ? null : getOverride(entry.id);

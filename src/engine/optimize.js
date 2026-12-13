@@ -14,6 +14,7 @@ const DETAIL_SIZE = 0.3; // metres: meshes smaller than this in every direction 
 const ROOTS = [architecture, upper, furniture, exterior];
 
 /** Two materials with the same key render identically and can share one. */
+/** @param {any} m */
 function materialKey(m) {
   if (sharedMaterials.has(m)) return m.uuid;
   if (!m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.transparent) return null;
@@ -23,14 +24,16 @@ function materialKey(m) {
   ].join('|');
 }
 
+/** @param {T.BufferGeometry} g */
 const attributeKey = (g) => Object.keys(g.attributes).sort().join(',') + (g.index ? ':i' : ':n');
 
 /** Every group that directly holds meshes: the roots and all nested groups (beds, desks, chairs...). */
 function containers() {
+  /** @type {[T.Group, number][]} */
   const out = [];
-  const visit = (g, rootIndex) => {
+  const visit = (/** @type {T.Group} */ g, /** @type {number} */ rootIndex) => {
     out.push([g, rootIndex]);
-    for (const c of g.children) if (c.isGroup) visit(c, rootIndex);
+    for (const c of /** @type {any[]} */ (g.children)) if (c.isGroup) visit(c, rootIndex);
   };
   ROOTS.forEach((r, i) => visit(r, i));
   return out;
@@ -44,12 +47,14 @@ function containers() {
 export function optimizeStatic() {
   const canonical = new Map(); // material key -> representative material
   const box = new T.Box3(), size = new T.Vector3(), center = new T.Vector3();
+  /** @type {T.Mesh[]} */
   const detail = [];
   let before = 0, after = 0;
 
   for (const [container] of containers()) {
+    /** @type {Map<string, {tier: string, meshes: T.Mesh[]}>} */
     const groups = new Map();
-    for (const o of container.children) {
+    for (const o of /** @type {T.Mesh[]} */ (container.children)) {
       if (!o.isMesh) continue;
       before++;
       if (!o.visible || o.name || Array.isArray(o.material) || o.userData.noMerge) continue;
@@ -59,16 +64,17 @@ export function optimizeStatic() {
       if (mk === null) continue;
       if (!canonical.has(mk)) canonical.set(mk, o.material);
       o.geometry.computeBoundingBox();
-      box.copy(o.geometry.boundingBox).applyMatrix4(o.matrix);
+      box.copy(/** @type {T.Box3} */ (o.geometry.boundingBox)).applyMatrix4(o.matrix);
       box.getSize(size);
       box.getCenter(center);
       const tier = Math.max(size.x, size.y, size.z) < DETAIL_SIZE ? 'detail' : 'major';
       const key = [mk, o.castShadow, o.receiveShadow, attributeKey(o.geometry), tier,
         Math.floor(center.x / CELL), Math.floor(center.z / CELL)].join('#');
       if (!groups.has(key)) groups.set(key, { tier, meshes: [] });
-      groups.get(key).meshes.push(o);
+      /** @type {{meshes: T.Mesh[]}} */ (groups.get(key)).meshes.push(o);
     }
 
+    /** @type {[T.Mesh, T.Mesh[]][]} */
     const merged = [];
     for (const { tier, meshes } of groups.values()) {
       if (meshes.length < 2) continue;
@@ -88,20 +94,21 @@ export function optimizeStatic() {
       for (const o of meshes) {
         container.remove(o);
         o.geometry.dispose();
-        if (o.material !== out.material && !sharedMaterials.has(o.material)) o.material.dispose();
+        if (o.material !== out.material && !sharedMaterials.has(o.material)) /** @type {T.Material} */ (o.material).dispose();
       }
       container.add(out);
     }
-    after += container.children.filter((o) => o.isMesh).length;
+    after += /** @type {T.Mesh[]} */ (container.children).filter((o) => o.isMesh).length;
   }
   return { detail, before, after };
 }
 
 /** Hides small detail meshes that are far from the camera. Pass `radius = Infinity` to show everything. */
+/** @param {T.Mesh[]} detail @param {T.Vector3} cameraPosition @param {number} radius */
 export function cullDetail(detail, cameraPosition, radius) {
   const c = new T.Vector3();
   for (const m of detail) {
-    const s = m.geometry.boundingSphere;
+    const s = /** @type {T.Sphere} */ (m.geometry.boundingSphere);
     m.localToWorld(c.copy(s.center));
     m.visible = cameraPosition.distanceTo(c) - s.radius < radius;
   }

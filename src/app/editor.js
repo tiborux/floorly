@@ -9,7 +9,7 @@ import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter 
 import { hitWall, wallFrame, moveWall, deleteWall, addWall, snapPoint, isExterior, splitWalls, cornerPoints } from '../engine/edit.js';
 
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
-const fmtCm = (n) => `${n > 0 ? '+' : ''}${Math.round(n)} cm`;
+const fmtCm = (/** @type {number} */ n) => `${n > 0 ? '+' : ''}${Math.round(n)} cm`;
 
 /** @param {import('./viewer.js').Viewer} viewer */
 export function createEditor(viewer) {
@@ -62,7 +62,8 @@ export function createEditor(viewer) {
   let demolish = false;
   const HAMMER = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><text y="26" font-size="26">🔨</text></svg>')}") 4 28, crosshair`;
   /** Wall-drawing tool: `start` is the first corner once it has been placed. */
-  const adding = { on: false, /** @type {[number, number] | null} */ start: null, /** @type {[number, number] | null} */ end: null, down: 0 };
+  /** @type {{on: boolean, start: [number, number] | null, end: [number, number] | null, down: number}} */
+  const adding = { on: false, start: null, end: null, down: 0 };
   const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), -0.2), hit = new T.Vector3();
 
   /** The plan as it stands: the working copy while editing, the live one when just walking around. */
@@ -128,7 +129,7 @@ export function createEditor(viewer) {
   }
 
   /** Draws the selection around piece `i` (at `pos` while dragging) and returns why it does not fit, if so. */
-  function showFurn(/** @type {number} */ i, pos = null) {
+  function showFurn(/** @type {number} */ i, /** @type {{x: number, y: number} | null} */ pos = null) {
     const p = piece(i);
     if (!p) { furnMark.visible = false; return null; }
     const at = { ...p.it, ...(pos ?? {}) };
@@ -207,7 +208,7 @@ export function createEditor(viewer) {
   }
 
   const typicalThickness = () => {
-    const ts = work.walls.map((w) => w.thickness).sort((a, b) => a - b);
+    const ts = work.walls.map((/** @type {any} */ w) => w.thickness).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b);
     return ts.length ? ts[Math.floor(ts.length / 2)] : 10 / unit();
   };
 
@@ -219,15 +220,15 @@ export function createEditor(viewer) {
   }
 
   viewer.labels.setRenameHandler((id, name) => {
-    const room = work.rooms.find((r) => String(r.id) === String(id));
+    const room = work.rooms.find((/** @type {any} */ r) => String(r.id) === String(id));
     if (!room || room.name === name) { viewer.rebuild(work); if (!highlight.parent) scene.add(highlight); return; }
     const next = structuredClone(work);
-    next.rooms.find((r) => String(r.id) === String(id)).name = name;
+    next.rooms.find((/** @type {any} */ r) => String(r.id) === String(id)).name = name;
     commit(next);
   });
 
   viewer.labels.setStartHandler((id) => {
-    const room = work.rooms.find((r) => String(r.id) === String(id));
+    const room = work.rooms.find((/** @type {any} */ r) => String(r.id) === String(id));
     if (!room || work.startRoom === room.id) return;
     const next = structuredClone(work);
     next.startRoom = room.id;
@@ -245,7 +246,7 @@ export function createEditor(viewer) {
     canvas.style.cursor = i >= 0 && isExterior(work, i) ? 'not-allowed' : HAMMER;
   }
 
-  function setDemolish(on) {
+  function setDemolish(/** @type {boolean} */ on) {
     if (on) setAdding(false);
     demolish = on;
     if (on) fsel = -1, furnMark.visible = false;
@@ -258,7 +259,7 @@ export function createEditor(viewer) {
     refreshButtons();
   }
 
-  function setAdding(on) {
+  function setAdding(/** @type {boolean} */ on) {
     if (on) demolish = false, $('editDemolish').classList.remove('on'), canvas.style.cursor = '';
     adding.on = on;
     if (on) fsel = -1, furnMark.visible = false;
@@ -279,7 +280,7 @@ export function createEditor(viewer) {
   }
 
   /** Commits `next` as the working plan and rebuilds the scene. */
-  function commit(next, keepSelection = false) {
+  function commit(/** @type {any} */ next, keepSelection = false) {
     history.push(JSON.stringify(work));
     work = next;
     if (!keepSelection) selected = -1, fsel = -1;

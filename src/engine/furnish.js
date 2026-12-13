@@ -10,8 +10,9 @@ import { mat, oak, fabric, clothtex, metal } from './materials.js';
 import { buildPlaced } from './placed.js';
 import { cabinet, shelf, desk, chair, sofa, plant, pendant, bookcase, diningTable, daybed } from './catalog.js';
 
-const color = (it, fallback) => (it.color ? mat(it.color, it.roughness ?? 0.8) : fallback);
+const color = (/** @type {any} */ it, /** @type {any} */ fallback) => (it.color ? mat(it.color, it.roughness ?? 0.8) : fallback);
 
+/** @type {Record<string, (it: any) => unknown>} */
 export const builders = {
   box: (it) => soft(it.x, it.y, it.w, it.d, it.z ?? 0, it.h, color(it, oak), it.radius ?? 0.02, it.solid ?? true),
   cabinet: (it) => cabinet(it.x, it.y, it.w, it.d, it.h ?? 2.2, it.side ?? false),
@@ -63,6 +64,7 @@ export const builders = {
  * Catalog pieces keep small details (stands, keys, legs) in the original 1.9 cm units. For plans in other units
  * the item is built in legacy units and its collision boxes are converted back.
  */
+/** @param {any[]} items @param {import('./types.js').Plan} plan */
 export function buildFurniture(items, plan) {
   const k = plan.unitCm / 1.9,
     S0 = S;

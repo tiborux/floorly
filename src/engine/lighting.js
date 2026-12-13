@@ -6,7 +6,9 @@ import { glow } from './materials.js';
 import { pointInPolygon } from './plan.js';
 
 /** Fallback lighting for plans that do not define their own: a spot per window and a lamp per room. */
+/** @param {import('./types.js').Plan} plan */
 function autoLighting(plan) {
+  /** @type {any[]} */
   const windows = [], lamps = [];
   for (const s of plan.segments) {
     if (s.type !== 'window') continue;
@@ -26,8 +28,10 @@ function autoLighting(plan) {
   return { windows, lamps };
 }
 
+/** @param {import('./types.js').Plan} plan */
 export function createLighting(plan) {
   const cfg = plan.lighting ?? {};
+  /** @type {{windows?: any[], lamps?: any[]}} */
   const auto = cfg.windows || cfg.lamps ? {} : autoLighting(plan);
   const b = plan.bounds, c = plan.overview.center;
   const hemiCfg = cfg.hemi ?? { day: 0.72, night: 0.18 };
@@ -49,7 +53,10 @@ export function createLighting(plan) {
   sun.shadow.radius = 4;
   scene.add(hemi, sun, sun.target);
 
-  const lamps = [], daylights = [];
+  /** @type {[T.PointLight, number][]} */
+  const lamps = [];
+  /** @type {[T.SpotLight, number][]} */
+  const daylights = [];
   for (const l of cfg.lamps ?? auto.lamps ?? []) {
     const p = new T.PointLight(l.color ?? '#ffdfb4', 0, l.distance, 2);
     p.position.copy(P(l.x, l.y, l.z));
@@ -76,7 +83,7 @@ export function createLighting(plan) {
 
   return {
     sun,
-    update(night, lampsOn) {
+    update(/** @type {boolean} */ night, /** @type {boolean} */ lampsOn) {
       hemi.intensity = night ? hemiCfg.night : hemiCfg.day;
       sun.intensity = night ? 0 : sunCfg.intensity;
       if (bounce) bounce.intensity = night ? cfg.bounce.nightIntensity : cfg.bounce.intensity;

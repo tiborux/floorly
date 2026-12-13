@@ -5,6 +5,9 @@
 const TOL = 0.6; // plan units: points closer than this are "the same point"
 
 /** @typedef {[number, number]} Pt */
+/** @typedef {import('./types.js').Wall} Wall */
+/** @typedef {import('./types.js').Opening} Opening */
+/** @typedef {{walls: any[], outline: any[], rooms?: any[], roomZones?: any[], startRoom?: number, defaultRoom?: number, [key: string]: any}} RawPlan  plan JSON as edited live (loosely shaped) */
 
 const sub = (/** @type {Pt} */ a, /** @type {Pt} */ b) => /** @type {Pt} */ ([a[0] - b[0], a[1] - b[1]]);
 const len = (/** @type {Pt} */ a) => Math.hypot(a[0], a[1]);
@@ -18,7 +21,7 @@ export function distToSegment(/** @type {Pt} */ p, /** @type {Pt} */ a, /** @typ
 }
 
 /** Index of the wall under point p (within half its thickness plus `slack`), or -1. */
-export function hitWall(plan, /** @type {Pt} */ p, slack) {
+export function hitWall(/** @type {RawPlan} */ plan, /** @type {Pt} */ p, /** @type {number} */ slack) {
   let best = -1, bestD = Infinity;
   plan.walls.forEach((w, i) => {
     const d = distToSegment(p, w.from, w.to);
@@ -28,7 +31,7 @@ export function hitWall(plan, /** @type {Pt} */ p, slack) {
 }
 
 /** Unit direction and left normal of a wall. */
-export function wallFrame(w) {
+export function wallFrame(/** @type {{from: Pt, to: Pt}} */ w) {
   const d = sub(w.to, w.from), L = len(d);
   const u = /** @type {Pt} */ ([d[0] / L, d[1] / L]);
   return { L, u, n: /** @type {Pt} */ ([-u[1], u[0]]) };
@@ -36,7 +39,7 @@ export function wallFrame(w) {
 
 const onInterior = (/** @type {Pt} */ p, /** @type {Pt} */ a, /** @type {Pt} */ b) =>
   !near(p, a) && !near(p, b) && distToSegment(p, a, b) < TOL;
-const parallel = (w, v) => {
+const parallel = (/** @type {Wall} */ w, /** @type {Wall} */ v) => {
   const a = wallFrame(w).u, b = wallFrame(v).u;
   return Math.abs(a[0] * b[1] - a[1] * b[0]) < 1e-6;
 };
@@ -46,16 +49,16 @@ const parallel = (w, v) => {
  * stretch with it, collinear continuations get a connecting stub, and the outline / room polygons follow.
  * Rooms lose their listed `area` because it no longer describes the geometry.
  */
-export function moveWall(plan, idx, off) {
+export function moveWall(/** @type {RawPlan} */ plan, /** @type {number} */ idx, /** @type {number} */ off) {
   const out = structuredClone(plan);
   const w = out.walls[idx];
   const { n } = wallFrame(w);
   const delta = /** @type {Pt} */ ([n[0] * off, n[1] * off]);
   const A = /** @type {Pt} */ ([...w.from]), B = /** @type {Pt} */ ([...w.to]);
   const add = (/** @type {Pt} */ p) => /** @type {Pt} */ ([p[0] + delta[0], p[1] + delta[1]]);
-  const stubs = [];
+  /** @type {Wall[]} */ const stubs = [];
   /** Corner points where a collinear wall continues: they keep their old position and a stub bridges the jog. */
-  const jogs = [];
+  /** @type {Pt[]} */ const jogs = [];
 
   out.walls.forEach((v, j) => {
     if (j === idx) return;
@@ -79,10 +82,10 @@ export function moveWall(plan, idx, off) {
         const { u } = wallFrame({ from: old, to: v.to });
         const shift = delta[0] * u[0] + delta[1] * u[1];
         const L = wallFrame(v).L;
-        v.openings = v.openings.map((o) => ({ ...o, at: o.at - shift })).filter((o) => o.at >= 0 && o.at + o.width <= L + 1e-6);
+        v.openings = v.openings.map((/** @type {Opening} */ o) => ({ ...o, at: o.at - shift })).filter((/** @type {Opening} */ o) => o.at >= 0 && o.at + o.width <= L + 1e-6);
       } else if (v.openings?.length) {
         const L = wallFrame(v).L;
-        v.openings = v.openings.filter((o) => o.at >= 0 && o.at + o.width <= L + 1e-6);
+        v.openings = v.openings.filter((/** @type {Opening} */ o) => o.at >= 0 && o.at + o.width <= L + 1e-6);
       }
     }
   });
@@ -113,7 +116,7 @@ export function moveWall(plan, idx, off) {
 }
 
 /** True for walls that run along the floor outline (the building envelope): they cannot be removed. */
-export function isExterior(plan, idx) {
+export function isExterior(/** @type {RawPlan} */ plan, /** @type {number} */ idx) {
   const w = plan.walls[idx], ring = plan.outline;
   if (!w || !ring?.length) return false;
   const tol = Math.max(1, w.thickness / 3);
@@ -123,7 +126,7 @@ export function isExterior(plan, idx) {
 }
 
 /** Removes wall `idx` (its doors and windows go with it). The floor outline and room polygons are left as they are. */
-export function deleteWall(plan, idx) {
+export function deleteWall(/** @type {RawPlan} */ plan, /** @type {number} */ idx) {
   if (isExterior(plan, idx)) return plan; // the building envelope stays
   const out = structuredClone(plan);
   out.walls.splice(idx, 1);
@@ -131,7 +134,7 @@ export function deleteWall(plan, idx) {
 }
 
 /** Points a new wall should snap to: wall ends and the edges of doors and windows (to be able to close an opening). */
-export function cornerPoints(plan) {
+export function cornerPoints(/** @type {RawPlan} */ plan) {
   /** @type {Pt[]} */ const pts = [];
   for (const w of plan.walls) {
     pts.push(w.from, w.to);
@@ -145,7 +148,7 @@ export function cornerPoints(plan) {
 /**
  * Snaps a pointer position: onto an existing wall end (within `reach`), else onto a wall's centre line, else to a grid.
  * With `from` set (a wall being drawn) the direction is locked to the nearest axis unless `free`.
- * @param {{walls: any[]}} plan
+ * @param {RawPlan} plan
  * @param {Pt} p
  * @param {{grid: number, reach: number, from?: Pt | null, free?: boolean}} o
  * @returns {Pt}
@@ -179,7 +182,7 @@ export function snapPoint(plan, p, { grid, reach, from = null, free = false }) {
 }
 
 /** Adds a straight wall of the given thickness (plan units). */
-export function addWall(plan, /** @type {Pt} */ from, /** @type {Pt} */ to, thickness) {
+export function addWall(/** @type {RawPlan} */ plan, /** @type {Pt} */ from, /** @type {Pt} */ to, /** @type {number} */ thickness) {
   const out = structuredClone(plan);
   out.walls.push({ from: [...from], to: [...to], thickness });
   dropCoveredOpenings(out, out.walls.length - 1);
@@ -198,12 +201,12 @@ function segDist(/** @type {Pt} */ a, /** @type {Pt} */ b, /** @type {Pt} */ c, 
  * Removes the doors and windows of the other walls that the wall `idx` now covers, so its surface is not
  * crossed by a stray door frame. Works in place on `plan` (already a private copy).
  */
-function dropCoveredOpenings(plan, idx) {
+function dropCoveredOpenings(/** @type {RawPlan} */ plan, /** @type {number} */ idx) {
   const w = plan.walls[idx];
   plan.walls.forEach((v, j) => {
     if (j === idx || !v.openings?.length) return;
     const { u } = wallFrame(v);
-    v.openings = v.openings.filter((o) => {
+    v.openings = v.openings.filter((/** @type {Opening} */ o) => {
       const a = /** @type {Pt} */ ([v.from[0] + u[0] * o.at, v.from[1] + u[1] * o.at]);
       const b = /** @type {Pt} */ ([v.from[0] + u[0] * (o.at + o.width), v.from[1] + u[1] * (o.at + o.width)]);
       return segDist(a, b, w.from, w.to) >= (w.thickness + (o.thickness ?? v.thickness)) / 2 - 0.5;
@@ -218,7 +221,7 @@ function dropCoveredOpenings(plan, idx) {
 const polyAreaSigned = (/** @type {Pt[]} */ p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + (a[0] * b[1] - b[0] * a[1]); }, 0) / 2;
 
 /** Closed regions bounded by the walls (centre-line polygons). Dead-end walls are ignored. */
-export function wallFaces(plan, tol = 1) {
+export function wallFaces(/** @type {RawPlan} */ plan, tol = 1) {
   /** @type {Pt[]} */ const verts = [];
   const vid = (/** @type {Pt} */ p) => {
     let i = verts.findIndex((q) => near2(p, q, tol));
@@ -228,7 +231,7 @@ export function wallFaces(plan, tol = 1) {
   const segs = plan.walls.map((w) => /** @type {[Pt, Pt]} */ ([w.from, w.to]));
   /** @type {Set<string>} */ const edges = new Set();
   segs.forEach(([a, b], i) => {
-    const ts = [0, 1];
+    /** @type {number[]} */ const ts = [0, 1];
     const d = sub(b, a), L2 = d[0] * d[0] + d[1] * d[1];
     segs.forEach(([c, e], j) => {
       if (i === j) return;
@@ -249,8 +252,8 @@ export function wallFaces(plan, tol = 1) {
   /** @type {Map<number, Set<number>>} */ const adj = new Map();
   for (const e of edges) {
     const [u, v] = e.split(',').map(Number);
-    (adj.get(u) ?? adj.set(u, new Set()).get(u)).add(v);
-    (adj.get(v) ?? adj.set(v, new Set()).get(v)).add(u);
+    /** @type {Set<number>} */ (adj.get(u) ?? adj.set(u, new Set()).get(u)).add(v);
+    /** @type {Set<number>} */ (adj.get(v) ?? adj.set(v, new Set()).get(v)).add(u);
   }
   for (let again = true; again;) { // prune dead ends
     again = false;
@@ -279,7 +282,7 @@ export function wallFaces(plan, tol = 1) {
   return faces;
 }
 
-const near2 = (/** @type {Pt} */ a, /** @type {Pt} */ b, tol) => Math.hypot(a[0] - b[0], a[1] - b[1]) < tol;
+const near2 = (/** @type {Pt} */ a, /** @type {Pt} */ b, /** @type {number} */ tol) => Math.hypot(a[0] - b[0], a[1] - b[1]) < tol;
 
 /** Drops vertices that lie on a straight line between their neighbours. */
 function simplify(/** @type {Pt[]} */ ring) {
@@ -315,7 +318,8 @@ function pointInside(/** @type {Pt[]} */ poly) {
  * others are new "Estancia N"; regions that did not change keep their room exactly as it was.
  * Returns the plan untouched when it has no room polygons or uses explicit `roomZones`.
  */
-export function syncRooms(plan) {
+/** @returns {any} */
+export function syncRooms(/** @type {RawPlan} */ plan) {
   const rooms = plan.rooms ?? [];
   if (!rooms.length || plan.roomZones?.length || rooms.some((r) => !r.polygon)) return plan;
   const faces = wallFaces(plan, Math.max(1, Math.min(...plan.walls.map((w) => w.thickness)) / 4));
@@ -326,7 +330,7 @@ export function syncRooms(plan) {
   // each old room goes to the face holding most of its sample points
   const home = rooms.map((r) => {
     const probe = pointInside(r.polygon);
-    const xs = r.polygon.map((p) => p[0]), ys = r.polygon.map((p) => p[1]);
+    const xs = r.polygon.map((/** @type {Pt} */ p) => p[0]), ys = r.polygon.map((/** @type {Pt} */ p) => p[1]);
     const votes = faces.map(() => 0);
     for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) {
       const p = /** @type {Pt} */ ([Math.min(...xs) + ((Math.max(...xs) - Math.min(...xs)) * i) / 12, Math.min(...ys) + ((Math.max(...ys) - Math.min(...ys)) * j) / 12]);
@@ -372,12 +376,12 @@ export function syncRooms(plan) {
  * selected, moved or demolished on its own. The geometry does not change; doors and windows stay where they are
  * (one that would straddle a cut is dropped, which does not happen with real plans).
  */
-export function splitWalls(plan, tol = 1) {
+export function splitWalls(/** @type {RawPlan} */ plan, tol = 1) {
   const out = structuredClone(plan);
   /** @type {any[]} */ const walls = [];
   out.walls.forEach((w, i) => {
     const { L, u } = wallFrame(w);
-    const cuts = [];
+    /** @type {number[]} */ const cuts = [];
     out.walls.forEach((v, j) => {
       if (i === j) return;
       for (const p of [v.from, v.to]) {
@@ -397,7 +401,7 @@ export function splitWalls(plan, tol = 1) {
       const s = merged[k], e = merged[k + 1];
       const at = (/** @type {number} */ t) => /** @type {Pt} */ (t === L ? [...w.to] : t === 0 ? [...w.from] : [w.from[0] + u[0] * t, w.from[1] + u[1] * t]);
       const piece = { ...structuredClone(w), from: at(s), to: at(e) };
-      const ops = (w.openings ?? []).filter((o) => o.at >= s - 1e-6 && o.at + o.width <= e + 1e-6).map((o) => ({ ...o, at: o.at - s }));
+      const ops = (w.openings ?? []).filter((/** @type {Opening} */ o) => o.at >= s - 1e-6 && o.at + o.width <= e + 1e-6).map((/** @type {Opening} */ o) => ({ ...o, at: o.at - s }));
       if (ops.length) piece.openings = ops; else delete piece.openings;
       walls.push(piece);
     }

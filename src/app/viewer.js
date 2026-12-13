@@ -28,16 +28,16 @@ const clamp = T.MathUtils.clamp;
 const DETAIL_RADIUS = 7; // metres: small details farther than this are not drawn in first person
 
 export class Viewer {
-  /** @type {Plan} */ plan;
+  /** @type {Plan} */ plan = /** @type {Plan} */ (/** @type {unknown} */ (undefined));
   /** @type {PlanModule} */ plug = { actions: {} };
-  /** @type {ReturnType<typeof import('../engine/lighting.js').createLighting>} */ lighting;
-  /** @type {(x: number, y: number) => boolean} */ pass;
-  /** @type {(x: number, y: number) => number} */ roomAt;
+  /** @type {ReturnType<typeof import('../engine/lighting.js').createLighting>} */ lighting = /** @type {any} */ (undefined);
+  /** @type {(x: number, y: number) => boolean} */ pass = /** @type {any} */ (undefined);
+  /** @type {(x: number, y: number) => number} */ roomAt = /** @type {any} */ (undefined);
   /** @type {Map<number, import('../engine/types.js').Room>} */ rooms = new Map();
   planId = '';
-  /** @type {{id: string, raw: any, original: any, module: any}} */ loaded;
+  /** @type {{id: string, raw: any, original: any, module: any}} */ loaded = /** @type {any} */ (undefined);
   /** The plan JSON being shown right now (the loaded one plus the edits of this session). */
-  raw;
+  /** @type {any} */ raw;
 
   constructor() {
     this.renderer = new T.WebGLRenderer({ antialias: true });
@@ -50,7 +50,7 @@ export class Viewer {
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 0.92;
     r.outputColorSpace = T.SRGBColorSpace;
-    document.getElementById('stage').prepend(r.domElement);
+    /** @type {HTMLElement} */ (document.getElementById('stage')).prepend(r.domElement);
     this.camera = new T.PerspectiveCamera(65, 1, 0.045, 320);
     this.scene = scene;
     scene.background = new T.Color('#c7d7de');
@@ -59,18 +59,19 @@ export class Viewer {
     /** Player / UI state. */
     this.st = { x: 0, y: 0, yaw: 0, pitch: -0.07, aerial: false, night: false, lampsOn: false, menuAll: false,
       currentRoom: 0, orbit: 0.45, dist: 18 };
+    /** @type {T.Mesh[]} */
     this.detailMeshes = [];
     this.shadowsDirty = true;
     this.contextLost = false;
     this.detailChoice = localStorage.getItem(PREFIX + 'detail') ?? 'auto';
 
     this.hud = createHud(this);
-    this.minimap = createMinimap(document.getElementById('map'));
+    this.minimap = createMinimap(/** @type {HTMLCanvasElement} */ (document.getElementById('map')));
     this.labels = createRoomLabels(/** @type {HTMLElement} */ (document.getElementById('roomLabels')), this.camera);
     attachInput(this);
     this.editor = lazyEditor(this);
     this.#watchContext();
-    new ResizeObserver(() => this.resize()).observe(document.getElementById('stage'));
+    new ResizeObserver(() => this.resize()).observe(/** @type {HTMLElement} */ (document.getElementById('stage')));
   }
 
   async start() {
@@ -86,6 +87,7 @@ export class Viewer {
   }
 
   /** Builds (or rebuilds) a plan and puts the player in its start room. */
+  /** @param {string} id */
   async open(id) {
     this.hud.showMessage('Construyendo vivienda…');
     const loaded = await loadPlan(id);
@@ -104,6 +106,7 @@ export class Viewer {
   }
 
   /** Stores a new (or imported) plan, lists it in the selector, opens it and goes straight into edit mode. */
+  /** @param {any} raw */
   async createPlan(raw) {
     saveCustomPlan(raw);
     this.hud.setPlanList(allPlans());
@@ -122,6 +125,7 @@ export class Viewer {
   }
 
   /** Keeps the user's own plans up to date while they are being edited. */
+  /** @param {any} raw */
   persist(raw) {
     if (isCustom(this.planId)) saveCustomPlan(raw);
     else saveOverride(this.planId, raw);
@@ -146,16 +150,18 @@ export class Viewer {
   }
 
   /** Rebuilds the scene from an edited copy of the plan JSON, keeping camera, aerial view, day/night and empty-house state. */
+  /** @param {any} raw */
   rebuild(raw) {
     this.raw = raw;
     this.#install(raw);
     upper.visible = exterior.visible = !this.st.aerial;
-    this.hud.setRoomText(this.rooms.get(this.st.currentRoom) ?? this.rooms.get(this.plan.startRoom));
+    this.hud.setRoomText(/** @type {import('../engine/types.js').Room} */ (this.rooms.get(this.st.currentRoom) ?? this.rooms.get(this.plan.startRoom)));
     this.#moveOutIfBlocked();
     this.refreshLighting();
   }
 
   /** Common part of opening and rebuilding: scene, collisions, UI lists. */
+  /** @param {any} raw */
   #install(raw) {
     const detail = this.detailChoice === 'auto' ? undefined : /** @type {'high'|'low'} */ (this.detailChoice);
     const built = buildScene({ raw, module: this.loaded.module }, { detail, changed: () => this.changed() });
@@ -174,8 +180,9 @@ export class Viewer {
     this.shadowsDirty = true;
   }
 
+  /** @param {number} id */
   go(id) {
-    const st = this.st, room = this.rooms.get(id);
+    const st = this.st, room = /** @type {import('../engine/types.js').Room} */ (this.rooms.get(id));
     st.currentRoom = id;
     ({ x: st.x, y: st.y, yaw: st.yaw } = room.spawn);
     st.pitch = -0.07;
@@ -194,13 +201,14 @@ export class Viewer {
     showWindowMarks(st.aerial);
     showScenery(!st.aerial);
     this.hud.updateAerialButton();
-    this.hud.setRoomText(this.rooms.get(st.currentRoom));
+    this.hud.setRoomText(/** @type {import('../engine/types.js').Room} */ (this.rooms.get(st.currentRoom)));
     touchLabels(st.aerial);
     this.hud.updateActions();
     this.shadowsDirty = true; // the roof casts shadows only in first person
   }
 
   /** Empties the flat (hides all furniture and its collisions) or puts everything back. */
+  /** @param {boolean} on */
   setEmpty(on) {
     ctx.empty = on;
     furniture.visible = !on;
@@ -223,6 +231,7 @@ export class Viewer {
     this.shadowsDirty = true;
   }
 
+  /** @param {string} choice */
   async setDetail(choice) {
     this.detailChoice = choice;
     localStorage.setItem(PREFIX + 'detail', choice);
@@ -254,6 +263,7 @@ export class Viewer {
   #postBusy = false;
 
   /** Turns the AO + bloom pipeline on for high quality and off (freeing its buffers) otherwise. */
+  /** @param {boolean} high */
   async #syncPost(high) {
     if (!high) {
       this.#post?.dispose();
@@ -277,7 +287,7 @@ export class Viewer {
   }
 
   resize() {
-    const stage = document.getElementById('stage');
+    const stage = /** @type {HTMLElement} */ (document.getElementById('stage'));
     const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
     this.renderer.setSize(w, h, false);
     this.#post?.resize(w, h);
@@ -306,7 +316,7 @@ export class Viewer {
     const id = this.roomAt(st.x, st.y);
     if (id !== st.currentRoom) {
       st.currentRoom = id;
-      this.hud.setRoomText(this.rooms.get(id));
+      this.hud.setRoomText(/** @type {import('../engine/types.js').Room} */ (this.rooms.get(id)));
       this.hud.updateActions();
     }
   }
@@ -326,6 +336,7 @@ export class Viewer {
       }
   }
 
+  /** @param {number} dt */
   #updateCamera(dt) {
     const { st, keys, camera, plan } = this;
     if (st.aerial) {
@@ -361,6 +372,7 @@ export class Viewer {
   #lastCull = 0;
   #res = new AdaptiveResolution();
 
+  /** @param {number} now */
   #frame(now) {
     const dt = Math.min(0.05, (now - this.#prev) / 1000);
     const ratio = this.#res.tick(now, document.hidden);
@@ -400,7 +412,7 @@ export class Viewer {
         this.hud.setStats(`${high ? 'Alta' : 'Normal'} · ${r.info.render.triangles.toLocaleString('es-ES')} triángulos · ${r.info.render.calls} llamadas/frame`);
       }
     } catch (e) {
-      this.hud.showMessage('Error de renderizado: ' + (e.message || e), true);
+      this.hud.showMessage('Error de renderizado: ' + (/** @type {Error} */ (e).message || e), true);
       console.error(e);
     }
     this.minimap.draw(this.st, this.plug);

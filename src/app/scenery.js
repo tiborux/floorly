@@ -19,7 +19,7 @@ let tinted = [];
 let key = '';
 
 /** Small seeded generator so each plan always gets the same neighbourhood. */
-function seeded(text) {
+function seeded(/** @type {string} */ text) {
   let h = 1779033703 ^ text.length;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 3432918353);
   let a = h >>> 0;
@@ -32,11 +32,11 @@ function seeded(text) {
 }
 
 /** One tile = 4x4 windows: a colour map (wall + glass) and an emissive map (a random few lit). */
-function facadeTextures(rand) {
+function facadeTextures(/** @type {() => number} */ rand) {
   const N = 4, cell = 64, size = N * cell;
   const color = document.createElement('canvas'), emit = document.createElement('canvas');
   color.width = color.height = emit.width = emit.height = size;
-  const c = color.getContext('2d'), e = emit.getContext('2d');
+  const c = /** @type {CanvasRenderingContext2D} */ (color.getContext('2d')), e = /** @type {CanvasRenderingContext2D} */ (emit.getContext('2d'));
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, size, size);
   e.fillStyle = '#000';
@@ -55,7 +55,7 @@ function facadeTextures(rand) {
         e.fillRect(x, y, w, h);
       }
     }
-  const make = (cv, srgb) => {
+  const make = (/** @type {HTMLCanvasElement} */ cv, /** @type {boolean} */ srgb) => {
     const t = new T.CanvasTexture(cv);
     t.wrapS = t.wrapT = T.RepeatWrapping;
     t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
@@ -67,7 +67,7 @@ function facadeTextures(rand) {
 }
 
 /** Scales the box UVs so every facade shows windows of the same real size, whatever the building. */
-function facadeUV(geo, w, d, h) {
+function facadeUV(/** @type {T.BufferGeometry} */ geo, /** @type {number} */ w, /** @type {number} */ d, /** @type {number} */ h) {
   const uv = geo.attributes.uv, perWindowX = 3.4, perWindowY = 3.1, N = 4;
   // BoxGeometry face order: +x, -x, +y, -y, +z, -z (4 vertices each)
   const faces = [
@@ -97,7 +97,7 @@ function skyDome() {
 }
 
 /** Rebuilds the surroundings around a plan (a no-op when the footprint did not change). */
-export function setScenery(/** @type {import('../engine/types.js').Plan} */ plan, id, visible, night) {
+export function setScenery(/** @type {import('../engine/types.js').Plan} */ plan, /** @type {string | number} */ id, /** @type {boolean} */ visible, /** @type {boolean} */ night) {
   const b = plan.bounds, k = `${id}|${b.minX}|${b.maxX}|${b.minY}|${b.maxY}|${S}`;
   if (group && k === key) {
     if (group.parent !== scene) scene.add(group); // clearScene() empties the scene on every rebuild
@@ -112,7 +112,7 @@ export function setScenery(/** @type {import('../engine/types.js').Plan} */ plan
       const m = /** @type {T.Mesh} */ (o);
       if (m.geometry) m.geometry.dispose();
       const mat = /** @type {any} */ (m.material);
-      if (mat) for (const x of [].concat(mat)) { x.map?.dispose(); x.emissiveMap?.dispose(); x.dispose(); }
+      if (mat) for (const x of /** @type {any[]} */ ([]).concat(mat)) { x.map?.dispose(); x.emissiveMap?.dispose(); x.dispose(); }
     });
   }
   const rand = seeded(String(id)), cx = ((b.minX + b.maxX) / 2) * S, cz = ((b.minY + b.maxY) / 2) * S;

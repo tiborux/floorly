@@ -41,7 +41,7 @@ function wallThickness(dark, W, H) {
  * Bars of dark pixels at least `k` thick across and `minLen` long along. `vertical` bars are thick in x.
  * @returns {{c: number, a0: number, a1: number}[]} centre line across, extent along
  */
-function bars(/** @type {Uint8Array} */ dark, W, H, k, T, minLen, vertical) {
+function bars(/** @type {Uint8Array} */ dark, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ k, /** @type {number} */ T, /** @type {number} */ minLen, /** @type {boolean} */ vertical) {
   const across = vertical ? W : H, along = vertical ? H : W;
   const at = (/** @type {number} */ u, /** @type {number} */ v) => (vertical ? dark[v * W + u] : dark[u * W + v]);
   /** @type {{u: number, a0: number, a1: number}[]} */ const cores = [];
@@ -66,7 +66,7 @@ function bars(/** @type {Uint8Array} */ dark, W, H, k, T, minLen, vertical) {
 }
 
 /** Joins bars lying on the same line; the gaps between them (up to `maxGap`) are kept as openings. */
-function lines(/** @type {{c: number, a0: number, a1: number}[]} */ list, T, maxGap) {
+function lines(/** @type {{c: number, a0: number, a1: number}[]} */ list, /** @type {number} */ T, /** @type {number} */ maxGap) {
   /** @type {{c: number, parts: [number, number][]}[]} */ const out = [];
   for (const b of [...list].sort((p, q) => p.c - q.c)) {
     const l = out.find((q) => Math.abs(q.c - b.c) <= T * 0.6);

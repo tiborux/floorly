@@ -24,7 +24,8 @@ export function attachInput(viewer) {
     btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = () => keys.delete(btn.dataset.k);
   });
 
-  let drag;
+  /** @type {number[] | null} */
+  let drag = null;
   const canvas = viewer.renderer.domElement;
   canvas.onpointerdown = (e) => {
     if (drag) return;

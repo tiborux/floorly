@@ -5,7 +5,7 @@
 /** @param {import('./viewer.js').Viewer} viewer */
 export function lazyEditor(viewer) {
   /** @type {ReturnType<typeof import('./editor.js').createEditor> | null} */ let real = null;
-  /** @type {Promise<NonNullable<typeof real>> | null} */ let loading = null;
+  /** @type {Promise<ReturnType<typeof import('./editor.js').createEditor>> | null} */ let loading = null;
   const load = () => (loading ??= import('./editor.js').then((m) => (real = m.createEditor(viewer))));
   return {
     get active() { return real?.active ?? false; },

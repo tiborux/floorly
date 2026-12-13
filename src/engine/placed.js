@@ -19,8 +19,8 @@ function frame(/** @type {any} */ it, /** @type {number} */ unitCm) {
     return /** @type {[number, number, number, number]} */ ([Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)]);
   };
   // z and h are centimetres here
-  const b = (lx, ly, w, d, z, h, m) => box(...rect(lx, ly, w, d), z / 100, h / 100, m);
-  const s_ = (lx, ly, w, d, z, h, m, r = 0.01) => soft(...rect(lx, ly, w, d), z / 100, h / 100, m, r);
+  const b = (/** @type {number} */ lx, /** @type {number} */ ly, /** @type {number} */ w, /** @type {number} */ d, /** @type {number} */ z, /** @type {number} */ h, /** @type {any} */ m) => box(...rect(lx, ly, w, d), z / 100, h / 100, m);
+  const s_ = (/** @type {number} */ lx, /** @type {number} */ ly, /** @type {number} */ w, /** @type {number} */ d, /** @type {number} */ z, /** @type {number} */ h, /** @type {any} */ m, r = 0.01) => soft(...rect(lx, ly, w, d), z / 100, h / 100, m, r);
   return { b, s: s_, c: /** @type {[number, number]} */ ([it.x, it.y]), k };
 }
 
