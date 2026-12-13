@@ -9,7 +9,7 @@
 #topbar > * { pointer-events: auto; }
 #topbar .spacer { flex: 1; pointer-events: none; }
 
-.select-pill { display: flex; align-items: center; height: 42px; max-width: 100%; }
+.select-pill { display: flex; align-items: center; height: var(--pill-h); max-width: 100%; }
 .select-pill.with-icon { padding-left: 14px; }
 .select-pill svg, .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .select-pill svg { width: 18px; height: 18px; opacity: 0.75; }
@@ -26,7 +26,8 @@ select {
 option { color: #111; background: #fff; }
 select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.toolbar { display: flex; gap: 2px; padding: 3px; }
+.toolbar { display: flex; gap: 2px; padding: 2px; height: var(--pill-h); }
+.toolbar .icon-btn { width: 36px; height: 36px; } /* 1px border + 2px padding + 36px = 42px, with the active button 3px from every edge */
 .icon-btn {
   width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%;
   background: transparent; color: inherit; cursor: pointer; transition: background 0.15s, color 0.15s;
@@ -62,7 +63,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); margin: 0; }
 .areas dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 
 /* ---- view switch: walk around / plan ---- */
-.mode-switch { display: flex; gap: 2px; padding: 2px; height: 42px; } /* 1px border + 2px padding + 36px buttons = 42px, so the active button sits 3px from every edge */
+.mode-switch { display: flex; gap: 2px; padding: 2px; height: var(--pill-h); } /* 1px border + 2px padding + 36px buttons = 42px, so the active button sits 3px from every edge */
 .mode-switch button {
   display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 0; border-radius: 18px;
   background: transparent; color: inherit; font: inherit; font-weight: 500; cursor: pointer; transition: background 0.15s, color 0.15s;

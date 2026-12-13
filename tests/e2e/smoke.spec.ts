@@ -73,3 +73,13 @@ test('the view switch buttons sit evenly inside their pill', async ({ page }) =>
   expect(Math.abs(gaps.left - gaps.right)).toBeLessThan(0.6);
   expect(Math.abs(gaps.left - gaps.top)).toBeLessThan(0.6);
 });
+
+test('every single-row pill is the same height, top and bottom', async ({ page }) => {
+  await page.setViewportSize({ width: 1432, height: 900 });
+  await openPlan(page);
+  const heights = await page.evaluate(() => {
+    const sel = ['.pill.brand', '.select-pill:not(.with-icon)', '.select-pill.with-icon', '#modeSwitch', '.toolbar', '#planInfo', '#ficha', '#hint'];
+    return Object.fromEntries(sel.map((s) => [s, +document.querySelector(s)!.getBoundingClientRect().height.toFixed(1)]));
+  });
+  for (const [selector, h] of Object.entries(heights)) expect(h, selector).toBeCloseTo(42, 0);
+});
