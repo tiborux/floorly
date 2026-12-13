@@ -6,7 +6,7 @@ import { initMaterialsHeadless } from '../src/engine/materials.js';
 import { buildScene } from '../src/engine/loader.js';
 import { obs, furniture } from '../src/engine/ctx.js';
 import { isExterior } from '../src/engine/edit.js';
-import { CATALOG, catalogItem, footprint, placementIssue, snapToWalls, newPiece } from '../src/furniture/index.js';
+import { CATALOG, catalogItem, footprint, placementIssue, snapToWalls, newPiece, sightLimit } from '../src/furniture/index.js';
 
 beforeAll(() => initMaterialsHeadless());
 
@@ -83,5 +83,25 @@ describe('placement rules', () => {
     expect(p.type).toBe('catalog');
     expect(p.item).toBe('kivik-3');
     expect(placementIssue(plan, footprint(p, sofa, plan.unitCm))).toBeNull(); // it lands on a free spot
+  });
+});
+
+describe('line of sight', () => {
+  const plan = { unitCm: 1, walls: [
+    { from: [0, 100], to: [400, 100], thickness: 10, openings: [{ type: 'door', at: 150, width: 80 }, { type: 'window', at: 300, width: 60 }] },
+  ] };
+  it('is stopped by a wall', () => {
+    expect(sightLimit(plan, [20, 50], [20, 200])).toBeCloseTo(50 / 150, 5);
+  });
+  it('goes through doorways and windows', () => {
+    expect(sightLimit(plan, [180, 50], [180, 200])).toBe(1);
+    expect(sightLimit(plan, [330, 50], [330, 200])).toBe(1);
+  });
+  it('is not stopped on the same side', () => {
+    expect(sightLimit(plan, [20, 50], [300, 60])).toBe(1);
+  });
+  it('is stopped by a closed door leaf', () => {
+    const closed = { unitCm: 1, walls: [{ from: [0, 100], to: [400, 100], thickness: 10, openings: [{ type: 'door', at: 150, width: 80, leaf: true }] }] };
+    expect(sightLimit(closed, [180, 50], [180, 200])).toBeLessThan(1);
   });
 });

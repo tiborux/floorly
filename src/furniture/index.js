@@ -5,6 +5,7 @@
 // x, y = centre of its footprint in plan units, rot = clockwise quarter turns in degrees (0, 90, 180, 270).
 // Catalog sizes are centimetres (width × depth × height); at rot 0 the front of a piece faces +y (towards the bottom of the plan).
 import data from './catalog.json';
+import { resolveSegments } from '../engine/plan.js';
 
 /** @typedef {{id: string, brand: string, name: string, cat: string, w: number, d: number, h: number, kind: string, color: string, url: string, params?: Record<string, any>}} CatalogItem */
 /** @typedef {{type: 'catalog', item: string, x: number, y: number, rot?: number, color?: string}} Placed */
@@ -133,4 +134,22 @@ export function newPiece(/** @type {any} */ plan, /** @type {CatalogItem} */ def
   const fit = spots.find(roomy) ?? spots.find(([x, y]) => !placementIssue(plan, footprint({ x, y }, def, u), -1, rug));
   const [x, y] = fit ?? [cx, cy];
   return /** @type {Placed} */ ({ type: 'catalog', item: def.id, x, y, rot: 0 });
+}
+
+/**
+ * How far a line of sight from `a` to `b` (plan points) gets before a wall stops it: 1 = all the way, 0.4 = 40 % of the way.
+ * Open doorways and windows do not block; a closed door leaf does.
+ * @param {any} plan @param {number[]} a @param {number[]} b
+ */
+export function sightLimit(plan, a, b) {
+  let best = 1;
+  const rx = b[0] - a[0], ry = b[1] - a[1];
+  for (const s of resolveSegments(plan.walls ?? [])) {
+    if (s.type === 'window' || (s.type === 'door' && !s.leaf)) continue;
+    const sx = s.X - s.x, sy = s.Y - s.y, den = rx * sy - ry * sx;
+    if (Math.abs(den) < 1e-12) continue; // parallel
+    const t = ((s.x - a[0]) * sy - (s.y - a[1]) * sx) / den, u = ((s.x - a[0]) * ry - (s.y - a[1]) * rx) / den;
+    if (t >= 0 && t < best && u >= 0 && u <= 1) best = t;
+  }
+  return best;
 }

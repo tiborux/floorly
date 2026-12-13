@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { scene } from '../engine/ctx.js';
 import { buildPlacedGroup } from '../engine/placed.js';
-import { footprint, snapToWalls, quarter } from '../furniture/index.js';
+import { footprint, snapToWalls, quarter, sightLimit } from '../furniture/index.js';
 
 const REACH = 3.5; // metres
 
@@ -55,7 +55,11 @@ export function createGrab(viewer, ctx) {
       box.set(new T.Vector3(x * S, 0, y * S), new T.Vector3((x + w) * S, q.def.h / 100, (y + d) * S));
       if (!aimRay.ray.intersectBox(box, hit)) continue;
       const dist = aimRay.ray.origin.distanceTo(hit);
-      if (dist < bestDist) { bestDist = dist; best = i; }
+      if (dist >= bestDist) continue;
+      const o = aimRay.ray.origin;
+      if (sightLimit(plan, [o.x / S, o.z / S], [hit.x / S, hit.z / S]) < 1) continue; // a wall is in the way
+      bestDist = dist;
+      best = i;
     }
     return best;
   }
@@ -69,7 +73,12 @@ export function createGrab(viewer, ctx) {
       const h = Math.hypot(d.x, d.z) || 1;
       p.set(o.x + (d.x / h) * 3, 0, o.z + (d.z / h) * 3);
     }
-    return [p.x / S, p.z / S];
+    const to = [p.x / S, p.z / S], t = sightLimit(planNow(), [o.x / S, o.z / S], to);
+    if (t < 1) { // a wall in the way: the piece stops against it instead of going through
+      const stop = Math.max(0, t - 2 / (unit() * Math.hypot(to[0] - o.x / S, to[1] - o.z / S) || 1));
+      return [o.x / S + (to[0] - o.x / S) * stop, o.z / S + (to[1] - o.z / S) * stop];
+    }
+    return to;
   }
 
   function setHint(/** @type {string} */ text) {
