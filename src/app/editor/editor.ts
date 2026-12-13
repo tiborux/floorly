@@ -5,6 +5,7 @@ import type { Placed, Point, RawPlan, Rect } from '../../types';
 import type { PlacedPiece, PlacementIssue } from '../../types/editor';
 import type { Viewer } from '../viewer/viewer';
 import { scene, P } from '../../engine/ctx';
+import { createOverlays } from './overlays';
 import { createGrab } from './grab';
 import { createCatalogPanel } from './catalogPanel';
 import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter } from '../../furniture/index';
@@ -24,43 +25,13 @@ interface FurnDrag {
 export function createEditor(viewer: Viewer) {
   const canvas = viewer.renderer.domElement;
   const panel = $('editPanel'), info = $('editInfo');
-  const highlightMat = new T.MeshBasicMaterial({ color: '#ff7a2f', transparent: true, opacity: 0.85, depthTest: false });
-  const highlight = new T.Mesh(new T.BoxGeometry(1, 1, 1), highlightMat);
-  highlight.renderOrder = 999;
-  highlight.visible = false;
-  highlight.castShadow = highlight.receiveShadow = false;
-  scene.add(highlight);
-  // Round marker that shows where the next wall would start / end (bigger ring when it snaps to a corner or a door edge).
-  const marker = new T.Group();
-  const dotMat = new T.MeshBasicMaterial({ color: '#3ddc84', depthTest: false, transparent: true });
-  const dot = new T.Mesh(new T.CircleGeometry(1, 24), dotMat);
-  const ring = new T.Mesh(new T.RingGeometry(1.6, 2.1, 32), dotMat);
-  for (const m of [dot, ring]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 1000; marker.add(m); }
-  marker.visible = false;
-  scene.add(marker);
-
-  // Catalog pieces: a wire box + tinted footprint around a piece. Blue = selected and fits, red = selected and does not,
-  // amber = under the pointer (it can be grabbed).
-  function makeMark(color: string, fill: number) {
-    const group = new T.Group();
-    const mats = [new T.LineBasicMaterial({ color, depthTest: false, transparent: true }), new T.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: fill })];
-    const plane = new T.Mesh(new T.PlaneGeometry(1, 1), mats[1]);
-    plane.rotation.x = -Math.PI / 2;
-    plane.position.y = -0.5;
-    group.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1, 1, 1)), mats[0]), plane);
-    for (const c of group.children) { c.renderOrder = 999; c.castShadow = c.receiveShadow = false; }
-    group.visible = false;
-    scene.add(group);
-    return { group, mats };
-  }
-  const sel = makeMark('#4aa8ff', 0.22), hov = makeMark('#ffd166', 0.2);
-  const furnMark = sel.group, markMats = sel.mats, hoverMark = hov.group;
+  const { highlight, highlightMat, marker, ring, furnMark, markMats, hoverMark } = createOverlays();
   let hovered = -1;
   /** Index in the working plan's furniture of the selected catalog piece (-1 = none), and the drag in progress. */
   let fsel = -1;
   let fdrag: FurnDrag | null = null;
 
-  /** The plan JSON being edited (null until the editor is started); read it through `edited()`. */
+  /** The plan JSON being edited. `viewer.raw` does not exist yet when the editor is created, hence null until `start()`; read it through `edited()`. */
   let work: RawPlan | null = null;
   const edited = (): RawPlan => work!;
   /** Earlier states of the plan, as JSON, for undo. */
