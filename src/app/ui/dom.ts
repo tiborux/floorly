@@ -53,7 +53,6 @@ export interface Elements {
   modeSwitch: HTMLDivElement;
   modeWalk: HTMLButtonElement;
   modePlan: HTMLButtonElement;
-  glass: HTMLSelectElement;
   moreBtn: HTMLButtonElement;
   moveJoy: HTMLDivElement;
   moveLabel: HTMLSpanElement;

@@ -32,13 +32,13 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
   background: transparent; color: inherit; cursor: pointer; transition: background 0.15s, color 0.15s;
 }
 .icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
-.icon-btn.on { background: var(--accent); color: #18181b; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+.icon-btn.on { background: var(--accent); color: #18181b; }
 
 /* ---- settings popover ---- */
 .panel {
   position: absolute; z-index: 12; right: 12px; width: min(340px, calc(100vw - 24px));
   top: calc(max(12px, env(safe-area-inset-top)) + 52px);
-  padding: 16px; border-radius: 18px; background: var(--sheen), var(--glass-solid);
+  padding: 16px; border-radius: 18px; background: var(--glass-solid);
   display: grid; gap: 14px; max-height: calc(100dvh - 90px); overflow: auto;
 }
 .about strong { font-size: 15px; }
@@ -69,7 +69,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); margin: 0; }
 }
 .mode-switch button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .mode-switch button:hover { background: rgba(255, 255, 255, 0.14); }
-.mode-switch button.on { background: var(--accent); color: #18181b; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+.mode-switch button.on { background: var(--accent); color: #18181b; }
 
 /* each view shows only its own tools */
 body:not(.is-aerial) #edit { display: none; }

@@ -3,7 +3,6 @@ import { ctx } from '../../engine/ctx';
 import { planAreas } from '../../engine/plan';
 import { NEW_PLAN, isCustom } from '../../plans/custom';
 import { allPlans } from '../../plans/index';
-import { PREFIX, store } from '../../plans/storage';
 import { openNewPlanDialog } from './newPlan';
 import { refreshFicha } from './ficha';
 import { createPlanPicker } from './planPicker';
@@ -92,12 +91,6 @@ export function createHud(viewer: Viewer) {
   window.addEventListener('keydown', hideHint, { once: true });
   $('stage').addEventListener('pointerdown', hideHint, { once: true });
   $('quality').onchange = () => viewer.applyQuality();
-  // liquid glass costs a full-screen pass per frame: on by default with a mouse, off by default on a phone (it can be switched on)
-  $('glass').value = store.get(PREFIX + 'glass') ?? (document.body.classList.contains('touch-mode') ? 'off' : 'on');
-  $('glass').onchange = () => {
-    store.set(PREFIX + 'glass', $('glass').value);
-    viewer.applyQuality();
-  };
   $('detail').onchange = (e) => viewer.setDetail((e.target as HTMLSelectElement).value);
   $('plan').onchange = (e) => {
     const select = e.target as HTMLSelectElement;
@@ -233,10 +226,6 @@ export function createHud(viewer: Viewer) {
     },
     get quality() {
       return $('quality').value;
-    },
-    /** The liquid glass look is switched on. */
-    get glass() {
-      return $('glass').value === 'on';
     },
     get detail() {
       return $('detail').value;
