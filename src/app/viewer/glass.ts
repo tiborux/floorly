@@ -86,10 +86,13 @@ const fragmentShader = /* glsl */ `
     vec2 local = (p - (centre - halfSize)) / (halfSize * 2.0);
     c += 0.09 * (1.0 - smoothstep(0.0, 0.65, (local.x + local.y) * 0.5));
     c += 0.06 * (1.0 - t) * (1.0 - t);
+    // the rim is light, not a stroke: it catches the lamp on the sides that face it (top left, strongest; bottom right, weaker)
+    // and all but disappears on the others, and it fades inwards instead of ending in a hard line
     vec2 light = normalize(vec2(-0.5, -0.866));
-    float rim = 1.0 - smoothstep(0.0, 2.4, depth);
-    float spec = 0.16 + 1.0 * pow(max(dot(n, light), 0.0), 1.2) + 0.55 * pow(max(dot(n, -light), 0.0), 2.0);
-    c += vec3(rim * spec * 0.8);
+    float facing = pow(max(dot(n, light), 0.0), 2.5) + 0.45 * pow(max(dot(n, -light), 0.0), 2.5);
+    float rimLine = 1.0 - smoothstep(0.0, 1.7, depth);
+    float rimGlow = exp(-depth / 4.5);
+    c += vec3(facing * (0.85 * rimLine + 0.28 * rimGlow) + 0.025 * rimLine);
 
     float mask = (1.0 - smoothstep(-0.5, 0.5, d)) * uAlpha;
     gl_FragColor = vec4(mix(base.rgb, c, mask), base.a);
