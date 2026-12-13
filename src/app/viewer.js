@@ -17,7 +17,7 @@ import { saveCustomPlan, deleteCustomPlan, isCustom, saveOverride, clearOverride
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
 import { createRoomLabels } from './labels.js';
-import { createEditor } from './editor.js';
+import { lazyEditor } from './editorLoader.js';
 import { attachInput } from './input.js';
 import { setWindowMarks, showWindowMarks } from './windowMarks.js';
 
@@ -68,7 +68,7 @@ export class Viewer {
     this.minimap = createMinimap(document.getElementById('map'));
     this.labels = createRoomLabels(/** @type {HTMLElement} */ (document.getElementById('roomLabels')), this.camera);
     attachInput(this);
-    this.editor = createEditor(this);
+    this.editor = lazyEditor(this);
     this.#watchContext();
     new ResizeObserver(() => this.resize()).observe(document.getElementById('stage'));
   }
@@ -82,6 +82,7 @@ export class Viewer {
     initEnvironment(this.renderer);
     await this.open(new URLSearchParams(location.search).get('plan') ?? DEFAULT_PLAN);
     this.renderer.setAnimationLoop((now) => this.#frame(now));
+    this.editor.preload();
   }
 
   /** Builds (or rebuilds) a plan and puts the player in its start room. */
@@ -107,7 +108,7 @@ export class Viewer {
     saveCustomPlan(raw);
     this.hud.setPlanList(allPlans());
     await this.open(raw.id);
-    this.editor.start();
+    await this.editor.start();
   }
 
   /** Deletes the open plan (own plans) or hides it from the list (shipped plans), and opens another one. */
