@@ -201,3 +201,17 @@ test.describe('"Mi piso" tab', () => {
     await expect(page.getByTitle('Volver a esta versión (se puede deshacer)')).toHaveCount(1); // the version outlives the session
   });
 });
+
+test('the catalog shows a picture of each piece, groups series and remembers the last ones used', async ({ page }) => {
+  await openPlan(page);
+  await page.locator('#modePlan').click();
+  await page.locator('#edit').click();
+  await page.locator('#editFurnish').click();
+  await expect(page.locator('.piece-thumb.ready').first()).toBeVisible({ timeout: 15000 }); // drawn by the thumbnail renderer
+  await expect(page.locator('.piece-group h3').first()).toHaveText('KALLAX');
+  await expect(page.locator('.piece-group h3', { hasText: 'Recientes' })).toHaveCount(0);
+  await page.locator('.catalog-add.piece').nth(2).click();
+  await page.locator('#catalogPanel .chip', { hasText: 'Mi piso' }).click();
+  await page.locator('#catalogPanel .chip', { hasText: 'Catálogo' }).click();
+  await expect(page.locator('.piece-group h3').first()).toHaveText('Recientes');
+});
