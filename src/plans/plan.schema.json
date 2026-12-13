@@ -116,7 +116,7 @@
       "properties": { "center": { "$ref": "#/definitions/point" }, "distance": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" } }
     },
     "furniture": { "type": "array", "items": { "$ref": "#/definitions/furniture" } },
-    "actions": { "type": "array", "items": { "$ref": "#/definitions/action" }, "description": "Floating buttons; behaviour comes from furniture.js next to plan.json" },
+    "actions": { "type": "array", "items": { "$ref": "#/definitions/action" }, "description": "Floating buttons; behaviour comes from furniture.ts next to plan.json" },
     "lighting": { "type": "object", "description": "Optional; windows get spot lights and rooms with a polygon get a lamp when omitted" }
   }
 }

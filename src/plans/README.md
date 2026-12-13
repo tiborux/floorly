@@ -4,7 +4,7 @@ Each folder in `src/plans/` is one dwelling and shows up in the viewer's selecto
 
 ```
 src/plans/<id>/plan.json      required – the data (validated by plan.schema.json)
-src/plans/<id>/furniture.js   optional – hand-modelled furniture + interactive actions
+src/plans/<id>/furniture.ts   optional – hand-modelled furniture + interactive actions
 ```
 
 Validate with `npm run validate` (schema + semantic checks: openings inside walls, rooms referenced
@@ -56,7 +56,7 @@ curve segments, no individual keys or book rows). The viewer's *Detalle* selecto
 Optional. Without `lighting`, every window gets a daylight spot and every room with a `polygon` gets a lamp.
 See `puerto-tarna-11/plan.json` for the explicit form (`hemi`, `sun`, `bounce`, `windows[]`, `lamps[]`).
 
-## Custom code (`furniture.js`)
+## Custom code (`furniture.ts`)
 
 ```js
 export function build({ changed }) {
@@ -69,5 +69,5 @@ export function build({ changed }) {
 }
 ```
 
-`plan.actions[]` (`{id, room, labels: {on, off}}`) declares the floating buttons; `furniture.js` supplies the
+`plan.actions[]` (`{id, room, labels: {on, off}}`) declares the floating buttons; `furniture.ts` supplies the
 behaviour with the same ids. Call `changed()` after anything that moves collision boxes.

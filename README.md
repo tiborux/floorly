@@ -13,8 +13,8 @@ npm install
 npm run dev        # http://localhost:5173  (?plan=puerto-tarna-11-real para abrir otro plano)
 npm run validate   # valida todos los plan.json
 npm test           # tests de regresión (la escena del piso original no debe cambiar)
-npm run lint       # ESLint (incluye no-undef)
-npm run typecheck  # tsc sobre los módulos con // @ts-check
+npm run lint       # ESLint + typescript-eslint
+npm run typecheck  # tsc en modo estricto sobre todo el código (TypeScript)
 npm run build      # genera dist/
 ```
 
@@ -22,11 +22,12 @@ npm run build      # genera dist/
 
 ```
 index.html, src/styles.css
-src/main.js              arranque, UI, cámara, bucle de render
+src/main.ts              arranque, UI, cámara, bucle de render
 src/app/                 visor: cámara y bucle (viewer), HUD, entrada, minimapa
 src/engine/              escena, materiales, primitivas, catálogo, arquitectura, colisiones, luces, optimización
+src/types/               tipos compartidos (plano, mobiliario, visor, materiales…)
 src/plans/<id>/plan.json datos de cada vivienda (ver src/plans/README.md)
-src/plans/<id>/furniture.js  (opcional) mobiliario modelado a mano + acciones interactivas
+src/plans/<id>/furniture.ts  (opcional) mobiliario modelado a mano + acciones interactivas
 public/textures/         texturas PBR en WebP (+ versiones @1k para móviles)
 tests/                   Vitest: huella de la escena de cada plano
 ```
