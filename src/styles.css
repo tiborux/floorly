@@ -389,11 +389,11 @@ body.touch-mode #roomLabels.editing .room-label.open .entry-btn { display: block
 body.touch-mode.is-aerial #map { display: none !important; }
 body.touch-mode.is-aerial #touchControls { display: none; }
 @media (max-width: 700px) {
-  #moreBtn { display: grid; order: 1; }
-  .toolbar { flex-wrap: wrap; row-gap: 2px; }
-  .toolbar [data-more] { display: none; order: 2; }
-  .toolbar.expanded [data-more] { display: grid; }
-  .toolbar.expanded { justify-content: space-around; }
+  /* the whole toolbar folds into one button; tapping it spreads the bar out */
+  #moreBtn { display: grid; }
+  .toolbar { width: auto; margin-left: auto; }
+  .toolbar:not(.expanded) > button:not(#moreBtn) { display: none; }
+  .toolbar.expanded { width: 100%; margin-left: 0; justify-content: space-between; }
   #restorePlan, #delPlan { display: none !important; }
   .plan-act { display: flex; }
 }

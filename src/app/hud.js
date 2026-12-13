@@ -45,11 +45,16 @@ export function createHud(viewer) {
     viewer.refreshLighting();
   };
   $('edit').onclick = () => viewer.editor.toggle();
-  $('moreBtn').onclick = () => { // phones: the less used controls fold away
-    const open = $('moreBtn').getAttribute('aria-expanded') !== 'true';
-    document.querySelector('.toolbar')?.classList.toggle('expanded', open);
+  // phones: the toolbar is one button that spreads the bar out (and folds it again when the plan is touched)
+  const toolbar = /** @type {HTMLElement} */ (document.querySelector('.toolbar'));
+  const foldToolbar = (/** @type {boolean} */ open) => {
+    toolbar.classList.toggle('expanded', open);
     $('moreBtn').setAttribute('aria-expanded', String(open));
+    $('moreBtn').title = open ? 'Cerrar el menú' : 'Menú';
+    $('moreBtn').classList.toggle('on', open);
   };
+  $('moreBtn').onclick = () => foldToolbar($('moreBtn').getAttribute('aria-expanded') !== 'true');
+  viewer.renderer.domElement.addEventListener('pointerdown', () => { if (toolbar.classList.contains('expanded')) foldToolbar(false); }, true);
   $('empty').onclick = () => viewer.setEmpty(!ctx.empty);
   $('lamps').onclick = () => {
     if (!st.night) return; // by day every light stays off
