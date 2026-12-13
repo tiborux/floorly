@@ -4,12 +4,12 @@ import * as T from 'three';
 import type { Placed, Point, RawPlan, Rect } from '../../types';
 import type { PlacedPiece, PlacementIssue } from '../../types/editor';
 import type { Viewer } from '../viewer/viewer';
-import { byId } from '../ui/dom';
 import { scene, P } from '../../engine/ctx';
 import { createGrab } from './grab';
 import { createCatalogPanel } from './catalogPanel';
 import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter } from '../../furniture/index';
 import { hitWall, wallFrame, moveWall, deleteWall, addWall, snapPoint, isExterior, splitWalls, cornerPoints } from '../../engine/edit';
+import { $ } from '../ui/dom';
 
 const fmtCm = (n: number) => `${n > 0 ? '+' : ''}${Math.round(n)} cm`;
 
@@ -23,7 +23,7 @@ interface FurnDrag {
 
 export function createEditor(viewer: Viewer) {
   const canvas = viewer.renderer.domElement;
-  const panel = byId('editPanel'), info = byId('editInfo');
+  const panel = $('editPanel'), info = $('editInfo');
   const highlightMat = new T.MeshBasicMaterial({ color: '#ff7a2f', transparent: true, opacity: 0.85, depthTest: false });
   const highlight = new T.Mesh(new T.BoxGeometry(1, 1, 1), highlightMat);
   highlight.renderOrder = 999;
@@ -175,18 +175,18 @@ export function createEditor(viewer: Viewer) {
     const w = work?.walls[selected];
     const fp = piece(fsel);
     const tool = demolish || adding.on;
-    byId<HTMLButtonElement>('editBearing').disabled = !w || tool;
-    byId<HTMLButtonElement>('editBearing').hidden = !w || tool; // only the buttons that apply to what is selected
-    byId<HTMLButtonElement>('editRotate').hidden = byId<HTMLButtonElement>('editRemove').hidden = !fp || tool;
+    $('editBearing').disabled = !w || tool;
+    $('editBearing').hidden = !w || tool; // only the buttons that apply to what is selected
+    $('editRotate').hidden = $('editRemove').hidden = !fp || tool;
     viewer.labels.setFurnishing(active && (catalog.open || !!fp)); // name tags would cover the furniture
-    byId<HTMLButtonElement>('editRotate').disabled = byId<HTMLButtonElement>('editRemove').disabled = !fp || demolish || adding.on;
+    $('editRotate').disabled = $('editRemove').disabled = !fp || demolish || adding.on;
     if (fp && !demolish && !adding.on) {
       const issue = showFurn(fsel, fdrag?.pos ?? null);
       const warn = issue ? ` · ⚠ ${ISSUES[issue]}` : '';
       info.textContent = `${fp.def.brand} ${fp.def.name} · ${fp.def.w}×${fp.def.d}×${fp.def.h} cm${warn} · R gira · Supr quita`;
       return;
     }
-    byId<HTMLButtonElement>('editBearing').classList.toggle('on', !!w?.loadBearing);
+    $('editBearing').classList.toggle('on', !!w?.loadBearing);
     if (demolish) { info.textContent = 'Clic en un muro (en rojo) para tirarlo · los exteriores no · Esc sale'; return; }
     if (adding.on) { info.textContent = 'Clic en el inicio y en el final · Alt = ángulo libre · Esc cancela'; return; }
     if (!w) { info.textContent = 'Arrastra un muro para moverlo · clic en un nombre para renombrar'; return; }
@@ -263,7 +263,7 @@ export function createEditor(viewer: Viewer) {
     if (on) setAdding(false);
     demolish = on;
     if (on) { fsel = -1; furnMark.visible = false; }
-    byId('editDemolish').classList.toggle('on', on);
+    $('editDemolish').classList.toggle('on', on);
     canvas.style.cursor = on ? HAMMER : '';
     selected = -1;
     highlight.visible = false;
@@ -273,13 +273,13 @@ export function createEditor(viewer: Viewer) {
   }
 
   function setAdding(on: boolean) {
-    if (on) { demolish = false; byId('editDemolish').classList.remove('on'); canvas.style.cursor = ''; }
+    if (on) { demolish = false; $('editDemolish').classList.remove('on'); canvas.style.cursor = ''; }
     adding.on = on;
     if (on) { fsel = -1; furnMark.visible = false; }
     syncLabels();
     adding.start = adding.end = null;
     marker.visible = false;
-    byId('editAdd').classList.toggle('on', on);
+    $('editAdd').classList.toggle('on', on);
     selected = -1;
     highlightMat.color.set('#ff7a2f');
     highlight.visible = false;
@@ -288,8 +288,8 @@ export function createEditor(viewer: Viewer) {
   }
 
   function refreshButtons() {
-    byId<HTMLButtonElement>('editUndo').disabled = history.length === 0;
-    byId<HTMLButtonElement>('editReset').disabled = history.length === 0 && !viewer.hasSavedChanges();
+    $('editUndo').disabled = history.length === 0;
+    $('editReset').disabled = history.length === 0 && !viewer.hasSavedChanges();
   }
 
   /** Commits `next` as the working plan and rebuilds the scene. */
@@ -477,7 +477,7 @@ export function createEditor(viewer: Viewer) {
     commit(next);
     describe();
   }
-  const catalog = createCatalogPanel(byId('catalogPanel'), (def) => {
+  const catalog = createCatalogPanel($('catalogPanel'), (def) => {
     if (!active && !viewer.st.aerial) { // first person: the piece goes straight into the hand
       catalog.show(false);
       syncCatalogBtn();
@@ -493,22 +493,22 @@ export function createEditor(viewer: Viewer) {
     selectFurn(next.furniture.length - 1);
     if (innerWidth <= 700) { catalog.show(false); syncCatalogBtn(); } // on phones the panel would cover the plan
   });
-  const syncCatalogBtn = () => { byId('editFurnish').classList.toggle('on', catalog.open); describe(); };
+  const syncCatalogBtn = () => { $('editFurnish').classList.toggle('on', catalog.open); describe(); };
   catalog.onClose(() => { catalog.show(false); syncCatalogBtn(); });
-  byId('editFurnish').onclick = () => { catalog.show(!catalog.open); syncCatalogBtn(); };
-  byId<HTMLButtonElement>('editRotate').onclick = rotateFurn;
-  byId<HTMLButtonElement>('editRemove').onclick = removeFurn;
-  byId('editDemolish').onclick = () => setDemolish(!demolish);
-  byId<HTMLButtonElement>('editBearing').onclick = () => {
+  $('editFurnish').onclick = () => { catalog.show(!catalog.open); syncCatalogBtn(); };
+  $('editRotate').onclick = rotateFurn;
+  $('editRemove').onclick = removeFurn;
+  $('editDemolish').onclick = () => setDemolish(!demolish);
+  $('editBearing').onclick = () => {
     if (selected < 0 || !edited()) return;
     const next = structuredClone(edited());
     if (next.walls[selected].loadBearing) delete next.walls[selected].loadBearing;
     else next.walls[selected].loadBearing = true;
     commit(next, true);
   };
-  byId('editAdd').onclick = () => setAdding(!adding.on);
-  byId<HTMLButtonElement>('editUndo').onclick = undo;
-  byId<HTMLButtonElement>('editReset').onclick = () => {
+  $('editAdd').onclick = () => setAdding(!adding.on);
+  $('editUndo').onclick = undo;
+  $('editReset').onclick = () => {
     if (!history.length && !viewer.hasSavedChanges()) return;
     adding.start = adding.end = null;
     history = [];
@@ -522,8 +522,8 @@ export function createEditor(viewer: Viewer) {
     describe();
     refreshButtons();
   };
-  byId('editExit').onclick = () => api.stop();
-  byId('editExport').onclick = () => {
+  $('editExit').onclick = () => api.stop();
+  $('editExport').onclick = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(edited(), null, 1)], { type: 'application/json' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `${viewer.planId}-editado.json` });
     a.click();
@@ -572,8 +572,8 @@ export function createEditor(viewer: Viewer) {
       if (!viewer.st.aerial) viewer.toggleAerial();
       panel.hidden = false;
       viewer.labels.setEditing(true);
-      byId('hint').style.display = 'none';
-      byId('edit').classList.add('on');
+      $('hint').style.display = 'none';
+      $('edit').classList.add('on');
       describe();
       refreshButtons();
     },
@@ -597,8 +597,8 @@ export function createEditor(viewer: Viewer) {
       viewer.labels.setFurnishing(false);
       highlight.visible = false;
       panel.hidden = true;
-      byId('hint').style.display = '';
-      byId('edit').classList.remove('on');
+      $('hint').style.display = '';
+      $('edit').classList.remove('on');
     },
     toggle() { active ? api.stop() : api.start(); },
   };

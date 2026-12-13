@@ -1,53 +1,53 @@
 // "Nuevo plano…" dialog: generates a blank rectangular dwelling from its size, or imports an exported plan.json.
 import type { RawPlan } from '../../types';
 import type { Viewer } from '../viewer/viewer';
-import { byId } from './dom';
 import { allPlans } from '../../plans/index';
 import { traceImage } from '../../engine/trace';
 import { blankPlan, checkPlan, freshId, hiddenPlans, restoreHiddenPlans } from '../../plans/custom';
+import { $ } from './dom';
 
 let wired = false;
 
 export function openNewPlanDialog(viewer: Viewer): void {
-  const dlg = byId<HTMLDialogElement>('newPlanDialog');
+  const dlg = $('newPlanDialog');
   if (!wired) {
     wired = true;
-    const fail = (msg: string) => { byId('npError').textContent = msg; };
+    const fail = (msg: string) => { $('npError').textContent = msg; };
     const ids = () => allPlans().map((p) => p.id);
 
-    byId('newPlanForm').addEventListener('submit', async (e: Event) => {
+    $('newPlanForm').addEventListener('submit', async (e: Event) => {
       e.preventDefault();
-      const title = byId<HTMLInputElement>('npName').value.trim() || 'Mi casa';
-      const width = Number(byId<HTMLInputElement>('npW').value) * 100, depth = Number(byId<HTMLInputElement>('npD').value) * 100;
+      const title = $('npName').value.trim() || 'Mi casa';
+      const width = Number($('npW').value) * 100, depth = Number($('npD').value) * 100;
       if (!(width >= 200 && width <= 3000 && depth >= 200 && depth <= 3000)) return fail('El ancho y el fondo deben estar entre 2 y 30 m.');
       dlg.close();
       await viewer.createPlan(blankPlan({ id: freshId(title, ids()), title, width, depth }));
     });
 
-    byId('npRestore').onclick = () => {
+    $('npRestore').onclick = () => {
       restoreHiddenPlans();
       viewer.hud.setPlanList(allPlans());
       viewer.hud.updateDeleteButton(viewer.planId);
       dlg.close();
     };
-    byId('npCancel').onclick = () => dlg.close();
-    byId('npImport').onclick = () => byId<HTMLInputElement>('npFile').click();
+    $('npCancel').onclick = () => dlg.close();
+    $('npImport').onclick = () => $('npFile').click();
     let picture: File | null = null;
     const step = (name: 'form' | 'trace') => {
-      byId('newPlanForm').hidden = name !== 'form';
-      byId('traceForm').hidden = name !== 'trace';
+      $('newPlanForm').hidden = name !== 'form';
+      $('traceForm').hidden = name !== 'trace';
     };
-    byId('npImage').onclick = () => byId<HTMLInputElement>('npImageFile').click();
-    byId<HTMLInputElement>('npImageFile').onchange = (e: Event) => {
+    $('npImage').onclick = () => $('npImageFile').click();
+    $('npImageFile').onchange = (e: Event) => {
       const input = e.target as HTMLInputElement;
       const file = input.files?.[0];
       input.value = '';
       if (!file) return;
       picture = file;
-      if (byId<HTMLImageElement>('tracePreview').src) URL.revokeObjectURL(byId<HTMLImageElement>('tracePreview').src);
-      byId<HTMLImageElement>('tracePreview').src = URL.createObjectURL(file);
-      byId('traceError').textContent = '';
-      byId<HTMLInputElement>('traceW').value = '';
+      if ($('tracePreview').src) URL.revokeObjectURL($('tracePreview').src);
+      $('tracePreview').src = URL.createObjectURL(file);
+      $('traceError').textContent = '';
+      $('traceW').value = '';
       points = [];
       drawPoints();
       step('trace');
@@ -60,46 +60,46 @@ export function openNewPlanDialog(viewer: Viewer): void {
       return el;
     };
     const renderMarks = () => {
-      const r = byId<HTMLImageElement>('tracePreview').getBoundingClientRect();
+      const r = $('tracePreview').getBoundingClientRect();
       const [a, b] = points;
-      byId('traceMarks').replaceChildren(
+      $('traceMarks').replaceChildren(
         ...(b ? [svg('line', { x1: a.x * r.width, y1: a.y * r.height, x2: b.x * r.width, y2: b.y * r.height })] : []),
         ...points.map((p) => svg('circle', { cx: p.x * r.width, cy: p.y * r.height, r: 5 })),
       );
     };
-    new ResizeObserver(renderMarks).observe(byId<HTMLImageElement>('tracePreview')); // the points are stored as fractions, so a resize or rotation only redraws them
+    new ResizeObserver(renderMarks).observe($('tracePreview')); // the points are stored as fractions, so a resize or rotation only redraws them
     const drawPoints = () => {
       renderMarks();
-      byId('traceCal').hidden = points.length < 2;
-      byId('traceWLabel').hidden = points.length === 2;
-      byId('traceHint').textContent = points.length === 0 ? 'Para fijar la escala, pulsa dos puntos de una medida que conozcas (una cota del plano, una puerta de 80 cm…).'
+      $('traceCal').hidden = points.length < 2;
+      $('traceWLabel').hidden = points.length === 2;
+      $('traceHint').textContent = points.length === 0 ? 'Para fijar la escala, pulsa dos puntos de una medida que conozcas (una cota del plano, una puerta de 80 cm…).'
         : points.length === 1 ? 'Ahora pulsa el otro extremo de esa medida.' : 'Escribe cuánto mide esa distancia en la realidad.';
-      if (points.length === 2) byId<HTMLInputElement>('traceDist').focus();
+      if (points.length === 2) $('traceDist').focus();
     };
-    byId('traceStage').addEventListener('pointerdown', (e: PointerEvent) => {
-      const r = byId<HTMLImageElement>('tracePreview').getBoundingClientRect();
+    $('traceStage').addEventListener('pointerdown', (e: PointerEvent) => {
+      const r = $('tracePreview').getBoundingClientRect();
       const p = { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
       points = points.length >= 2 ? [p] : [...points, p];
       drawPoints();
     });
-    byId('traceClear').onclick = () => { points = []; byId<HTMLInputElement>('traceDist').value = ''; drawPoints(); };
-    byId<HTMLImageElement>('tracePreview').onload = drawPoints;
-    byId('traceCancel').onclick = () => step('form');
-    byId('traceForm').addEventListener('submit', async (e: Event) => {
+    $('traceClear').onclick = () => { points = []; $('traceDist').value = ''; drawPoints(); };
+    $('tracePreview').onload = drawPoints;
+    $('traceCancel').onclick = () => step('form');
+    $('traceForm').addEventListener('submit', async (e: Event) => {
       e.preventDefault();
-      const widthM = Number(byId<HTMLInputElement>('traceW').value);
-      const distM = Number(byId<HTMLInputElement>('traceDist').value);
+      const widthM = Number($('traceW').value);
+      const distM = Number($('traceDist').value);
       if (!picture) return;
       const calibrated = points.length === 2;
-      if (calibrated && !(distM > 0.1 && distM <= 30)) return void (byId('traceError').textContent = 'Escribe la distancia real entre los dos puntos, entre 0,1 y 30 m.');
-      if (!calibrated && !(widthM >= 2 && widthM <= 30)) return void (byId('traceError').textContent = 'Fija la escala pulsando dos puntos de una medida conocida, o pon el ancho total (2–30 m).');
-      const title = byId<HTMLInputElement>('npName').value.trim() || picture.name.replace(/\.[^.]+$/, '');
-      byId('traceError').textContent = 'Trazando el plano…';
+      if (calibrated && !(distM > 0.1 && distM <= 30)) return void ($('traceError').textContent = 'Escribe la distancia real entre los dos puntos, entre 0,1 y 30 m.');
+      if (!calibrated && !(widthM >= 2 && widthM <= 30)) return void ($('traceError').textContent = 'Fija la escala pulsando dos puntos de una medida conocida, o pon el ancho total (2–30 m).');
+      const title = $('npName').value.trim() || picture.name.replace(/\.[^.]+$/, '');
+      $('traceError').textContent = 'Trazando el plano…';
       try {
         const image = await readGray(picture);
-        byId('traceError').textContent = 'Leyendo los nombres de las estancias…';
+        $('traceError').textContent = 'Leyendo los nombres de las estancias…';
         const words = await readWords(picture, image.scale);
-        byId('traceError').textContent = 'Trazando el plano…';
+        $('traceError').textContent = 'Trazando el plano…';
         let cmPerPx: number | undefined;
         if (calibrated) {
           const px = Math.hypot((points[1].x - points[0].x) * image.width, (points[1].y - points[0].y) * image.height);
@@ -111,10 +111,10 @@ export function openNewPlanDialog(viewer: Viewer): void {
         dlg.close();
         await viewer.createPlan(raw);
       } catch (err) {
-        byId('traceError').textContent = err instanceof Error ? err.message : 'No se pudo trazar la imagen.';
+        $('traceError').textContent = err instanceof Error ? err.message : 'No se pudo trazar la imagen.';
       }
     });
-    byId<HTMLInputElement>('npFile').onchange = async (e: Event) => {
+    $('npFile').onchange = async (e: Event) => {
       const input = e.target as HTMLInputElement;
       const file = input.files?.[0];
       input.value = '';
@@ -133,12 +133,12 @@ export function openNewPlanDialog(viewer: Viewer): void {
       }
     };
   }
-  byId('newPlanForm').hidden = false;
-  byId('traceForm').hidden = true;
-  byId('npError').textContent = '';
-  byId('npRestore').hidden = !hiddenPlans().length;
+  $('newPlanForm').hidden = false;
+  $('traceForm').hidden = true;
+  $('npError').textContent = '';
+  $('npRestore').hidden = !hiddenPlans().length;
   dlg.showModal();
-  byId<HTMLInputElement>('npName').select();
+  $('npName').select();
 }
 
 /** Decodes an image into grey pixels (transparent areas count as white). */

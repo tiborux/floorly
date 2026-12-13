@@ -9,9 +9,9 @@ import { createPlanPicker } from './planPicker';
 import type { Viewer } from '../viewer/viewer';
 import type { Plan, PlanModule, Room } from '../../types';
 import type { PlanListEntry } from '../../types/viewer';
+import { $ } from './dom';
 
 /** DOM lookup; the ids are all defined in index.html, so the element is assumed to exist. */
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 /** Toggle-button state: highlighted when on, with a matching tooltip. */
 function setOn(el: HTMLElement, on: boolean, title: string) {
@@ -31,7 +31,7 @@ export function createHud(viewer: Viewer) {
   let actionButtons = new Map<string, HTMLButtonElement>();
 
   // ---- one-time bindings
-  $<HTMLSelectElement>('room').onchange = (e) => viewer.go(+(e.target as HTMLSelectElement).value);
+  $('room').onchange = (e) => viewer.go(+(e.target as HTMLSelectElement).value);
   $('air').onclick = () => viewer.toggleAerial();
   $('night').onclick = () => {
     st.night = !st.night;
@@ -57,7 +57,7 @@ export function createHud(viewer: Viewer) {
   };
   $('exposure').oninput = (e) => {
     viewer.renderer.toneMappingExposure = Number((e.target as HTMLInputElement).value) / 100;
-    $<HTMLOutputElement>('exposureValue').value = viewer.renderer.toneMappingExposure.toFixed(2).replace('.', ',');
+    $('exposureValue').value = viewer.renderer.toneMappingExposure.toFixed(2).replace('.', ',');
   };
   $('fov').oninput = (e) => {
     viewer.camera.fov = +(e.target as HTMLInputElement).value;
@@ -152,7 +152,7 @@ export function createHud(viewer: Viewer) {
     },
     /** Called every time a plan has been (re)built. */
     setPlan(plan: Plan, plug: PlanModule, planId: string) {
-      $<HTMLSelectElement>('plan').value = planId;
+      $('plan').value = planId;
       picker.refresh();
       hud.updateDeleteButton(planId);
       document.title = `${plan.title ?? plan.id} · Floorly`;
@@ -189,7 +189,7 @@ export function createHud(viewer: Viewer) {
       }
     },
     setRoomText(room: Room) {
-      $<HTMLSelectElement>('room').value = String(room.id);
+      $('room').value = String(room.id);
       $('dimInfo').textContent = room.description || room.name;
     },
     updateEmptyButton(on: boolean) {
@@ -203,7 +203,7 @@ export function createHud(viewer: Viewer) {
       setOn($('night'), st.night, st.night ? 'Modo día' : 'Modo noche');
       if (!st.night) st.lampsOn = false;
       setOn($('lamps'), st.lampsOn, st.night ? (st.lampsOn ? 'Apagar luces' : 'Encender luces') : 'Las luces solo se encienden de noche');
-      $<HTMLButtonElement>('lamps').disabled = !st.night;
+      $('lamps').disabled = !st.night;
     },
     updateActions() {
       const { plan, plug } = viewer;
@@ -221,13 +221,13 @@ export function createHud(viewer: Viewer) {
       $('qualityStatus').textContent = text;
     },
     get quality() {
-      return $<HTMLSelectElement>('quality').value;
+      return $('quality').value;
     },
     get detail() {
-      return $<HTMLSelectElement>('detail').value;
+      return $('detail').value;
     },
     set detail(v: string) {
-      $<HTMLSelectElement>('detail').value = v;
+      $('detail').value = v;
     },
   };
   return hud;

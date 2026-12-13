@@ -8,7 +8,7 @@ import { setScenery, showScenery, setSceneryNight } from './scenery';
 import { setMirrors, syncMirrors, dirtyMirrors } from './mirrors';
 import { buildScene } from '../../engine/loader';
 import { optimizeStatic, cullDetail } from '../../engine/optimize';
-import { touchInput, touchLabels } from '../../engine/touch';
+import { touchInput, touchLabels } from './touch';
 import { allPlans, loadPlan, DEFAULT_PLAN } from '../../plans/index';
 import { deleteFicha } from '../../plans/ficha';
 import { PREFIX, store } from '../../plans/storage';
@@ -22,6 +22,7 @@ import { setWindowMarks, showWindowMarks } from './windowMarks';
 import type { Plan, PlanModule, RawPlan, Room } from '../../types';
 import type { LoadedPlan, ViewerState } from '../../types/viewer';
 import type { createLighting } from '../../engine/lighting';
+import { $ } from '../ui/dom';
 
 const clamp = T.MathUtils.clamp;
 const DETAIL_RADIUS = 7; // metres: small details farther than this are not drawn in first person
@@ -64,7 +65,7 @@ export class Viewer {
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 0.92;
     r.outputColorSpace = T.SRGBColorSpace;
-    document.getElementById('stage')!.prepend(r.domElement);
+    $('stage').prepend(r.domElement);
     this.camera = new T.PerspectiveCamera(65, 1, 0.045, 320);
     this.scene = scene;
     scene.background = new T.Color('#c7d7de');
@@ -72,15 +73,15 @@ export class Viewer {
     this.detailChoice = store.get(PREFIX + 'detail') ?? 'auto';
 
     this.hud = createHud(this);
-    this.minimap = createMinimap(document.getElementById('map') as HTMLCanvasElement, (x, y) => {
+    this.minimap = createMinimap($('map'), (x, y) => {
       const id = this.roomAt(x, y); // a tap on the enlarged map walks you to that room
       if (this.rooms.has(id)) this.go(id);
     });
-    this.labels = createRoomLabels(document.getElementById('roomLabels')!, this.camera);
+    this.labels = createRoomLabels($('roomLabels'), this.camera);
     attachInput(this);
     this.editor = lazyEditor(this);
     this.#watchContext();
-    new ResizeObserver(() => this.resize()).observe(document.getElementById('stage')!);
+    new ResizeObserver(() => this.resize()).observe($('stage'));
   }
 
   async start() {
@@ -287,7 +288,7 @@ export class Viewer {
   }
 
   resize() {
-    const stage = document.getElementById('stage')!;
+    const stage = $('stage');
     const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
     this.renderer.setSize(w, h, false);
     this.#post?.resize(w, h);

@@ -1,6 +1,106 @@
-// Small typed DOM helpers shared by the app modules.
+// Typed access to the elements of index.html. `$('room')` is a compile error if there is no #room in the page, and it
+// returns the right element type (HTMLSelectElement, HTMLCanvasElement…) without casts at the call site.
+// tests/dom.test.ts checks that this list and index.html stay in sync.
 
-/** `document.getElementById` for an element that is known to be in index.html; the caller states its type. */
-export function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  return document.getElementById(id) as T;
+export interface Elements {
+  air: HTMLButtonElement;
+  areaInfo: HTMLSpanElement;
+  areas: HTMLDListElement;
+  bottomBar: HTMLDivElement;
+  catalogPanel: HTMLElement;
+  compareClose: HTMLButtonElement;
+  compareDialog: HTMLDialogElement;
+  compareNote: HTMLParagraphElement;
+  compareTable: HTMLDivElement;
+  contextActions: HTMLDivElement;
+  delConfirm: HTMLDivElement;
+  delNo: HTMLButtonElement;
+  delPlan: HTMLButtonElement;
+  delText: HTMLSpanElement;
+  delYes: HTMLButtonElement;
+  detail: HTMLSelectElement;
+  dimInfo: HTMLSpanElement;
+  edit: HTMLButtonElement;
+  editAdd: HTMLButtonElement;
+  editBearing: HTMLButtonElement;
+  editDemolish: HTMLButtonElement;
+  editExit: HTMLButtonElement;
+  editExport: HTMLButtonElement;
+  editFurnish: HTMLButtonElement;
+  editInfo: HTMLSpanElement;
+  editPanel: HTMLDivElement;
+  editRemove: HTMLButtonElement;
+  editReset: HTMLButtonElement;
+  editRotate: HTMLButtonElement;
+  editUndo: HTMLButtonElement;
+  empty: HTMLButtonElement;
+  exposure: HTMLInputElement;
+  exposureValue: HTMLOutputElement;
+  fallback: HTMLDivElement;
+  ficha: HTMLDetailsElement;
+  fichaBody: HTMLDivElement;
+  fichaCompare: HTMLButtonElement;
+  fichaDerived: HTMLParagraphElement;
+  fichaSum: HTMLElement;
+  fichaTitle: HTMLSpanElement;
+  fov: HTMLInputElement;
+  furnish3d: HTMLButtonElement;
+  grabHint: HTMLDivElement;
+  hint: HTMLDivElement;
+  lamps: HTMLButtonElement;
+  lookJoy: HTMLDivElement;
+  lookLabel: HTMLSpanElement;
+  map: HTMLCanvasElement;
+  moreBtn: HTMLButtonElement;
+  moveJoy: HTMLDivElement;
+  moveLabel: HTMLSpanElement;
+  newPlanDialog: HTMLDialogElement;
+  newPlanForm: HTMLFormElement;
+  night: HTMLButtonElement;
+  npCancel: HTMLButtonElement;
+  npCreate: HTMLButtonElement;
+  npD: HTMLInputElement;
+  npError: HTMLParagraphElement;
+  npFile: HTMLInputElement;
+  npImage: HTMLButtonElement;
+  npImageFile: HTMLInputElement;
+  npImport: HTMLButtonElement;
+  npName: HTMLInputElement;
+  npRestore: HTMLButtonElement;
+  npW: HTMLInputElement;
+  plan: HTMLSelectElement;
+  planBtn: HTMLButtonElement;
+  planInfo: HTMLDivElement;
+  planInfoLines: HTMLParagraphElement;
+  planInfoTitle: HTMLElement;
+  planMenu: HTMLDivElement;
+  quality: HTMLSelectElement;
+  qualityStatus: HTMLElement;
+  restorePlan: HTMLButtonElement;
+  room: HTMLSelectElement;
+  roomLabels: HTMLDivElement;
+  settings: HTMLElement;
+  settingsBtn: HTMLButtonElement;
+  stage: HTMLDivElement;
+  subtitle: HTMLParagraphElement;
+  toggleMap: HTMLButtonElement;
+  topbar: HTMLElement;
+  touchControls: HTMLDivElement;
+  traceCal: HTMLDivElement;
+  traceCancel: HTMLButtonElement;
+  traceClear: HTMLButtonElement;
+  traceDist: HTMLInputElement;
+  traceError: HTMLParagraphElement;
+  traceForm: HTMLFormElement;
+  traceGo: HTMLButtonElement;
+  traceHint: HTMLParagraphElement;
+  traceMarks: SVGSVGElement;
+  tracePreview: HTMLImageElement;
+  traceStage: HTMLDivElement;
+  traceW: HTMLInputElement;
+  traceWLabel: HTMLLabelElement;
+}
+
+export function $<K extends keyof Elements>(id: K): Elements[K] {
+  return document.getElementById(id) as Elements[K];
 }

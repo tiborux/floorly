@@ -6,8 +6,8 @@ import { buildPlacedGroup } from '../../engine/catalogPieces';
 import type { CatalogItem, Placed, RawPlan } from '../../types';
 import type { PlacedPiece, PlacementIssue } from '../../types/editor';
 import type { Viewer } from '../viewer/viewer';
-import { byId } from '../ui/dom';
 import { footprint, snapToWalls, quarter, sightLimit } from '../../furniture/index';
+import { $ } from '../ui/dom';
 
 const REACH = 3.5; // metres
 
@@ -50,7 +50,7 @@ interface Held extends PlacedPiece {
 export function createGrab(viewer: Viewer, ctx: GrabContext) {
   const { piece, unit, planNow, furnMark, issues: ISSUES } = ctx;
   const canvas = viewer.renderer.domElement;
-  const grabHint = byId('grabHint');
+  const grabHint = $('grabHint');
   const aimRay = new T.Raycaster();
   /** Where the mouse is over the canvas, in normalised device coordinates (the screen centre until it moves; touch has no pointer). */
   const pointer = new T.Vector2(0, 0);
@@ -136,7 +136,7 @@ export function createGrab(viewer: Viewer, ctx: GrabContext) {
     }
   }
 
-  const furnishBtn = byId('furnish3d');
+  const furnishBtn = $('furnish3d');
   let grabCursor = false;
   /** Called every frame: lights up / carries the furniture. */
   function tick() {

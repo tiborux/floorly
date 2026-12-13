@@ -1,11 +1,12 @@
 // Entry point: kept tiny so the page paints immediately; the 3D engine loads as a separate chunk.
 import './styles.css';
 import { initTooltips } from './app/ui/tooltip';
+import { $ } from './app/ui/dom';
 
 initTooltips();
 
 const showError = (message: string) => {
-  const f = document.getElementById('fallback')!;
+  const f = $('fallback');
   f.style.display = 'block';
   f.textContent = 'No se pudo iniciar el visor 3D: ' + message;
 };

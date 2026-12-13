@@ -1,5 +1,5 @@
 // Touch input: each stick owns a separate pointer, so both thumbs work simultaneously.
-const $ = (id: string) => document.getElementById(id)!;
+import { $ } from '../ui/dom';
 
 interface Stick {
   x: number;
@@ -9,7 +9,7 @@ interface Stick {
 export const touchInput: { move: Stick; look: Stick } = { move: { x: 0, y: 0 }, look: { x: 0, y: 0 } };
 const touchResets: (() => void)[] = [];
 
-function attachJoystick(id: string, state: Stick) {
+function attachJoystick(id: 'moveJoy' | 'lookJoy', state: Stick) {
   const el = $(id),
     knob = el.querySelector<HTMLElement>('.joy-knob')!;
   let pointer: number | null = null;

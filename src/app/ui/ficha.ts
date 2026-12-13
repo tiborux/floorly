@@ -1,9 +1,9 @@
 // The collapsible "Ficha del piso" card (data from the estate agent) and the table that compares the fichas of several dwellings.
 import type { Ficha } from '../../plans/ficha';
-import { byId } from './dom';
 import { allPlans } from '../../plans/index';
 import { PREFIX, store } from '../../plans/storage';
 import { FIELDS, GROUPS, compareRows, derived, loadFicha, saveFicha, summaryLine } from '../../plans/ficha';
+import { $ } from './dom';
 
 const OPEN_KEY = PREFIX + 'ficha-open';
 
@@ -18,11 +18,11 @@ type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 function build() {
   built = true;
-  const card = byId<HTMLDetailsElement>('ficha');
+  const card = $('ficha');
   card.open = store.get(OPEN_KEY) === 'on';
   card.addEventListener('toggle', () => store.set(OPEN_KEY, card.open ? 'on' : 'off'));
 
-  const body = byId('fichaBody');
+  const body = $('fichaBody');
   body.replaceChildren(...GROUPS.map((group) => {
     const section = document.createElement('details');
     section.className = 'fgroup';
@@ -61,16 +61,16 @@ function build() {
     return section;
   }));
 
-  const dialog = byId<HTMLDialogElement>('compareDialog');
-  byId('fichaCompare').onclick = openCompare;
-  byId('compareClose').onclick = () => dialog.close();
+  const dialog = $('compareDialog');
+  $('fichaCompare').onclick = openCompare;
+  $('compareClose').onclick = () => dialog.close();
   dialog.addEventListener('click', (e: MouseEvent) => { if (e.target === dialog) dialog.close(); });
 }
 
 /** Form → ficha (saved at once). */
 function read() {
   const next: Ficha = {};
-  for (const el of byId('fichaBody').querySelectorAll<FormControl>('[data-key]')) {
+  for (const el of $('fichaBody').querySelectorAll<FormControl>('[data-key]')) {
     const field = FIELDS.find((f) => f.key === el.dataset.key);
     if (!field) continue;
     const n = Number(el.value), bad = field.type === 'num' && el.value !== '' && !(isFinite(n) && n >= 0); // a price below zero would "win" the comparison
@@ -85,8 +85,8 @@ function read() {
 
 /** Ficha → form. */
 function fill() {
-  for (const el of byId('fichaBody').querySelectorAll<FormControl>('[data-key]')) el.value = String(ficha[el.dataset.key!] ?? '');
-  for (const g of byId('fichaBody').querySelectorAll<HTMLDetailsElement>('.fgroup')) {
+  for (const el of $('fichaBody').querySelectorAll<FormControl>('[data-key]')) el.value = String(ficha[el.dataset.key!] ?? '');
+  for (const g of $('fichaBody').querySelectorAll<HTMLDetailsElement>('.fgroup')) {
     const first = g.dataset.group === GROUPS[0];
     g.open = first || FIELDS.some((f) => f.group === g.dataset.group && ficha[f.key] != null);
   }
@@ -94,8 +94,8 @@ function fill() {
 
 /** Summary line, per-group counters and the computed values. */
 function renderMeta() {
-  byId('fichaSum').textContent = summaryLine(ficha);
-  for (const g of byId('fichaBody').querySelectorAll<HTMLDetailsElement>('.fgroup')) {
+  $('fichaSum').textContent = summaryLine(ficha);
+  for (const g of $('fichaBody').querySelectorAll<HTMLDetailsElement>('.fgroup')) {
     const fields = FIELDS.filter((f) => f.group === g.dataset.group);
     const n = fields.filter((f) => ficha[f.key] != null).length;
     g.querySelector('em')!.textContent = n ? `${n}/${fields.length}` : '';
@@ -103,7 +103,7 @@ function renderMeta() {
   const d = derived(ficha), chips: [string, string][] = [];
   if (d.perM2 != null) chips.push([`${eur.format(d.perM2)} €/m²`, 'precio por m²']);
   if (d.monthly != null) chips.push([`${eur.format(d.monthly)} €/mes`, 'comunidad + IBI']);
-  const derivedHost = byId('fichaDerived');
+  const derivedHost = $('fichaDerived');
   derivedHost.replaceChildren(...chips.map(([value, label]) => {
     const span = document.createElement('span'), b = document.createElement('b');
     b.textContent = value;
@@ -125,8 +125,8 @@ export function refreshFicha(id: string): void {
 function openCompare() {
   const plans = allPlans().map((p) => ({ id: p.id, title: p.title, ficha: loadFicha(p.id) })).filter((p) => Object.keys(p.ficha).length);
   const rows = compareRows(plans.map((p) => p.ficha));
-  const host = byId('compareTable');
-  const note = byId('compareNote');
+  const host = $('compareTable');
+  const note = $('compareNote');
   note.hidden = plans.length >= 2;
   if (!plans.length) {
     host.replaceChildren();
@@ -169,5 +169,5 @@ function openCompare() {
     }
     host.replaceChildren(table);
   }
-  byId<HTMLDialogElement>('compareDialog').showModal();
+  $('compareDialog').showModal();
 }
