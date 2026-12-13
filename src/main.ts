@@ -1,5 +1,5 @@
 // Entry point: kept tiny so the page paints immediately; the 3D engine loads as a separate chunk.
-import './styles.css';
+import './styles/main.css';
 import { initTooltips } from './app/ui/tooltip';
 import { $ } from './app/ui/dom';
 

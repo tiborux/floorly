@@ -1,0 +1,11 @@
+/* Room labels of the aerial view. */
+/* ---- room labels (aerial view) ---- */
+#roomLabels { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.room-label {
+  position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; padding: 4px 9px; border-radius: 10px; white-space: nowrap;
+  background: rgba(22, 22, 26, 0.62); color: var(--fg); border: 1px solid var(--border); line-height: 1.25; text-align: center;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.room-label b { font-size: 11px; font-weight: 600; opacity: 0.85; }
+.room-label .area { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.room-label i { font-size: 10.5px; font-style: normal; color: var(--fg-dim); font-variant-numeric: tabular-nums; }

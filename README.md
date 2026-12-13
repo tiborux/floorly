@@ -21,7 +21,7 @@ npm run build      # genera dist/
 ## Estructura
 
 ```
-index.html, src/styles.css
+index.html, src/styles/        hoja de estilos por áreas (main.css las importa en orden)
 src/main.ts              arranque
 src/app/viewer/          el visor: cámara y bucle (viewer), entrada, postproceso, escenario exterior
 src/app/editor/          editor de muros y mobiliario, agarre en primera persona, catálogo

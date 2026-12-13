@@ -1,0 +1,11 @@
+/* The stylesheet, split by area. The order matters: later files override earlier ones. */
+@import './base.css';
+@import './topbar.css';
+@import './overlays.css';
+@import './labels.css';
+@import './editor.css';
+@import './dialogs.css';
+@import './ficha.css';
+@import './picker.css';
+@import './tooltips.css';
+@import './phones.css';

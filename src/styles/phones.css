@@ -1,0 +1,54 @@
+/* Small screens and touch: fewer things on screen, the rest behind a button. Loaded last so it wins. */
+/* ---- phones: fewer things on screen, the rest behind a button ---- */
+#ficha .ficha-ic { display: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; align-self: center; }
+@media (max-width: 700px) {
+  /* top bar: the brand shrinks to its eyes and the dwelling button gets the room */
+  .brand > span { display: none; }
+  .brand { padding: 0 14px; }
+  .brand .eyes { height: 1.05em; }
+  .select-pill:not(.with-icon) { flex: 1.5 1 0; }
+  .plan-btn .plan-thumb, .plan-btn .chev { display: none; }
+  .plan-btn { padding: 0 6px 0 16px; }
+  /* bottom: the room/area pill goes (the room is already in the top bar); the ficha is one round-ish button that opens upwards */
+  #planInfo { display: none; }
+  #bottomBar { max-width: calc(100vw - 168px); }
+  #ficha { z-index: 5; }
+  #ficha .ficha-ic { display: block; }
+  #ficha:not([open]) { border-radius: 22px; }
+  #ficha:not([open]) > summary { padding: 11px 14px; gap: 8px; }
+  #ficha:not([open]) #fichaTitle { display: none; }
+  #ficha:not([open]) > summary::after { display: none; }
+  #ficha:not([open]) #fichaSum:empty::before { content: 'Ficha'; color: var(--fg); font-weight: 600; }
+  #ficha[open] { width: min(330px, calc(100vw - 24px)); }
+}
+/* the open sheet sits between the sticks: hide them while it is open so they do not eat the taps */
+body.touch-mode:has(#ficha[open]) #touchControls { display: none; }
+
+
+/* ---- phones: less on screen ---- */
+#editPanel [hidden] { display: none; }
+#moreBtn { display: none; }
+.room-label.open { z-index: 5; outline: 1.5px solid var(--accent); }
+.plan-act { display: none; justify-content: center; color: var(--fg-dim); font-size: 13px; }
+body.touch-mode .room-label i { display: none; }
+body.touch-mode .room-label.open i { display: block; }
+body.touch-mode #roomLabels.editing .room-label .entry-btn { display: none; }
+body.touch-mode #roomLabels.editing .room-label.open .entry-btn { display: block; }
+body.touch-mode.is-aerial #map { display: none !important; }
+body.touch-mode.is-aerial #touchControls, body.touch-mode.is-aerial #contextActions { display: none; } /* the furniture actions would cover the plan; they show up when walking */
+@media (max-width: 700px) {
+  /* the whole toolbar folds into one button; tapping it spreads the bar out */
+  #moreBtn { display: grid; }
+  .toolbar { width: auto; margin-left: auto; }
+  .toolbar:not(.expanded) > button:not(#moreBtn) { display: none; }
+  .toolbar.expanded { width: 100%; margin-left: 0; justify-content: space-between; }
+  #restorePlan, #delPlan { display: none !important; }
+  .plan-act { display: flex; }
+}
+
+@media (max-width: 700px) {
+  .select-pill select { padding-right: 26px; background-position: right 6px center; }
+  .select-pill.with-icon { flex: 0 1 auto; max-width: 38%; } /* the room takes what it needs, the plan's name gets the rest */
+  .plan-btn .plan-thumb { display: none; } /* the name matters more than the little plan on a narrow bar */
+  .select-pill:not(.with-icon) { flex: 1 1 0; }
+}

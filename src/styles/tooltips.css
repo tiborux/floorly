@@ -1,0 +1,11 @@
+/* Tooltips (src/app/ui/tooltip.ts). */
+/* ---- tooltips (src/app/ui/tooltip.ts) ---- */
+#tooltip {
+  position: fixed; inset: auto; margin: 0; overflow: visible; z-index: 60; pointer-events: none; max-width: 260px; width: max-content; padding: 5px 10px; border-radius: 8px;
+  font-size: 12px; line-height: 1.35; color: var(--fg); background: rgba(14, 14, 17, 0.94); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+#tooltip:not(:popover-open) { display: none; }
+#tooltip[hidden] { display: none; }
+
+body.touch-mode #furnish3d { display: none; }
+#furnish3d[hidden] { display: none; }
