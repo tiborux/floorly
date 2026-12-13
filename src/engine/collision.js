@@ -1,13 +1,13 @@
 // @ts-check
 // Walkability: outline polygon, wall capsules, furniture boxes and plan-specific extra blockers.
-import { ctx, walls, obs } from './ctx.js';
-import { pointInPolygon } from './plan.js';
+import { ctx, walls, obs } from './ctx';
+import { pointInPolygon } from './plan';
 
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));
 
 // Margins were tuned in the original 1.9 cm units; `u` converts them to the plan's own unit.
 /**
- * @param {import('./types.js').Plan} plan
+ * @param {import('../types').Plan} plan
  * @param {(x: number, y: number) => boolean} [extraBlocked]
  */
 export function makePass(plan, extraBlocked = () => false) {

@@ -1,7 +1,7 @@
 // @ts-check
 // Plans created or imported by the user. They are kept through the storage layer (localStorage for now), next to the ones shipped in src/plans/.
 
-import { PREFIX, store } from './storage.js';
+import { PREFIX, store } from './storage';
 
 const KEY = PREFIX + 'planes-propios';
 /** Value of the "new plan" entry of the plan selector. */

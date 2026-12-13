@@ -1,7 +1,7 @@
 // @ts-check
 // Top-down minimap. Redraws only when the player moved/turned or the scene changed.
-import { ctx, walls, obs } from '../engine/ctx.js';
-import { roomMetrics } from '../engine/plan.js';
+import { ctx, walls, obs } from '../engine/ctx';
+import { roomMetrics } from '../engine/plan';
 
 const W = 180, H = 200; // logical size of the drawing; the canvas gets more pixels when it is shown bigger
 
@@ -11,7 +11,7 @@ const W = 180, H = 200; // logical size of the drawing; the canvas gets more pix
  */
 export function createMinimap(canvas, onTap) {
   const mc = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
-  /** @type {import('../engine/types.js').Plan} */ let plan;
+  /** @type {import('../types').Plan} */ let plan;
   let k = 1, u = 1, ox = 6, oy = 6;
   let dirty = true, last = '';
   const phone = () => document.body.classList.contains('touch-mode');
@@ -34,7 +34,7 @@ export function createMinimap(canvas, onTap) {
 
   return {
     canvas,
-    /** @param {import('../engine/types.js').Plan} p */
+    /** @param {import('../types').Plan} p */
     setPlan(p) {
       plan = p;
       const b = p.bounds;

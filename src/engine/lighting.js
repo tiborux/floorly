@@ -1,12 +1,12 @@
 // @ts-check
 // Daylight (hemisphere + sun + window spots) and artificial lamps, driven by plan.lighting.
 import * as T from 'three';
-import { scene, P, S } from './ctx.js';
-import { glow } from './materials.js';
-import { pointInPolygon } from './plan.js';
+import { scene, P, S } from './ctx';
+import { glow } from './materials';
+import { pointInPolygon } from './plan';
 
 /** Fallback lighting for plans that do not define their own: a spot per window and a lamp per room. */
-/** @param {import('./types.js').Plan} plan */
+/** @param {import('../types').Plan} plan */
 function autoLighting(plan) {
   /** @type {any[]} */
   const windows = [], lamps = [];
@@ -28,7 +28,7 @@ function autoLighting(plan) {
   return { windows, lamps };
 }
 
-/** @param {import('./types.js').Plan} plan */
+/** @param {import('../types').Plan} plan */
 export function createLighting(plan) {
   const cfg = plan.lighting ?? {};
   /** @type {{windows?: any[], lamps?: any[]}} */

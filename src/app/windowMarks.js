@@ -1,7 +1,7 @@
 // @ts-check
 // Aerial-view markers: blue bars on top of every window, orange ones on load-bearing walls.
 import * as T from 'three';
-import { scene, S } from '../engine/ctx.js';
+import { scene, S } from '../engine/ctx';
 
 const material = new T.MeshBasicMaterial({ color: 0x2f9bff, transparent: true, opacity: 0.95, depthTest: false });
 const bearingMaterial = new T.MeshBasicMaterial({ color: 0xff7a2f, transparent: true, opacity: 0.9, depthTest: false });
@@ -9,7 +9,7 @@ const bearingMaterial = new T.MeshBasicMaterial({ color: 0xff7a2f, transparent: 
 let group = null;
 
 /** Rebuilds the markers for a plan (call after every scene build) */
-export function setWindowMarks(/** @type {import('../engine/types.js').Plan} */ plan, /** @type {boolean} */ visible) {
+export function setWindowMarks(/** @type {import('../types').Plan} */ plan, /** @type {boolean} */ visible) {
   if (group) {
     scene.remove(group);
     group.children.forEach((m) => /** @type {T.Mesh} */ (m).geometry.dispose());

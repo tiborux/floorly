@@ -1,6 +1,6 @@
 // @ts-check
 // Side panel listing the furniture catalog: search box, category chips and a card per piece.
-import { CATALOG, CATALOG_NOTE, CATEGORIES } from '../furniture/index.js';
+import { CATALOG, CATALOG_NOTE, CATEGORIES } from '../furniture/index';
 
 const el = (/** @type {string} */ tag, /** @type {Record<string, string>} */ props = {}, /** @type {(Node | string)[]} */ kids = []) => {
   const n = document.createElement(tag);
@@ -11,7 +11,7 @@ const el = (/** @type {string} */ tag, /** @type {Record<string, string>} */ pro
 
 /**
  * @param {HTMLElement} root  the (hidden) panel element
- * @param {(def: import('../furniture/index.js').CatalogItem) => void} onPick
+ * @param {(def: import('../furniture/index').CatalogItem) => void} onPick
  */
 export function createCatalogPanel(root, onPick) {
   let cat = '', query = '';

@@ -1,9 +1,9 @@
 // Builds floor, ceilings, walls, doors and windows from the plan.
 import * as T from 'three';
-import { ctx, architecture, upper, furniture, walls as collisionWalls, S, H } from './ctx.js';
-import { box, line } from './primitives.js';
-import { pointInPolygon } from './plan.js';
-import { mat, woodtex, white, beige, oak, ceramic, glass, metal } from './materials.js';
+import { ctx, architecture, upper, furniture, walls as collisionWalls, S, H } from './ctx';
+import { box, line } from './primitives';
+import { pointInPolygon } from './plan';
+import { mat, woodtex, white, beige, oak, ceramic, glass, metal } from './materials';
 
 function wall(x, y, X, Y, t = 8) {
   ctx.group = architecture; line(x, y, X, Y, 0, 0.2, white, t);

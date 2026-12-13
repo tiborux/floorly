@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { AdaptiveResolution } from '../src/app/resolution.js';
+import { AdaptiveResolution } from '../src/app/resolution';
 
 /** Feeds frames of `ms` each for `seconds`, returning every ratio change as [time, ratio]. */
 function run(res, from, seconds, ms) {

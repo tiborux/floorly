@@ -1,6 +1,6 @@
 // PBR material library. Textures live in public/textures as {name}-{color|bump|rough}.webp.
 import * as T from 'three';
-import { scene, sharedMaterials } from './ctx.js';
+import { scene, sharedMaterials } from './ctx';
 
 const NAMES = ['wood', 'veneer', 'cloth', 'stone', 'leather', 'metal', 'paint'];
 const KINDS = ['color', 'bump', 'rough'];

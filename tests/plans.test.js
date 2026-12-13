@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { initMaterialsHeadless } from '../src/engine/materials.js';
-import { buildScene } from '../src/engine/loader.js';
-import { plans, loadPlan } from '../src/plans/index.js';
-import { fingerprint } from './helpers.js';
+import { initMaterialsHeadless } from '../src/engine/materials';
+import { buildScene } from '../src/engine/loader';
+import { plans, loadPlan } from '../src/plans/index';
+import { fingerprint } from './helpers';
 
 beforeAll(() => initMaterialsHeadless());
 
@@ -35,7 +35,7 @@ describe('plans build to a stable scene', () => {
 
 describe('static optimisation', () => {
   it('merges meshes without changing what is drawn', async () => {
-    const { optimizeStatic } = await import('../src/engine/optimize.js');
+    const { optimizeStatic } = await import('../src/engine/optimize');
     buildScene(await loadPlan('puerto-tarna-11'));
     const before = fingerprint();
     const stats = optimizeStatic();
@@ -94,7 +94,7 @@ describe('plan edits', () => {
   };
 
   it('moving a partition keeps its ends attached to the outer walls and updates the room polygons', async () => {
-    const { moveWall } = await import('../src/engine/edit.js');
+    const { moveWall } = await import('../src/engine/edit');
     const out = moveWall(base, 4, 50); // the left normal of a downward wall points to -x
     expect(out.walls[4].from).toEqual([150, 0]);
     expect(out.walls[4].to).toEqual([150, 300]);
@@ -106,7 +106,7 @@ describe('plan edits', () => {
   });
 
   it('stretches a wall that ends on the moved one and keeps its openings in place', async () => {
-    const { moveWall } = await import('../src/engine/edit.js');
+    const { moveWall } = await import('../src/engine/edit');
     const plan = structuredClone(base);
     plan.walls.push({ from: [200, 150], to: [400, 150], thickness: 10, openings: [{ type: 'door', at: 120, width: 60 }] });
     const out = moveWall(plan, 4, 40); // partition goes to x = 160
@@ -116,7 +116,7 @@ describe('plan edits', () => {
   });
 
   it('deleting a wall removes it and its openings', async () => {
-    const { deleteWall } = await import('../src/engine/edit.js');
+    const { deleteWall } = await import('../src/engine/edit');
     expect(deleteWall(base, 4).walls).toHaveLength(4);
   });
 });
@@ -124,7 +124,7 @@ describe('plan edits', () => {
 describe('adding walls', () => {
   const plan = { walls: [{ from: [0, 0], to: [400, 0], thickness: 10 }, { from: [400, 0], to: [400, 300], thickness: 10 }] };
   it('snaps to existing corners, wall lines and a grid, locking the axis while drawing', async () => {
-    const { snapPoint, addWall } = await import('../src/engine/edit.js');
+    const { snapPoint, addWall } = await import('../src/engine/edit');
     expect(snapPoint(plan, [397, 4], { grid: 5, reach: 12 })).toEqual([400, 0]); // corner
     expect(snapPoint(plan, [203, 6], { grid: 5, reach: 12 })).toEqual([205, 0]); // on the wall line, on the grid
     expect(snapPoint(plan, [120, 163], { grid: 5, reach: 12 })).toEqual([120, 165]); // free space: grid
@@ -138,7 +138,7 @@ describe('adding walls', () => {
 
 describe('covered openings', () => {
   it('a new wall across a door removes that door, one beside it does not', async () => {
-    const { addWall } = await import('../src/engine/edit.js');
+    const { addWall } = await import('../src/engine/edit');
     const plan = { walls: [{ from: [0, 0], to: [400, 0], thickness: 10, openings: [{ type: 'door', at: 100, width: 80 }] }] };
     expect(addWall(plan, [140, -100], [140, 100], 10).walls[0].openings).toHaveLength(0);
     expect(addWall(plan, [300, -100], [300, 100], 10).walls[0].openings).toHaveLength(1);
@@ -147,7 +147,7 @@ describe('covered openings', () => {
 
 describe('snapping to door edges', () => {
   it('lets a new wall start at the edge of a door so the opening can be closed', async () => {
-    const { snapPoint, addWall } = await import('../src/engine/edit.js');
+    const { snapPoint, addWall } = await import('../src/engine/edit');
     const plan = { walls: [{ from: [0, 0], to: [400, 0], thickness: 10, openings: [{ type: 'door', at: 100, width: 80 }] }] };
     expect(snapPoint(plan, [103, 6], { grid: 5, reach: 12 })).toEqual([100, 0]);
     expect(snapPoint(plan, [177, 4], { grid: 5, reach: 12 })).toEqual([180, 0]);

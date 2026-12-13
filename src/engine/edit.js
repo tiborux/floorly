@@ -5,8 +5,8 @@
 const TOL = 0.6; // plan units: points closer than this are "the same point"
 
 /** @typedef {[number, number]} Pt */
-/** @typedef {import('./types.js').Wall} Wall */
-/** @typedef {import('./types.js').Opening} Opening */
+/** @typedef {import('../types').Wall} Wall */
+/** @typedef {import('../types').Opening} Opening */
 /** @typedef {{walls: any[], outline: any[], rooms?: any[], roomZones?: any[], startRoom?: number, defaultRoom?: number, [key: string]: any}} RawPlan  plan JSON as edited live (loosely shaped) */
 
 const sub = (/** @type {Pt} */ a, /** @type {Pt} */ b) => /** @type {Pt} */ ([a[0] - b[0], a[1] - b[1]]);

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { wallFaces, syncRooms, deleteWall, isExterior } from '../src/engine/edit.js';
+import { wallFaces, syncRooms, deleteWall, isExterior } from '../src/engine/edit';
 
 const real = JSON.parse(readFileSync(resolve(process.cwd(), 'src/plans/puerto-tarna-11-real/plan.json'), 'utf8'));
 
@@ -25,7 +25,7 @@ describe('rooms follow walls', () => {
   });
 
   it('a wall that splits a room creates a new room', async () => {
-    const { addWall } = await import('../src/engine/edit.js');
+    const { addWall } = await import('../src/engine/edit');
     const out = addWall(real, [350, 242], [350, 524.1], 11); // across Dormitorio 1
     expect(out.rooms).toHaveLength(real.rooms.length + 1);
     expect(out.rooms.some((r) => /^Estancia \d+$/.test(r.name))).toBe(true);
@@ -33,7 +33,7 @@ describe('rooms follow walls', () => {
   });
 
   it('a loose wall that closes nothing changes no rooms', async () => {
-    const { addWall } = await import('../src/engine/edit.js');
+    const { addWall } = await import('../src/engine/edit');
     const out = addWall(real, [300, 300], [300, 400], 11);
     expect(out.rooms).toHaveLength(real.rooms.length);
   });
@@ -46,7 +46,7 @@ describe('rooms follow walls', () => {
   });
 
   it('splitWalls cuts long walls into sections without changing the geometry or the rooms', async () => {
-    const { splitWalls } = await import('../src/engine/edit.js');
+    const { splitWalls } = await import('../src/engine/edit');
     const cut = splitWalls(real);
     expect(cut.walls.length).toBeGreaterThan(real.walls.length);
     const total = (p) => p.walls.reduce((s, w) => s + Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]), 0);
@@ -62,7 +62,7 @@ describe('rooms follow walls', () => {
 
 describe('new plans', () => {
   it('a blank plan validates against the schema and builds a closed room', async () => {
-    const { blankPlan, checkPlan } = await import('../src/plans/custom.js');
+    const { blankPlan, checkPlan } = await import('../src/plans/custom');
     const raw = blankPlan({ id: 'custom-x', title: 'X', width: 800, depth: 600 });
     expect(checkPlan(raw)).toBeNull();
     expect(wallFaces(raw, 2)).toHaveLength(1);
@@ -73,7 +73,7 @@ describe('new plans', () => {
   });
 
   it('ids are unique and slugged', async () => {
-    const { freshId, checkPlan } = await import('../src/plans/custom.js');
+    const { freshId, checkPlan } = await import('../src/plans/custom');
     expect(freshId('Mi Casa Nueva!', [])).toBe('custom-mi-casa-nueva');
     expect(freshId('Mi casa', ['custom-mi-casa'])).toBe('custom-mi-casa-2');
     expect(checkPlan({})).toMatch(/contorno/);
@@ -83,7 +83,7 @@ describe('new plans', () => {
 describe('entry room', () => {
   const rooms = (...names) => names.map((name, id) => ({ id, name }));
   it('finds the entrance by its name', async () => {
-    const { entryRoom } = await import('../src/engine/plan.js');
+    const { entryRoom } = await import('../src/engine/plan');
     expect(entryRoom(rooms('Salón', 'Recibidor', 'Baño'))?.id).toBe(1);
     expect(entryRoom(rooms('Cocina', 'Entrada principal'))?.id).toBe(1);
     expect(entryRoom(rooms('Salón', 'Hall'))?.id).toBe(1);

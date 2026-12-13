@@ -2,9 +2,9 @@
 // First person: look at a catalog piece, F (or a click) picks it up, it follows the pointer (R turns it), F puts it down.
 // The editor owns the plan and its history; this module only reads the plan and asks the editor to commit changes.
 import * as T from 'three';
-import { scene } from '../engine/ctx.js';
-import { buildPlacedGroup } from '../engine/placed.js';
-import { footprint, snapToWalls, quarter, sightLimit } from '../furniture/index.js';
+import { scene } from '../engine/ctx';
+import { buildPlacedGroup } from '../engine/placed';
+import { footprint, snapToWalls, quarter, sightLimit } from '../furniture/index';
 
 const REACH = 3.5; // metres
 
@@ -25,7 +25,7 @@ const REACH = 3.5; // metres
  * @property {Record<string, string>} issues           placement problem → message
  */
 
-/** @param {import('./viewer.js').Viewer} viewer @param {GrabContext} ctx */
+/** @param {import('./viewer').Viewer} viewer @param {GrabContext} ctx */
 export function createGrab(viewer, ctx) {
   const { piece, unit, planNow, furnMark, issues: ISSUES } = ctx;
   const canvas = viewer.renderer.domElement;
@@ -168,7 +168,7 @@ export function createGrab(viewer, ctx) {
   }
 
   /** A piece from the catalog goes into the hand, ready to be put down where the pointer points. */
-  function carryNew(/** @type {import('../furniture/index.js').CatalogItem} */ def) {
+  function carryNew(/** @type {import('../furniture/index').CatalogItem} */ def) {
     if (!walking() || held) return;
     const [x, y] = floorPoint();
     const it = { type: 'catalog', item: def.id, x, y, rot: 0 };

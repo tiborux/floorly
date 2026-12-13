@@ -1,8 +1,8 @@
 // @ts-check
 // Room labels for the aerial view: name, area and interior cotas, projected from the room centres every frame.
 import * as T from 'three';
-import { P } from '../engine/ctx.js';
-import { roomMetrics } from '../engine/plan.js';
+import { P } from '../engine/ctx';
+import { roomMetrics } from '../engine/plan';
 
 /** @param {number} n @param {number} [d] */
 const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
@@ -61,7 +61,7 @@ export function createRoomLabels(container, camera) {
     /** Hides the name tags while furniture is being placed (they cover the plan and swallow clicks). */
     /** @param {boolean} on */
     setFurnishing(on) { container.classList.toggle('furnishing', on); },
-    /** @param {import('../engine/types.js').Plan} plan */
+    /** @param {import('../types').Plan} plan */
     setPlan(plan) {
       container.replaceChildren();
       items = [];

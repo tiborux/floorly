@@ -1,13 +1,13 @@
 // @ts-check
 // "Nuevo plano…" dialog: generates a blank rectangular dwelling from its size, or imports an exported plan.json.
-import { allPlans } from '../plans/index.js';
-import { traceImage } from '../engine/trace.js';
-import { blankPlan, checkPlan, freshId, hiddenPlans, restoreHiddenPlans } from '../plans/custom.js';
+import { allPlans } from '../plans/index';
+import { traceImage } from '../engine/trace';
+import { blankPlan, checkPlan, freshId, hiddenPlans, restoreHiddenPlans } from '../plans/custom';
 
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
 let wired = false;
 
-/** @param {import('./viewer.js').Viewer} viewer */
+/** @param {import('./viewer').Viewer} viewer */
 export function openNewPlanDialog(viewer) {
   const dlg = /** @type {HTMLDialogElement} */ ($('newPlanDialog'));
   if (!wired) {

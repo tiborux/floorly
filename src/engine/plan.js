@@ -4,9 +4,9 @@
 const EPS = 1e-4;
 
 /** Splits every wall at its openings into plain wall pieces, doors and windows (all in plan units). */
-/** @param {import('./types.js').Wall[]} walls */
+/** @param {import('../types').Wall[]} walls */
 export function resolveSegments(walls) {
-  /** @type {import('./types.js').Segment[]} */
+  /** @type {import('../types').Segment[]} */
   const out = [];
   for (const w of walls) {
     const [x, y] = w.from, [X, Y] = w.to;
@@ -14,9 +14,9 @@ export function resolveSegments(walls) {
     const ux = (X - x) / L, uy = (Y - y) / L;
     const at = (/** @type {number} */ o) => (Math.abs(o - L) < 1e-9 ? [X, Y] : [x + ux * o, y + uy * o]);
     let cursor = 0;
-    const piece = (/** @type {number} */ a, /** @type {number} */ b, /** @type {Partial<import('./types.js').Segment>} */ extra) => {
+    const piece = (/** @type {number} */ a, /** @type {number} */ b, /** @type {Partial<import('../types').Segment>} */ extra) => {
       const [x0, y0] = at(a), [x1, y1] = at(b);
-      out.push(/** @type {import('./types.js').Segment} */ ({ x: x0, y: y0, X: x1, Y: y1, ...extra }));
+      out.push(/** @type {import('../types').Segment} */ ({ x: x0, y: y0, X: x1, Y: y1, ...extra }));
     };
     for (const o of [...(w.openings ?? [])].sort((p, q) => p.at - q.at)) {
       if (o.at - cursor > EPS) piece(cursor, o.at, { type: 'wall', t: w.thickness, bearing: w.loadBearing });
@@ -56,7 +56,7 @@ export function bounds(points) {
 /**
  * Applies defaults and precomputes what the engine needs. Does not mutate the input.
  * @param {any} raw  parsed plan.json
- * @returns {import('./types.js').Plan}
+ * @returns {import('../types').Plan}
  */
 export function normalizePlan(raw) {
   const plan = structuredClone(raw);
@@ -85,8 +85,8 @@ const polyPerimeter = (poly) => poly.reduce((a, [x, y], i) => a + Math.hypot(pol
  * Interior size of a room with a polygon, in m / m²: `area` is the listed value when the room declares one,
  * `computedArea` always comes from the geometry (polygon minus half of the surrounding walls).
  * `size` = [width, depth] in m only for axis-aligned rectangles (an L-shaped room has no single pair of cotas).
- * @param {import('./types.js').Plan} plan
- * @param {import('./types.js').Room} room
+ * @param {import('../types').Plan} plan
+ * @param {import('../types').Room} room
  * @returns {{area: number, computedArea: number, size: [number, number]|null, center: [number, number]}|null}
  */
 export function roomMetrics(plan, room) {
@@ -113,7 +113,7 @@ export function roomMetrics(plan, room) {
  * Floor areas in m². `plan.areas` (from the listing) wins; otherwise they are computed from the geometry:
  * built = outline area including the outer half of the walls, usable = sum of the room interiors (needs a polygon per room).
  * `computed` tells which figures are estimates.
- * @param {import('./types.js').Plan} plan
+ * @param {import('../types').Plan} plan
  * @returns {{usable: number|null, built: number|null, computed: {usable: boolean, built: boolean}}}
  */
 export function planAreas(plan) {
@@ -129,7 +129,7 @@ export function planAreas(plan) {
 }
 
 /** Which room is the point (x, y) in? Explicit ordered `roomZones` win over room polygons. */
-/** @param {import('./types.js').Plan} plan */
+/** @param {import('../types').Plan} plan */
 export function makeRoomAt(plan) {
   const inRange = (/** @type {number} */ v, /** @type {[number|null, number|null]} */ [lo, hi]) => (lo == null || v >= lo) && (hi == null || v < hi);
   return (/** @type {number} */ x, /** @type {number} */ y) => {

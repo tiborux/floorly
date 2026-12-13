@@ -6,8 +6,8 @@
 // erosion; what is left are vertical and horizontal bars. Collinear bars are joined and the gaps between them become
 // doors or windows (a window has thin glass lines inside the gap, a door does not). The scale comes from the total
 // width the listing prints on the drawing. Rooms are then recomputed from the walls.
-import { syncRooms } from './edit.js';
-import { entryRoom } from './plan.js';
+import { syncRooms } from './edit';
+import { entryRoom } from './plan';
 
 /** @typedef {[number, number]} Pt */
 /** @typedef {{text: string, x0: number, y0: number, x1: number, y1: number}} Word */

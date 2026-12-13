@@ -2,7 +2,7 @@
 // What you see through the windows: a sky dome, the ground, neighbouring buildings (lit windows at night) and trees.
 // It lives outside the plan's own groups, so it never touches collisions, merged meshes or the plan regression tests.
 import * as T from 'three';
-import { scene, S } from '../engine/ctx.js';
+import { scene, S } from '../engine/ctx';
 
 const GROUND = -3.3; // metres below the floor of the flat
 const SKY = {
@@ -97,7 +97,7 @@ function skyDome() {
 }
 
 /** Rebuilds the surroundings around a plan (a no-op when the footprint did not change). */
-export function setScenery(/** @type {import('../engine/types.js').Plan} */ plan, /** @type {string | number} */ id, /** @type {boolean} */ visible, /** @type {boolean} */ night) {
+export function setScenery(/** @type {import('../types').Plan} */ plan, /** @type {string | number} */ id, /** @type {boolean} */ visible, /** @type {boolean} */ night) {
   const b = plan.bounds, k = `${id}|${b.minX}|${b.maxX}|${b.minY}|${b.maxY}|${S}`;
   if (group && k === key) {
     if (group.parent !== scene) scene.add(group); // clearScene() empties the scene on every rebuild

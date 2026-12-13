@@ -1,9 +1,9 @@
 // Reusable, parametric furniture. Each piece adds meshes to `ctx.group` and (when solid) pushes a collision box.
 // Coordinates: x, y in plan units, z / heights in metres.
 import * as T from 'three';
-import { ctx, S, H, P, obs, rnd, upper, furniture } from './ctx.js';
-import { mesh, box, soft, cylinder, line, tube, seam, pillow } from './primitives.js';
-import { mat, oak, black, metal, sage, beige, glow, fabric } from './materials.js';
+import { ctx, S, H, P, obs, rnd, upper, furniture } from './ctx';
+import { mesh, box, soft, cylinder, line, tube, seam, pillow } from './primitives';
+import { mat, oak, black, metal, sage, beige, glow, fabric } from './materials';
 
 export function cabinet(x, y, w, d, h, side = false) {
   box(x, y, w, d, 0, h, oak, true);

@@ -4,11 +4,11 @@
 //   { "type": "sofa", "x": 154, "y": 606, "w": 168, "d": 47 }
 //
 // Items are axis-aligned boxes in plan units (x, y = top-left corner). Heights and z are in metres.
-import { ctx, furniture, obs, S, setScale } from './ctx.js';
-import { box, soft, pillow } from './primitives.js';
-import { mat, oak, fabric, clothtex, metal } from './materials.js';
-import { buildPlaced } from './placed.js';
-import { cabinet, shelf, desk, chair, sofa, plant, pendant, bookcase, diningTable, daybed } from './catalog.js';
+import { ctx, furniture, obs, S, setScale } from './ctx';
+import { box, soft, pillow } from './primitives';
+import { mat, oak, fabric, clothtex, metal } from './materials';
+import { buildPlaced } from './placed';
+import { cabinet, shelf, desk, chair, sofa, plant, pendant, bookcase, diningTable, daybed } from './catalog';
 
 const color = (/** @type {any} */ it, /** @type {any} */ fallback) => (it.color ? mat(it.color, it.roughness ?? 0.8) : fallback);
 
@@ -64,7 +64,7 @@ export const builders = {
  * Catalog pieces keep small details (stands, keys, legs) in the original 1.9 cm units. For plans in other units
  * the item is built in legacy units and its collision boxes are converted back.
  */
-/** @param {any[]} items @param {import('./types.js').Plan} plan */
+/** @param {any[]} items @param {import('../types').Plan} plan */
 export function buildFurniture(items, plan) {
   const k = plan.unitCm / 1.9,
     S0 = S;

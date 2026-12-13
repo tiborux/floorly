@@ -2,7 +2,7 @@
 // Real mirrors: every mesh named "...mirror..." gets a planar reflection laid just in front of its room-facing side.
 // The original mesh stays underneath as a fallback (and for the plan's own geometry), so nothing in the plan changes.
 import * as T from 'three';
-import { scene } from '../engine/ctx.js';
+import { scene } from '../engine/ctx';
 
 /** @type {{ reflector: any, source: T.Mesh }[]} */
 let live = [];

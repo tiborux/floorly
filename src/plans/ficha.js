@@ -2,7 +2,7 @@
 // The "ficha" of a dwelling: the data an estate agent gives (price, gas, façade, garage, IBI, lift…), kept next to the plan
 // so several dwellings can be compared. It lives in the storage layer, keyed by plan id, and never touches the plan JSON.
 
-import { PREFIX, store } from './storage.js';
+import { PREFIX, store } from './storage';
 
 /**
  * @typedef {{

@@ -1,14 +1,14 @@
 // @ts-check
 // The collapsible "Ficha del piso" card (data from the estate agent) and the table that compares the fichas of several dwellings.
-import { allPlans } from '../plans/index.js';
-import { PREFIX, store } from '../plans/storage.js';
-import { FIELDS, GROUPS, compareRows, derived, loadFicha, saveFicha, summaryLine } from '../plans/ficha.js';
+import { allPlans } from '../plans/index';
+import { PREFIX, store } from '../plans/storage';
+import { FIELDS, GROUPS, compareRows, derived, loadFicha, saveFicha, summaryLine } from '../plans/ficha';
 
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
 const OPEN_KEY = PREFIX + 'ficha-open';
 
 /** @type {string} */ let planId = '';
-/** @type {import('../plans/ficha.js').Ficha} */ let ficha = {};
+/** @type {import('../plans/ficha').Ficha} */ let ficha = {};
 let built = false;
 
 const eur = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' });
@@ -65,7 +65,7 @@ function build() {
 
 /** Form → ficha (saved at once). */
 function read() {
-  /** @type {import('../plans/ficha.js').Ficha} */ const next = {};
+  /** @type {import('../plans/ficha').Ficha} */ const next = {};
   for (const el of $('fichaBody').querySelectorAll('[data-key]')) {
     const field = FIELDS.find((f) => f.key === el.dataset.key);
     if (!field) continue;

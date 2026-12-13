@@ -2,10 +2,10 @@
 // Draws catalog pieces (src/furniture) as simple volumes. Sizes come in centimetres; everything is converted to the
 // plan's own units, so this must run with the plan's real scale (unlike the legacy 1.9 cm builders in furnish.js).
 import * as T from 'three';
-import { ctx, obs, rnd } from './ctx.js';
-import { box, soft, cylinder } from './primitives.js';
-import { mat, metal, black, clothtex } from './materials.js';
-import { catalogItem, footprint, quarter } from '../furniture/index.js';
+import { ctx, obs, rnd } from './ctx';
+import { box, soft, cylinder } from './primitives';
+import { mat, metal, black, clothtex } from './materials';
+import { catalogItem, footprint, quarter } from '../furniture/index';
 
 const COS = [1, 0, -1, 0], SIN = [0, 1, 0, -1];
 

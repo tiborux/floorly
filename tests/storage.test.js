@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { migrateStorage, store, useBackend, resetBackend, exportAll, importAll, STORAGE_ERROR } from '../src/plans/storage.js';
+import { migrateStorage, store, useBackend, resetBackend, exportAll, importAll, STORAGE_ERROR } from '../src/plans/storage';
 
 describe('migrateStorage', () => {
   it('moves the old prefix to the new one without overwriting', () => {

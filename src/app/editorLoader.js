@@ -2,11 +2,11 @@
 // The editor (walls, catalog, first-person furniture grab) is only needed once someone edits or moves furniture, so its code
 // loads as a separate chunk after the viewer has painted. Until it arrives every call is a harmless no-op.
 
-/** @param {import('./viewer.js').Viewer} viewer */
+/** @param {import('./viewer').Viewer} viewer */
 export function lazyEditor(viewer) {
-  /** @type {ReturnType<typeof import('./editor.js').createEditor> | null} */ let real = null;
-  /** @type {Promise<ReturnType<typeof import('./editor.js').createEditor>> | null} */ let loading = null;
-  const load = () => (loading ??= import('./editor.js').then((m) => (real = m.createEditor(viewer))));
+  /** @type {ReturnType<typeof import('./editor').createEditor> | null} */ let real = null;
+  /** @type {Promise<ReturnType<typeof import('./editor').createEditor>> | null} */ let loading = null;
+  const load = () => (loading ??= import('./editor').then((m) => (real = m.createEditor(viewer))));
   return {
     get active() { return real?.active ?? false; },
     tick() { real?.tick(); },

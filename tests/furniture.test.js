@@ -2,11 +2,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as T from 'three';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { initMaterialsHeadless } from '../src/engine/materials.js';
-import { buildScene } from '../src/engine/loader.js';
-import { obs, furniture } from '../src/engine/ctx.js';
-import { isExterior } from '../src/engine/edit.js';
-import { CATALOG, catalogItem, footprint, placementIssue, snapToWalls, newPiece, sightLimit } from '../src/furniture/index.js';
+import { initMaterialsHeadless } from '../src/engine/materials';
+import { buildScene } from '../src/engine/loader';
+import { obs, furniture } from '../src/engine/ctx';
+import { isExterior } from '../src/engine/edit';
+import { CATALOG, catalogItem, footprint, placementIssue, snapToWalls, newPiece, sightLimit } from '../src/furniture/index';
 
 beforeAll(() => initMaterialsHeadless());
 

@@ -2,7 +2,7 @@
 // This is the legacy imperative part of the original single-file viewer: it is kept as-is so the
 // scene is identical, while walls, openings, rooms, lights and the action list now come from plan.json.
 import * as T from 'three';
-import { ctx, scene, architecture, upper, furniture, exterior, walls, obs, S, H, P, rnd } from '../../engine/ctx.js';
+import { ctx, scene, architecture, upper, furniture, exterior, walls, obs, S, H, P, rnd } from '../../engine/ctx';
 import {
   mesh,
   physicalUV,
@@ -17,7 +17,7 @@ import {
   contactShadow,
   pillow,
   textileDrape,
-} from '../../engine/primitives.js';
+} from '../../engine/primitives';
 import {
   mat,
   mapsByColor,
@@ -41,7 +41,7 @@ import {
   leathertex,
   metaltex,
   paintBump,
-} from '../../engine/materials.js';
+} from '../../engine/materials';
 import {
   cabinet,
   shelf,
@@ -53,7 +53,7 @@ import {
   bookcase,
   diningTable,
   daybed,
-} from '../../engine/catalog.js';
+} from '../../engine/catalog';
 
 /**
  * @param {{changed: () => void}} api  `changed()` must be called after a toggle changes collisions.

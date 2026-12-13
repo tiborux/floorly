@@ -7,7 +7,7 @@
 // `detail` meshes (books, keys, handles, grout lines...) can be hidden by distance, `major` ones never are.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { architecture, upper, furniture, exterior, sharedMaterials } from './ctx.js';
+import { architecture, upper, furniture, exterior, sharedMaterials } from './ctx';
 
 const CELL = 2.5; // metres
 const DETAIL_SIZE = 0.3; // metres: meshes smaller than this in every direction are "detail"

@@ -2,7 +2,7 @@
 // Keyboard, on-screen arrow pad, pointer look and wheel zoom. Mutates `viewer.st` / `viewer.keys`.
 import * as T from 'three';
 
-/** @param {import('./viewer.js').Viewer} viewer */
+/** @param {import('./viewer').Viewer} viewer */
 export function attachInput(viewer) {
   const { keys, st } = viewer;
 

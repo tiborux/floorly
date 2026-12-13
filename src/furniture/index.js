@@ -5,10 +5,10 @@
 // x, y = centre of its footprint in plan units, rot = clockwise quarter turns in degrees (0, 90, 180, 270).
 // Catalog sizes are centimetres (width × depth × height); at rot 0 the front of a piece faces +y (towards the bottom of the plan).
 import data from './catalog.json';
-import { resolveSegments } from '../engine/plan.js';
+import { resolveSegments } from '../engine/plan';
 
-/** @typedef {{id: string, brand: string, name: string, cat: string, w: number, d: number, h: number, kind: string, color: string, url: string, params?: Record<string, any>}} CatalogItem */
-/** @typedef {{type: 'catalog', item: string, x: number, y: number, rot?: number, color?: string}} Placed */
+/** @typedef {import('../types').CatalogItem} CatalogItem */
+/** @typedef {import('../types').Placed} Placed */
 
 /** @type {CatalogItem[]} */
 export const CATALOG = data.items;

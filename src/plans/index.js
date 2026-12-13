@@ -1,9 +1,9 @@
 // Plan registry. Every folder in src/plans/ with a plan.json is a selectable dwelling.
 // An optional furniture.js next to it adds hand-modelled furniture and interactive actions.
 // @ts-check
-/** @typedef {{build: (api: {changed: () => void}) => import('../engine/types.js').PlanModule}} PlanBuilder */
+/** @typedef {{build: (api: {changed: () => void}) => import('../types').PlanModule}} PlanBuilder */
 
-import { customPlans, getOverride, hiddenPlans } from './custom.js';
+import { customPlans, getOverride, hiddenPlans } from './custom';
 
 /** @type {Record<string, any>} */
 const jsons = import.meta.glob('./*/plan.json', { eager: true, import: 'default' });

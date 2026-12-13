@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { traceImage } from '../src/engine/trace.js';
+import { traceImage } from '../src/engine/trace';
 
 /** A synthetic drawing: 8 m wide house, 18 px walls, one partition with a door gap, a window gap in the top wall. */
 function drawing() {

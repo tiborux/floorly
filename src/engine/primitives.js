@@ -1,8 +1,8 @@
 // Low-level geometry builders. Every mesh is added to `ctx.group`.
 // Coordinates: x, y in plan units, z and heights in metres.
 import * as T from 'three';
-import { ctx, S, P, obs } from './ctx.js';
-import { mapsByColor } from './materials.js';
+import { ctx, S, P, obs } from './ctx';
+import { mapsByColor } from './materials';
 
 export function mesh(geo, m, x, y, z, shadow = true) {
   const o = new T.Mesh(geo, m);

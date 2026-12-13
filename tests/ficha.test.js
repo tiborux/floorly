@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { compareRows, derived, loadFicha, saveFicha, summaryLine, deleteFicha } from '../src/plans/ficha.js';
+import { compareRows, derived, loadFicha, saveFicha, summaryLine, deleteFicha } from '../src/plans/ficha';
 
 beforeEach(() => localStorage.clear());
 

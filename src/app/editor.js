@@ -2,16 +2,16 @@
 // Live wall editor, available in the aerial view: click a wall to select it, drag it sideways, delete it, undo,
 // reset, or export the edited plan.json. Every change rebuilds the scene from a modified copy of the plan JSON.
 import * as T from 'three';
-import { scene, P } from '../engine/ctx.js';
-import { createGrab } from './grab.js';
-import { createCatalogPanel } from './catalogPanel.js';
-import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter } from '../furniture/index.js';
-import { hitWall, wallFrame, moveWall, deleteWall, addWall, snapPoint, isExterior, splitWalls, cornerPoints } from '../engine/edit.js';
+import { scene, P } from '../engine/ctx';
+import { createGrab } from './grab';
+import { createCatalogPanel } from './catalogPanel';
+import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter } from '../furniture/index';
+import { hitWall, wallFrame, moveWall, deleteWall, addWall, snapPoint, isExterior, splitWalls, cornerPoints } from '../engine/edit';
 
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
 const fmtCm = (/** @type {number} */ n) => `${n > 0 ? '+' : ''}${Math.round(n)} cm`;
 
-/** @param {import('./viewer.js').Viewer} viewer */
+/** @param {import('./viewer').Viewer} viewer */
 export function createEditor(viewer) {
   const canvas = viewer.renderer.domElement;
   const panel = $('editPanel'), info = $('editInfo');
@@ -252,7 +252,7 @@ export function createEditor(viewer) {
   function setDemolish(/** @type {boolean} */ on) {
     if (on) setAdding(false);
     demolish = on;
-    if (on) fsel = -1, furnMark.visible = false;
+    if (on) { fsel = -1; furnMark.visible = false; }
     $('editDemolish').classList.toggle('on', on);
     canvas.style.cursor = on ? HAMMER : '';
     selected = -1;
@@ -263,9 +263,9 @@ export function createEditor(viewer) {
   }
 
   function setAdding(/** @type {boolean} */ on) {
-    if (on) demolish = false, $('editDemolish').classList.remove('on'), canvas.style.cursor = '';
+    if (on) { demolish = false; $('editDemolish').classList.remove('on'); canvas.style.cursor = ''; }
     adding.on = on;
-    if (on) fsel = -1, furnMark.visible = false;
+    if (on) { fsel = -1; furnMark.visible = false; }
     syncLabels();
     adding.start = adding.end = null;
     marker.visible = false;
@@ -286,7 +286,7 @@ export function createEditor(viewer) {
   function commit(/** @type {any} */ next, keepSelection = false) {
     history.push(JSON.stringify(work));
     work = next;
-    if (!keepSelection) selected = -1, fsel = -1;
+    if (!keepSelection) { selected = -1; fsel = -1; }
     rebuild();
     showHighlight();
     describe();
@@ -450,7 +450,7 @@ export function createEditor(viewer) {
     else if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey && piece(fsel)) { e.preventDefault(); rotateFurn(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && selected >= 0) { e.preventDefault(); if (!isExterior(work, selected)) commit(deleteWall(work, selected)); }
     else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
-    else if (e.key === 'Escape') { if (adding.on && adding.start) { adding.start = adding.end = null; highlight.visible = false; describe(); } else if (adding.on) setAdding(false); else if (demolish) setDemolish(false); else if (fsel >= 0) selectFurn(-1); else if (catalog.open) catalog.show(false), syncCatalogBtn(); else api.stop(); }
+    else if (e.key === 'Escape') { if (adding.on && adding.start) { adding.start = adding.end = null; highlight.visible = false; describe(); } else if (adding.on) setAdding(false); else if (demolish) setDemolish(false); else if (fsel >= 0) selectFurn(-1); else if (catalog.open) { catalog.show(false); syncCatalogBtn(); } else api.stop(); }
   });
 
   function rotateFurn() {

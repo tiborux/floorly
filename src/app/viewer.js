@@ -1,28 +1,28 @@
 // @ts-check
 // The viewer: renderer, camera, player state and render loop. A plan can be (re)opened at any time.
 import * as T from 'three';
-import { ctx, scene, upper, exterior, furniture, S, P } from '../engine/ctx.js';
-import { initMaterials, initEnvironment } from '../engine/materials.js';
-import { createPost } from './post.js';
-import { AdaptiveResolution } from './resolution.js';
-import { setScenery, showScenery, setSceneryNight } from './scenery.js';
-import { setMirrors, syncMirrors, dirtyMirrors } from './mirrors.js';
-import { buildScene } from '../engine/loader.js';
-import { optimizeStatic, cullDetail } from '../engine/optimize.js';
-import { touchInput, touchLabels } from '../engine/touch.js';
-import { allPlans, loadPlan, DEFAULT_PLAN } from '../plans/index.js';
-import { deleteFicha } from '../plans/ficha.js';
-import { PREFIX, store } from '../plans/storage.js';
-import { saveCustomPlan, deleteCustomPlan, isCustom, saveOverride, clearOverride, getOverride, hidePlan } from '../plans/custom.js';
-import { createHud } from './hud.js';
-import { createMinimap } from './minimap.js';
-import { createRoomLabels } from './labels.js';
-import { lazyEditor } from './editorLoader.js';
-import { attachInput } from './input.js';
-import { setWindowMarks, showWindowMarks } from './windowMarks.js';
+import { ctx, scene, upper, exterior, furniture, S, P } from '../engine/ctx';
+import { initMaterials, initEnvironment } from '../engine/materials';
+import { createPost } from './post';
+import { AdaptiveResolution } from './resolution';
+import { setScenery, showScenery, setSceneryNight } from './scenery';
+import { setMirrors, syncMirrors, dirtyMirrors } from './mirrors';
+import { buildScene } from '../engine/loader';
+import { optimizeStatic, cullDetail } from '../engine/optimize';
+import { touchInput, touchLabels } from '../engine/touch';
+import { allPlans, loadPlan, DEFAULT_PLAN } from '../plans/index';
+import { deleteFicha } from '../plans/ficha';
+import { PREFIX, store } from '../plans/storage';
+import { saveCustomPlan, deleteCustomPlan, isCustom, saveOverride, clearOverride, getOverride, hidePlan } from '../plans/custom';
+import { createHud } from './hud';
+import { createMinimap } from './minimap';
+import { createRoomLabels } from './labels';
+import { lazyEditor } from './editorLoader';
+import { attachInput } from './input';
+import { setWindowMarks, showWindowMarks } from './windowMarks';
 
-/** @typedef {import('../engine/types.js').Plan} Plan */
-/** @typedef {import('../engine/types.js').PlanModule} PlanModule */
+/** @typedef {import('../types').Plan} Plan */
+/** @typedef {import('../types').PlanModule} PlanModule */
 
 const clamp = T.MathUtils.clamp;
 const DETAIL_RADIUS = 7; // metres: small details farther than this are not drawn in first person
@@ -30,10 +30,10 @@ const DETAIL_RADIUS = 7; // metres: small details farther than this are not draw
 export class Viewer {
   /** @type {Plan} */ plan = /** @type {Plan} */ (/** @type {unknown} */ (undefined));
   /** @type {PlanModule} */ plug = { actions: {} };
-  /** @type {ReturnType<typeof import('../engine/lighting.js').createLighting>} */ lighting = /** @type {any} */ (undefined);
+  /** @type {ReturnType<typeof import('../engine/lighting').createLighting>} */ lighting = /** @type {any} */ (undefined);
   /** @type {(x: number, y: number) => boolean} */ pass = /** @type {any} */ (undefined);
   /** @type {(x: number, y: number) => number} */ roomAt = /** @type {any} */ (undefined);
-  /** @type {Map<number, import('../engine/types.js').Room>} */ rooms = new Map();
+  /** @type {Map<number, import('../types').Room>} */ rooms = new Map();
   planId = '';
   /** @type {{id: string, raw: any, original: any, module: any}} */ loaded = /** @type {any} */ (undefined);
   /** The plan JSON being shown right now (the loaded one plus the edits of this session). */
@@ -158,7 +158,7 @@ export class Viewer {
     this.raw = raw;
     this.#install(raw);
     upper.visible = exterior.visible = !this.st.aerial;
-    this.hud.setRoomText(/** @type {import('../engine/types.js').Room} */ (this.rooms.get(this.st.currentRoom) ?? this.rooms.get(this.plan.startRoom)));
+    this.hud.setRoomText(/** @type {import('../types').Room} */ (this.rooms.get(this.st.currentRoom) ?? this.rooms.get(this.plan.startRoom)));
     this.#moveOutIfBlocked();
     this.refreshLighting();
   }
@@ -185,7 +185,7 @@ export class Viewer {
 
   /** @param {number} id */
   go(id) {
-    const st = this.st, room = /** @type {import('../engine/types.js').Room} */ (this.rooms.get(id));
+    const st = this.st, room = /** @type {import('../types').Room} */ (this.rooms.get(id));
     st.currentRoom = id;
     ({ x: st.x, y: st.y, yaw: st.yaw } = room.spawn);
     st.pitch = -0.07;
@@ -204,7 +204,7 @@ export class Viewer {
     showWindowMarks(st.aerial);
     showScenery(!st.aerial);
     this.hud.updateAerialButton();
-    this.hud.setRoomText(/** @type {import('../engine/types.js').Room} */ (this.rooms.get(st.currentRoom)));
+    this.hud.setRoomText(/** @type {import('../types').Room} */ (this.rooms.get(st.currentRoom)));
     touchLabels(st.aerial);
     this.hud.updateActions();
     this.shadowsDirty = true; // the roof casts shadows only in first person
@@ -319,7 +319,7 @@ export class Viewer {
     const id = this.roomAt(st.x, st.y);
     if (id !== st.currentRoom) {
       st.currentRoom = id;
-      this.hud.setRoomText(/** @type {import('../engine/types.js').Room} */ (this.rooms.get(id)));
+      this.hud.setRoomText(/** @type {import('../types').Room} */ (this.rooms.get(id)));
       this.hud.updateActions();
     }
   }

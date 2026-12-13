@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { scene, walls, obs } from '../src/engine/ctx.js';
+import { scene, walls, obs } from '../src/engine/ctx';
 
 const f = (v) => Math.round(v * 1e4);
 const hash = (strings) => {

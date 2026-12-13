@@ -2,9 +2,9 @@
 // The dwelling picker: a button with the open plan and a popover of cards (mini floor plan, price, surface, rooms…) that
 // replaces the browser's plain <select>. The native <select id="plan"> stays in the page, hidden, as the source of truth
 // the rest of the app already reads and listens to.
-import { allPlans } from '../plans/index.js';
-import { isCustom, NEW_PLAN } from '../plans/custom.js';
-import { derived, loadFicha } from '../plans/ficha.js';
+import { allPlans } from '../plans/index';
+import { isCustom, NEW_PLAN } from '../plans/custom';
+import { derived, loadFicha } from '../plans/ficha';
 
 const nf = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, useGrouping: 'always' });
 const SVG = 'http://www.w3.org/2000/svg';
@@ -13,7 +13,7 @@ const SVG = 'http://www.w3.org/2000/svg';
  * What is worth seeing at a glance about a dwelling: price, surface, price per m², rooms and the extras that decide a purchase.
  * Agency data (the ficha) wins over what the plan itself can tell.
  * @param {any} json plan JSON
- * @param {import('../plans/ficha.js').Ficha} ficha
+ * @param {import('../plans/ficha').Ficha} ficha
  * @returns {{price: string | null, chips: string[]}}
  */
 export function describePlan(json, ficha) {

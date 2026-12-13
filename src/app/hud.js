@@ -1,12 +1,12 @@
 // @ts-check
 // DOM side of the viewer: header, footer, info panel and the floating furniture actions.
-import { ctx } from '../engine/ctx.js';
-import { planAreas } from '../engine/plan.js';
-import { NEW_PLAN, isCustom } from '../plans/custom.js';
-import { allPlans } from '../plans/index.js';
-import { openNewPlanDialog } from './newPlan.js';
-import { refreshFicha } from './ficha.js';
-import { createPlanPicker } from './planPicker.js';
+import { ctx } from '../engine/ctx';
+import { planAreas } from '../engine/plan';
+import { NEW_PLAN, isCustom } from '../plans/custom';
+import { allPlans } from '../plans/index';
+import { openNewPlanDialog } from './newPlan';
+import { refreshFicha } from './ficha';
+import { createPlanPicker } from './planPicker';
 /** DOM lookup; the ids are all defined in index.html, so the element type is deliberately loose. */
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
 
@@ -24,14 +24,14 @@ function setOn(el, on, title) {
 
 /**
  * What the trash button does for the open plan.
- * @param {import('./viewer.js').Viewer} viewer
+ * @param {import('./viewer').Viewer} viewer
  */
 function deleteLabel(viewer) {
   if (isCustom(viewer.planId)) return 'Borrar este plano';
   return viewer.hasSavedChanges() ? 'Descartar mis cambios y volver al plano original' : 'Quitar este plano de la lista (se puede restaurar desde «Nuevo plano»)';
 }
 
-/** @param {import('./viewer.js').Viewer} viewer */
+/** @param {import('./viewer').Viewer} viewer */
 export function createHud(viewer) {
   const st = viewer.st;
   let actionButtons = new Map();
@@ -159,7 +159,7 @@ export function createHud(viewer) {
       b.setAttribute('aria-label', b.title);
     },
     /** Called every time a plan has been (re)built. */
-    /** @param {import('../engine/types.js').Plan} plan @param {import('../engine/types.js').PlanModule} plug @param {string} planId */
+    /** @param {import('../types').Plan} plan @param {import('../types').PlanModule} plug @param {string} planId */
     setPlan(plan, plug, planId) {
       $('plan').value = planId;
       picker.refresh();
@@ -198,7 +198,7 @@ export function createHud(viewer) {
         actionButtons.set(a.id, b);
       }
     },
-    /** @param {import('../engine/types.js').Room} room */
+    /** @param {import('../types').Room} room */
     setRoomText(room) {
       $('room').value = room.id;
       $('dimInfo').textContent = room.description || room.name;
