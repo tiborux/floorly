@@ -3,7 +3,6 @@
 // tests/dom.test.ts checks that this list and index.html stay in sync.
 
 export interface Elements {
-  air: HTMLButtonElement;
   areaInfo: HTMLSpanElement;
   areas: HTMLDListElement;
   bottomBar: HTMLDivElement;
@@ -51,6 +50,9 @@ export interface Elements {
   lookJoy: HTMLDivElement;
   lookLabel: HTMLSpanElement;
   map: HTMLCanvasElement;
+  modeSwitch: HTMLDivElement;
+  modeWalk: HTMLButtonElement;
+  modePlan: HTMLButtonElement;
   moreBtn: HTMLButtonElement;
   moveJoy: HTMLDivElement;
   moveLabel: HTMLSpanElement;

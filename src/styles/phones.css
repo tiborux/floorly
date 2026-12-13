@@ -52,3 +52,9 @@ body.touch-mode.is-aerial #touchControls, body.touch-mode.is-aerial #contextActi
   .plan-btn .plan-thumb { display: none; } /* the name matters more than the little plan on a narrow bar */
   .select-pill:not(.with-icon) { flex: 1 1 0; }
 }
+
+@media (max-width: 700px) {
+  /* the view switch gets the second row of the bar, which is empty on a phone; an opened toolbar goes under it */
+  #topbar .mode-switch { order: 5; }
+  #topbar .toolbar.expanded { order: 6; }
+}

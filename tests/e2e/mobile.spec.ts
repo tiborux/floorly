@@ -3,14 +3,14 @@ import { openPlan, viewer } from './helpers';
 
 test.use({ ...devices['Pixel 7'], channel: 'chrome' });
 
-test('the toolbar folds into one button on a phone', async ({ page }) => {
+test('the toolbar folds into one button on a phone, but the view switch stays in reach', async ({ page }) => {
   await openPlan(page);
-  await expect(page.locator('#air')).toBeHidden();
+  await expect(page.locator('#modeSwitch')).toBeVisible();
+  await expect(page.locator('#night')).toBeHidden();
   await page.locator('#moreBtn').click();
-  await expect(page.locator('#air')).toBeVisible();
-  await expect(page.locator('#edit')).toBeVisible();
+  await expect(page.locator('#night')).toBeVisible();
   await page.locator('#moreBtn').click();
-  await expect(page.locator('#air')).toBeHidden();
+  await expect(page.locator('#night')).toBeHidden();
 });
 
 test('tapping the minimap enlarges it', async ({ page }) => {
@@ -23,8 +23,7 @@ test('tapping the minimap enlarges it', async ({ page }) => {
 
 test('in the aerial view the map and sticks give way and a label opens on tap', async ({ page }) => {
   await openPlan(page);
-  await page.locator('#moreBtn').click();
-  await page.locator('#air').click();
+  await page.locator('#modePlan').tap();
   await expect(page.locator('#map')).toBeHidden();
   await expect(page.locator('#touchControls')).toBeHidden();
   expect(await viewer(page, (v) => v.st.aerial)).toBe(true);

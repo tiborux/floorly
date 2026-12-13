@@ -32,7 +32,8 @@ export function createHud(viewer: Viewer) {
 
   // ---- one-time bindings
   $('room').onchange = (e) => viewer.go(+(e.target as HTMLSelectElement).value);
-  $('air').onclick = () => viewer.toggleAerial();
+  $('modeWalk').onclick = () => { if (st.aerial) viewer.toggleAerial(); };
+  $('modePlan').onclick = () => { if (!st.aerial) viewer.toggleAerial(); };
   $('night').onclick = () => {
     st.night = !st.night;
     st.lampsOn = st.night;
@@ -196,8 +197,11 @@ export function createHud(viewer: Viewer) {
       setOn($('empty'), on, on ? 'Amueblar de nuevo' : 'Vaciar la casa');
     },
     updateAerialButton() {
-      setOn($('air'), st.aerial, st.aerial ? 'Volver a primera persona' : 'Vista aérea');
-      document.body.classList.toggle('is-aerial', st.aerial); // on a phone the map and sticks give way to the plan
+      for (const [b, on] of [[$('modeWalk'), !st.aerial], [$('modePlan'), st.aerial]] as const) {
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+      document.body.classList.toggle('is-aerial', st.aerial); // each mode shows only its own tools
     },
     updateLightingLabels() {
       setOn($('night'), st.night, st.night ? 'Modo día' : 'Modo noche');

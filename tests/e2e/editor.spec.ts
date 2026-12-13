@@ -27,6 +27,7 @@ async function screenOf(page: Page, x: number, y: number) {
 
 async function startEditing(page: Page) {
   await openPlan(page);
+  await page.locator('#modePlan').click();
   await page.locator('#edit').click();
   await expect(page.locator('#editPanel')).toBeVisible();
   await page.waitForTimeout(600); // the camera flies to the aerial view
@@ -126,6 +127,7 @@ test.describe('wall editor', () => {
     await page.reload();
     await page.waitForFunction(() => !!window.__viewer?.plan, undefined, { timeout: 45_000 });
     expect(await walls(page)).toEqual(edited);
+    await page.locator('#modePlan').click();
     await page.locator('#edit').click();
     await page.locator('#editReset').click();
     expect(await length(page)).toBe(before);
