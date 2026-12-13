@@ -1,9 +1,9 @@
 // The collapsible "Ficha del piso" card (data from the estate agent) and the table that compares the fichas of several dwellings.
-import type { Ficha } from '../plans/ficha';
+import type { Ficha } from '../../plans/ficha';
 import { byId } from './dom';
-import { allPlans } from '../plans/index';
-import { PREFIX, store } from '../plans/storage';
-import { FIELDS, GROUPS, compareRows, derived, loadFicha, saveFicha, summaryLine } from '../plans/ficha';
+import { allPlans } from '../../plans/index';
+import { PREFIX, store } from '../../plans/storage';
+import { FIELDS, GROUPS, compareRows, derived, loadFicha, saveFicha, summaryLine } from '../../plans/ficha';
 
 const OPEN_KEY = PREFIX + 'ficha-open';
 

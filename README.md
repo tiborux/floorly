@@ -22,9 +22,11 @@ npm run build      # genera dist/
 
 ```
 index.html, src/styles.css
-src/main.ts              arranque, UI, cámara, bucle de render
-src/app/                 visor: cámara y bucle (viewer), HUD, entrada, minimapa
-src/engine/              escena, materiales, primitivas, catálogo, arquitectura, colisiones, luces, optimización
+src/main.ts              arranque
+src/app/viewer/          el visor: cámara y bucle (viewer), entrada, postproceso, escenario exterior
+src/app/editor/          editor de muros y mobiliario, agarre en primera persona, catálogo
+src/app/ui/              interfaz: HUD, selector de planos, minimapa, etiquetas, ficha, nuevo plano
+src/engine/              escena, materiales, primitivas, mobiliario paramétrico, arquitectura, colisiones, luces
 src/types/               tipos compartidos (plano, mobiliario, visor, materiales…)
 src/plans/<id>/plan.json datos de cada vivienda (ver src/plans/README.md)
 src/plans/<id>/furniture.ts  (opcional) mobiliario modelado a mano + acciones interactivas

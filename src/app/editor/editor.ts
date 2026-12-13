@@ -1,15 +1,15 @@
 // Live wall editor, available in the aerial view: click a wall to select it, drag it sideways, delete it, undo,
 // reset, or export the edited plan.json. Every change rebuilds the scene from a modified copy of the plan JSON.
 import * as T from 'three';
-import type { Placed, Point, RawPlan, Rect } from '../types';
-import type { PlacedPiece, PlacementIssue } from '../types/editor';
-import type { Viewer } from './viewer';
-import { byId } from './dom';
-import { scene, P } from '../engine/ctx';
+import type { Placed, Point, RawPlan, Rect } from '../../types';
+import type { PlacedPiece, PlacementIssue } from '../../types/editor';
+import type { Viewer } from '../viewer/viewer';
+import { byId } from '../ui/dom';
+import { scene, P } from '../../engine/ctx';
 import { createGrab } from './grab';
 import { createCatalogPanel } from './catalogPanel';
-import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter } from '../furniture/index';
-import { hitWall, wallFrame, moveWall, deleteWall, addWall, snapPoint, isExterior, splitWalls, cornerPoints } from '../engine/edit';
+import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter } from '../../furniture/index';
+import { hitWall, wallFrame, moveWall, deleteWall, addWall, snapPoint, isExterior, splitWalls, cornerPoints } from '../../engine/edit';
 
 const fmtCm = (n: number) => `${n > 0 ? '+' : ''}${Math.round(n)} cm`;
 

@@ -1,6 +1,6 @@
 // Entry point: kept tiny so the page paints immediately; the 3D engine loads as a separate chunk.
 import './styles.css';
-import { initTooltips } from './app/tooltip';
+import { initTooltips } from './app/ui/tooltip';
 
 initTooltips();
 
@@ -11,7 +11,7 @@ const showError = (message: string) => {
 };
 window.addEventListener('error', (e) => showError(e.message || 'comprueba la conexión y abre la página en Chrome o Safari.'));
 
-import('./app/viewer')
+import('./app/viewer/viewer')
   .then(({ Viewer }) => {
     const viewer = new Viewer();
     window.__viewer = viewer; // handy for debugging in the console

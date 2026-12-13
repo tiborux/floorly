@@ -1,8 +1,8 @@
 // What you see through the windows: a sky dome, the ground, neighbouring buildings (lit windows at night) and trees.
 // It lives outside the plan's own groups, so it never touches collisions, merged meshes or the plan regression tests.
 import * as T from 'three';
-import { scene, S } from '../engine/ctx';
-import type { Plan } from '../types';
+import { scene, S } from '../../engine/ctx';
+import type { Plan } from '../../types';
 
 const GROUND = -3.3; // metres below the floor of the flat
 const SKY = {

@@ -1,27 +1,27 @@
 // The viewer: renderer, camera, player state and render loop. A plan can be (re)opened at any time.
 import * as T from 'three';
-import { ctx, scene, upper, exterior, furniture, S, P } from '../engine/ctx';
-import { initMaterials, initEnvironment } from '../engine/materials';
+import { ctx, scene, upper, exterior, furniture, S, P } from '../../engine/ctx';
+import { initMaterials, initEnvironment } from '../../engine/materials';
 import { createPost } from './post';
 import { AdaptiveResolution } from './resolution';
 import { setScenery, showScenery, setSceneryNight } from './scenery';
 import { setMirrors, syncMirrors, dirtyMirrors } from './mirrors';
-import { buildScene } from '../engine/loader';
-import { optimizeStatic, cullDetail } from '../engine/optimize';
-import { touchInput, touchLabels } from '../engine/touch';
-import { allPlans, loadPlan, DEFAULT_PLAN } from '../plans/index';
-import { deleteFicha } from '../plans/ficha';
-import { PREFIX, store } from '../plans/storage';
-import { saveCustomPlan, deleteCustomPlan, isCustom, saveOverride, clearOverride, getOverride, hidePlan } from '../plans/custom';
-import { createHud } from './hud';
-import { createMinimap } from './minimap';
-import { createRoomLabels } from './labels';
-import { lazyEditor } from './editorLoader';
+import { buildScene } from '../../engine/loader';
+import { optimizeStatic, cullDetail } from '../../engine/optimize';
+import { touchInput, touchLabels } from '../../engine/touch';
+import { allPlans, loadPlan, DEFAULT_PLAN } from '../../plans/index';
+import { deleteFicha } from '../../plans/ficha';
+import { PREFIX, store } from '../../plans/storage';
+import { saveCustomPlan, deleteCustomPlan, isCustom, saveOverride, clearOverride, getOverride, hidePlan } from '../../plans/custom';
+import { createHud } from '../ui/hud';
+import { createMinimap } from '../ui/minimap';
+import { createRoomLabels } from '../ui/labels';
+import { lazyEditor } from '../editor/editorLoader';
 import { attachInput } from './input';
 import { setWindowMarks, showWindowMarks } from './windowMarks';
-import type { Plan, PlanModule, RawPlan, Room } from '../types';
-import type { LoadedPlan, ViewerState } from '../types/viewer';
-import type { createLighting } from '../engine/lighting';
+import type { Plan, PlanModule, RawPlan, Room } from '../../types';
+import type { LoadedPlan, ViewerState } from '../../types/viewer';
+import type { createLighting } from '../../engine/lighting';
 
 const clamp = T.MathUtils.clamp;
 const DETAIL_RADIUS = 7; // metres: small details farther than this are not drawn in first person

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { RawPlan } from '../src/types';
-import { describePlan, thumbnail } from '../src/app/planPicker';
+import { describePlan, thumbnail } from '../src/app/ui/planPicker';
 
 const json = { rooms: [{}, {}, {}], areas: { usable: 61.16 }, outline: [[0, 0], [100, 0], [100, 50], [0, 50]], walls: [{ from: [0, 0], to: [100, 0], thickness: 5 }] } as unknown as Partial<RawPlan>; // only the fields these tests read
 

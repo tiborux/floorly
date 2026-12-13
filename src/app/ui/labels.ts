@@ -1,8 +1,8 @@
 // Room labels for the aerial view: name, area and interior cotas, projected from the room centres every frame.
 import * as T from 'three';
-import { P } from '../engine/ctx';
-import { roomMetrics } from '../engine/plan';
-import type { Plan } from '../types';
+import { P } from '../../engine/ctx';
+import { roomMetrics } from '../../engine/plan';
+import type { Plan } from '../../types';
 
 const fmt = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
 

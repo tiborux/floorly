@@ -1,6 +1,6 @@
 // The editor (walls, catalog, first-person furniture grab) is only needed once someone edits or moves furniture, so its code
 // loads as a separate chunk after the viewer has painted. Until it arrives every call is a harmless no-op.
-import type { Viewer } from './viewer';
+import type { Viewer } from '../viewer/viewer';
 import type { createEditor } from './editor';
 
 export function lazyEditor(viewer: Viewer) {

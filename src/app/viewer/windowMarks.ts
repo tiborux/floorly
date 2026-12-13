@@ -1,7 +1,7 @@
 // Aerial-view markers: blue bars on top of every window, orange ones on load-bearing walls.
 import * as T from 'three';
-import { scene, S } from '../engine/ctx';
-import type { Plan } from '../types';
+import { scene, S } from '../../engine/ctx';
+import type { Plan } from '../../types';
 
 const material = new T.MeshBasicMaterial({ color: 0x2f9bff, transparent: true, opacity: 0.95, depthTest: false });
 const bearingMaterial = new T.MeshBasicMaterial({ color: 0xff7a2f, transparent: true, opacity: 0.9, depthTest: false });

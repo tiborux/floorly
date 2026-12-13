@@ -19,7 +19,7 @@ export interface MapInfo extends MaterialMaps {
 /** Any material that may carry a colour map (the primitives re-project the UVs of mapped materials). */
 export type SurfaceMaterial = T.Material & { map?: T.Texture | null };
 
-/** Materials of an open bookcase (`bookcase()` in engine/catalog). */
+/** Materials of an open bookcase (`bookcase()` in engine/parametric). */
 export interface BookcaseMaterials {
   frame?: T.Material;
   frameDark?: T.Material;
@@ -28,7 +28,7 @@ export interface BookcaseMaterials {
   plantOnTop?: boolean;
 }
 
-/** Materials of a daybed (`daybed()` in engine/catalog). */
+/** Materials of a daybed (`daybed()` in engine/parametric). */
 export interface DaybedMaterials {
   frame: T.Material;
   legs?: T.Material;

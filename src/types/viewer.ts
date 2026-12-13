@@ -1,6 +1,6 @@
-// Types of the viewer (src/app/viewer.ts) and of the pieces that read its state.
+// Types of the viewer (src/app/viewer/viewer.ts) and of the pieces that read its state.
 import type { PlanBuilder, RawPlan } from './plan';
-import type { Viewer } from '../app/viewer';
+import type { Viewer } from '../app/viewer/viewer';
 
 /** Player / UI state, shared by the viewer, the HUD, the input handlers and the minimap. */
 export interface ViewerState {

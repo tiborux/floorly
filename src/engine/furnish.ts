@@ -7,8 +7,8 @@ import type * as T from 'three';
 import { ctx, furniture, obs, S, setScale } from './ctx';
 import { box, soft, pillow } from './primitives';
 import { mat, oak, fabric, clothtex, metal } from './materials';
-import { buildPlaced } from './placed';
-import { cabinet, shelf, desk, chair, sofa, plant, pendant, bookcase, diningTable, daybed } from './catalog';
+import { buildPlaced } from './catalogPieces';
+import { cabinet, shelf, desk, chair, sofa, plant, pendant, bookcase, diningTable, daybed } from './parametric';
 import type { FurnitureEntry, LegacyFurniture } from '../types/furniture';
 import type { Plan } from '../types';
 

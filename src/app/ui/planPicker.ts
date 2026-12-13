@@ -1,11 +1,11 @@
 // The dwelling picker: a button with the open plan and a popover of cards (mini floor plan, price, surface, rooms…) that
 // replaces the browser's plain <select>. The native <select id="plan"> stays in the page, hidden, as the source of truth
 // the rest of the app already reads and listens to.
-import type { Ficha } from '../plans/ficha';
-import type { RawPlan } from '../types';
-import { allPlans } from '../plans/index';
-import { isCustom, NEW_PLAN } from '../plans/custom';
-import { derived, loadFicha } from '../plans/ficha';
+import type { Ficha } from '../../plans/ficha';
+import type { RawPlan } from '../../types';
+import { allPlans } from '../../plans/index';
+import { isCustom, NEW_PLAN } from '../../plans/custom';
+import { derived, loadFicha } from '../../plans/ficha';
 
 const nf = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, useGrouping: 'always' });
 const SVG = 'http://www.w3.org/2000/svg';

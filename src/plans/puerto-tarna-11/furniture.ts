@@ -54,7 +54,7 @@ import {
   bookcase,
   diningTable,
   daybed,
-} from '../../engine/catalog';
+} from '../../engine/parametric';
 
 /**
  * Builds the hand-modelled flat. `changed()` must be called after a toggle changes collisions.

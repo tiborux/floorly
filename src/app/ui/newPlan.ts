@@ -1,10 +1,10 @@
 // "Nuevo plano…" dialog: generates a blank rectangular dwelling from its size, or imports an exported plan.json.
-import type { RawPlan } from '../types';
-import type { Viewer } from './viewer';
+import type { RawPlan } from '../../types';
+import type { Viewer } from '../viewer/viewer';
 import { byId } from './dom';
-import { allPlans } from '../plans/index';
-import { traceImage } from '../engine/trace';
-import { blankPlan, checkPlan, freshId, hiddenPlans, restoreHiddenPlans } from '../plans/custom';
+import { allPlans } from '../../plans/index';
+import { traceImage } from '../../engine/trace';
+import { blankPlan, checkPlan, freshId, hiddenPlans, restoreHiddenPlans } from '../../plans/custom';
 
 let wired = false;
 

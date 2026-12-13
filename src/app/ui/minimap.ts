@@ -1,8 +1,8 @@
 // Top-down minimap. Redraws only when the player moved/turned or the scene changed.
-import { ctx, walls, obs } from '../engine/ctx';
-import { roomMetrics } from '../engine/plan';
-import type { Plan, PlanModule } from '../types';
-import type { ViewerState } from '../types/viewer';
+import { ctx, walls, obs } from '../../engine/ctx';
+import { roomMetrics } from '../../engine/plan';
+import type { Plan, PlanModule } from '../../types';
+import type { ViewerState } from '../../types/viewer';
 
 const W = 180, H = 200; // logical size of the drawing; the canvas gets more pixels when it is shown bigger
 

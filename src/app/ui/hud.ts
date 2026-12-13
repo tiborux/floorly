@@ -1,14 +1,14 @@
 // DOM side of the viewer: header, footer, info panel and the floating furniture actions.
-import { ctx } from '../engine/ctx';
-import { planAreas } from '../engine/plan';
-import { NEW_PLAN, isCustom } from '../plans/custom';
-import { allPlans } from '../plans/index';
+import { ctx } from '../../engine/ctx';
+import { planAreas } from '../../engine/plan';
+import { NEW_PLAN, isCustom } from '../../plans/custom';
+import { allPlans } from '../../plans/index';
 import { openNewPlanDialog } from './newPlan';
 import { refreshFicha } from './ficha';
 import { createPlanPicker } from './planPicker';
-import type { Viewer } from './viewer';
-import type { Plan, PlanModule, Room } from '../types';
-import type { PlanListEntry } from '../types/viewer';
+import type { Viewer } from '../viewer/viewer';
+import type { Plan, PlanModule, Room } from '../../types';
+import type { PlanListEntry } from '../../types/viewer';
 
 /** DOM lookup; the ids are all defined in index.html, so the element is assumed to exist. */
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;

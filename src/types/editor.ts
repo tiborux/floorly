@@ -1,4 +1,4 @@
-// Types shared by the editor (src/app/editor.ts) and the first-person furniture grabber (src/app/grab.ts).
+// Types shared by the editor (src/app/editor/editor.ts) and the first-person furniture grabber (src/app/editor/grab.ts).
 import type { CatalogItem, Placed } from './furniture';
 
 /** A catalog piece of the plan together with its catalog definition. */

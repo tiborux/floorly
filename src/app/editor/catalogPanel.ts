@@ -1,6 +1,6 @@
 // Side panel listing the furniture catalog: search box, category chips and a card per piece.
-import type { CatalogItem } from '../types';
-import { CATALOG, CATALOG_NOTE, CATEGORIES } from '../furniture/index';
+import type { CatalogItem } from '../../types';
+import { CATALOG, CATALOG_NOTE, CATEGORIES } from '../../furniture/index';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string> = {}, kids: (Node | string)[] = []): HTMLElementTagNameMap[K] => {
   const n = document.createElement(tag);

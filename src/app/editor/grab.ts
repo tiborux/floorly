@@ -1,13 +1,13 @@
 // First person: look at a catalog piece, F (or a click) picks it up, it follows the pointer (R turns it), F puts it down.
 // The editor owns the plan and its history; this module only reads the plan and asks the editor to commit changes.
 import * as T from 'three';
-import { scene } from '../engine/ctx';
-import { buildPlacedGroup } from '../engine/placed';
-import type { CatalogItem, Placed, RawPlan } from '../types';
-import type { PlacedPiece, PlacementIssue } from '../types/editor';
-import type { Viewer } from './viewer';
-import { byId } from './dom';
-import { footprint, snapToWalls, quarter, sightLimit } from '../furniture/index';
+import { scene } from '../../engine/ctx';
+import { buildPlacedGroup } from '../../engine/catalogPieces';
+import type { CatalogItem, Placed, RawPlan } from '../../types';
+import type { PlacedPiece, PlacementIssue } from '../../types/editor';
+import type { Viewer } from '../viewer/viewer';
+import { byId } from '../ui/dom';
+import { footprint, snapToWalls, quarter, sightLimit } from '../../furniture/index';
 
 const REACH = 3.5; // metres
 
