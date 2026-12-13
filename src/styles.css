@@ -51,6 +51,7 @@ select {
   background-repeat: no-repeat; background-position: right 10px center; background-size: 16px;
 }
 .with-icon select { padding-left: 8px; }
+.select-pill select { flex: 1 1 auto; min-width: 0; } /* shrinks with the pill instead of pushing the arrow out of it */
 option { color: #111; background: #fff; }
 select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -119,7 +120,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); margin: 0; }
   font: 500 13px/1.2 inherit; font-family: inherit; text-align: center; cursor: pointer; touch-action: manipulation;
   transition: background 0.15s, color 0.15s;
 }
-#contextActions button.show, #contextActions #floatMenu { display: inline-flex; align-items: center; justify-content: center; }
+#contextActions button.show { display: inline-flex; align-items: center; justify-content: center; }
 #contextActions button:hover { background: rgba(60, 60, 66, 0.8); }
 #contextActions button.active { background: var(--accent); color: #18181b; border-color: transparent; }
 
@@ -387,7 +388,7 @@ body.touch-mode .room-label.open i { display: block; }
 body.touch-mode #roomLabels.editing .room-label .entry-btn { display: none; }
 body.touch-mode #roomLabels.editing .room-label.open .entry-btn { display: block; }
 body.touch-mode.is-aerial #map { display: none !important; }
-body.touch-mode.is-aerial #touchControls { display: none; }
+body.touch-mode.is-aerial #touchControls, body.touch-mode.is-aerial #contextActions { display: none; } /* the furniture actions would cover the plan; they show up when walking */
 @media (max-width: 700px) {
   /* the whole toolbar folds into one button; tapping it spreads the bar out */
   #moreBtn { display: grid; }
@@ -396,4 +397,11 @@ body.touch-mode.is-aerial #touchControls { display: none; }
   .toolbar.expanded { width: 100%; margin-left: 0; justify-content: space-between; }
   #restorePlan, #delPlan { display: none !important; }
   .plan-act { display: flex; }
+}
+
+@media (max-width: 700px) {
+  .select-pill select { padding-right: 26px; background-position: right 6px center; }
+  .select-pill.with-icon { flex: 0 1 auto; max-width: 38%; } /* the room takes what it needs, the plan's name gets the rest */
+  .plan-btn .plan-thumb { display: none; } /* the name matters more than the little plan on a narrow bar */
+  .select-pill:not(.with-icon) { flex: 1 1 0; }
 }
