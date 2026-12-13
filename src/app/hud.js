@@ -45,6 +45,11 @@ export function createHud(viewer) {
     viewer.refreshLighting();
   };
   $('edit').onclick = () => viewer.editor.toggle();
+  $('moreBtn').onclick = () => { // phones: the less used controls fold away
+    const open = $('moreBtn').getAttribute('aria-expanded') !== 'true';
+    document.querySelector('.toolbar')?.classList.toggle('expanded', open);
+    $('moreBtn').setAttribute('aria-expanded', String(open));
+  };
   $('empty').onclick = () => viewer.setEmpty(!ctx.empty);
   $('lamps').onclick = () => {
     if (!st.night) return; // by day every light stays off
@@ -97,7 +102,10 @@ export function createHud(viewer) {
       openNewPlanDialog(viewer);
     } else viewer.open(e.target.value);
   };
-  const picker = createPlanPicker({ select: $('plan'), button: $('planBtn'), menu: $('planMenu') });
+  const picker = createPlanPicker({
+    select: $('plan'), button: $('planBtn'), menu: $('planMenu'),
+    actions: () => (!$('delPlan').hidden ? [{ label: $('restorePlan').hidden ? deleteLabel(viewer) : 'Descartar mis cambios y volver al original', run: () => $('delPlan').click() }] : []),
+  });
   // The trash button opens a small confirmation instead of acting right away.
   const confirmBox = $('delConfirm');
   const closeConfirm = () => { confirmBox.hidden = true; };
@@ -213,6 +221,7 @@ export function createHud(viewer) {
     },
     updateAerialButton() {
       setOn($('air'), st.aerial, st.aerial ? 'Volver a primera persona' : 'Vista aérea');
+      document.body.classList.toggle('is-aerial', st.aerial); // on a phone the map and sticks give way to the plan
     },
     updateLightingLabels() {
       setOn($('night'), st.night, st.night ? 'Modo día' : 'Modo noche');

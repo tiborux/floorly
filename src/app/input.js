@@ -27,12 +27,25 @@ export function attachInput(viewer) {
   /** @type {number[] | null} */
   let drag = null;
   const canvas = viewer.renderer.domElement;
+  /** Fingers on the canvas; two of them in the aerial view zoom (the on-screen sticks are hidden there). */
+  const fingers = new Map();
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+  let pinch = 0;
   canvas.onpointerdown = (e) => {
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (st.aerial && fingers.size === 2) { drag = null; pinch = spread(); return; }
     if (drag) return;
     drag = [e.clientX, e.clientY, e.pointerId];
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (st.aerial && fingers.size === 2 && pinch) {
+      const now = spread(), { min, max } = viewer.plan.overview;
+      st.dist = T.MathUtils.clamp((st.dist * pinch) / now, min, max);
+      pinch = now;
+      return;
+    }
     if (!drag || drag[2] !== e.pointerId) return;
     const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
     if (st.aerial) st.orbit += dx * 0.008;
@@ -43,6 +56,8 @@ export function attachInput(viewer) {
     drag = [e.clientX, e.clientY, e.pointerId];
   };
   canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
+    fingers.delete(e.pointerId);
+    if (fingers.size < 2) pinch = 0;
     if (drag && drag[2] === e.pointerId) drag = null;
   };
   canvas.addEventListener(

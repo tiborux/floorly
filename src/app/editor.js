@@ -163,8 +163,11 @@ export function createEditor(viewer) {
 
   function describe() {
     const w = work?.walls[selected];
-    $('editBearing').disabled = !w || demolish || adding.on;
     const fp = piece(fsel);
+    const tool = demolish || adding.on;
+    $('editBearing').disabled = !w || tool;
+    $('editBearing').hidden = !w || tool; // only the buttons that apply to what is selected
+    $('editRotate').hidden = $('editRemove').hidden = !fp || tool;
     viewer.labels.setFurnishing(active && (catalog.open || !!fp)); // name tags would cover the furniture
     $('editRotate').disabled = $('editRemove').disabled = !fp || demolish || adding.on;
     if (fp && !demolish && !adding.on) {

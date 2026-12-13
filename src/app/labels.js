@@ -25,6 +25,11 @@ export function createRoomLabels(container, camera) {
     const target = /** @type {HTMLElement} */ (e.target);
     const el = /** @type {HTMLElement | null} */ (target.closest('.room-label'));
     if (!el || !container.classList.contains('editing') || el.querySelector('input')) return;
+    if (document.body.classList.contains('touch-mode') && !el.classList.contains('open')) { // a phone: first tap only opens the label
+      container.querySelectorAll('.room-label.open').forEach((o) => o.classList.remove('open'));
+      el.classList.add('open');
+      return;
+    }
     if (target.closest('.entry-btn')) { onStart?.(el.dataset.room ?? ''); return; } // "make this the entrance
     const id = el.dataset.room ?? '';
     const input = Object.assign(document.createElement('input'), { type: 'text', value: el.dataset.name ?? '', maxLength: 40 });
@@ -49,7 +54,10 @@ export function createRoomLabels(container, camera) {
     /** @param {(id: number | string) => void} fn */
     setStartHandler(fn) { onStart = fn; },
     /** @param {boolean} on */
-    setEditing(on) { container.classList.toggle('editing', on); },
+    setEditing(on) {
+      container.classList.toggle('editing', on);
+      container.querySelectorAll('.room-label.open').forEach((o) => o.classList.remove('open'));
+    },
     /** Hides the name tags while furniture is being placed (they cover the plan and swallow clicks). */
     /** @param {boolean} on */
     setFurnishing(on) { container.classList.toggle('furnishing', on); },

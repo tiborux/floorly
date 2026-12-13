@@ -66,10 +66,10 @@ const el = (/** @type {string} */ tag, /** @type {string} */ cls, /** @type {str
 };
 
 /**
- * @param {{select: HTMLSelectElement, button: HTMLElement, menu: HTMLElement}} o
+ * @param {{select: HTMLSelectElement, button: HTMLElement, menu: HTMLElement, actions?: () => {label: string, run: () => void}[]}} o
  * @returns {{refresh: () => void, close: () => void}}
  */
-export function createPlanPicker({ select, button, menu }) {
+export function createPlanPicker({ select, button, menu, actions = () => [] }) {
   /** @param {string} id */
   const entry = (id) => allPlans().find((p) => p.id === id);
 
@@ -119,7 +119,14 @@ export function createPlanPicker({ select, button, menu }) {
     const add = /** @type {HTMLButtonElement} */ (el('button', 'plan-card plan-new', '＋ Nuevo plano…'));
     add.type = 'button';
     add.dataset.id = NEW_PLAN;
-    menu.replaceChildren(...cards, add);
+    // on a phone the pill has no room for the restore / delete buttons: they live at the end of the list
+    const extra = actions().map((a) => {
+      const b = /** @type {HTMLButtonElement} */ (el('button', 'plan-card plan-act', a.label));
+      b.type = 'button';
+      b.onclick = () => { close(); a.run(); };
+      return b;
+    });
+    menu.replaceChildren(...cards, add, ...extra);
   }
 
   /** On a desktop the list hangs from the button; on a phone the stylesheet makes it span the top bar. */
@@ -134,7 +141,7 @@ export function createPlanPicker({ select, button, menu }) {
   button.addEventListener('click', () => (menu.hidden ? open() : close()));
   menu.addEventListener('click', (e) => {
     const card = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('.plan-card'));
-    if (!card) return;
+    if (!card || card.classList.contains('plan-act')) return;
     close();
     button.focus();
     if (card.dataset.id !== select.value || card.dataset.id === NEW_PLAN) {
