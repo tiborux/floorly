@@ -95,10 +95,6 @@ export function createHud(viewer) {
   setTimeout(hideHint, 9000);
   window.addEventListener('keydown', hideHint, { once: true });
   $('stage').addEventListener('pointerdown', hideHint, { once: true });
-  $('floatMenu').onclick = () => {
-    st.menuAll = !st.menuAll;
-    hud.updateActions();
-  };
   $('quality').onchange = () => viewer.applyQuality();
   $('detail').onchange = (/** @type {Event & {target: HTMLSelectElement}} */ e) => viewer.setDetail(e.target.value);
   $('plan').onchange = (/** @type {Event & {target: HTMLSelectElement}} */ e) => {
@@ -213,7 +209,6 @@ export function createHud(viewer) {
         $('contextActions').append(b);
         actionButtons.set(a.id, b);
       }
-      $('floatMenu').style.setProperty('display', plan.actions.length ? '' : 'none', plan.actions.length ? '' : 'important');
     },
     /** @param {import('../engine/types.js').Room} room */
     setRoomText(room) {
@@ -237,10 +232,7 @@ export function createHud(viewer) {
     updateActions() {
       const { plan, plug } = viewer;
       if (!plan) return;
-      const all = st.menuAll || st.aerial;
-      $('floatMenu').style.display = ctx.empty ? 'none' : '';
-      $('floatMenu').textContent = st.menuAll ? 'Cerrar acciones' : 'Acciones';
-      $('floatMenu').setAttribute('aria-expanded', String(st.menuAll));
+      const all = st.aerial; // by eye level only the actions of the room you are in; the aerial view lists them all
       for (const a of plan.actions) {
         const b = actionButtons.get(a.id), on = !!plug.actions[a.id]?.active();
         b.classList.toggle('show', !ctx.empty && (all || st.currentRoom === a.room));

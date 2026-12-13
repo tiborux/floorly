@@ -57,7 +57,7 @@ export class Viewer {
 
     this.keys = new Set();
     /** Player / UI state. */
-    this.st = { x: 0, y: 0, yaw: 0, pitch: -0.07, aerial: false, night: false, lampsOn: false, menuAll: false,
+    this.st = { x: 0, y: 0, yaw: 0, pitch: -0.07, aerial: false, night: false, lampsOn: false,
       currentRoom: 0, orbit: 0.45, dist: 18 };
     /** @type {T.Mesh[]} */
     this.detailMeshes = [];
@@ -96,7 +96,7 @@ export class Viewer {
     this.editor?.stop();
     this.#install(loaded.raw);
     const st = this.st;
-    Object.assign(st, { aerial: false, night: false, lampsOn: false, menuAll: false, orbit: 0.45, dist: this.plan.overview.distance });
+    Object.assign(st, { aerial: false, night: false, lampsOn: false, orbit: 0.45, dist: this.plan.overview.distance });
     upper.visible = exterior.visible = true;
     this.hud.updateAerialButton();
     this.go(this.plan.startRoom);
