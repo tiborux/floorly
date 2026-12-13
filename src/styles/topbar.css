@@ -62,7 +62,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); margin: 0; }
 .areas dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 
 /* ---- view switch: walk around / plan ---- */
-.mode-switch { display: flex; gap: 2px; padding: 3px; height: 42px; }
+.mode-switch { display: flex; gap: 2px; padding: 2px; height: 42px; } /* 1px border + 2px padding + 36px buttons = 42px, so the active button sits 3px from every edge */
 .mode-switch button {
   display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 0; border-radius: 18px;
   background: transparent; color: inherit; font: inherit; font-weight: 500; cursor: pointer; transition: background 0.15s, color 0.15s;

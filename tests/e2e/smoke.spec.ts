@@ -61,3 +61,15 @@ test('places a catalog piece from first person with B and F', async ({ page }) =
   await page.keyboard.press('f');
   await expect.poll(pieces).toBe(1);
 });
+
+test('the view switch buttons sit evenly inside their pill', async ({ page }) => {
+  await openPlan(page);
+  const gaps = await page.evaluate(() => {
+    const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
+    const pill = box('modeSwitch'), walk = box('modeWalk'), plan = box('modePlan');
+    return { left: walk.left - pill.left, right: pill.right - plan.right, top: walk.top - pill.top, bottom: pill.bottom - walk.bottom };
+  });
+  expect(Math.abs(gaps.top - gaps.bottom)).toBeLessThan(0.6); // it used to overflow by 2px at the bottom
+  expect(Math.abs(gaps.left - gaps.right)).toBeLessThan(0.6);
+  expect(Math.abs(gaps.left - gaps.top)).toBeLessThan(0.6);
+});
