@@ -1,7 +1,7 @@
 // @ts-check
 // The collapsible "Ficha del piso" card (data from the estate agent) and the table that compares the fichas of several dwellings.
 import { allPlans } from '../plans/index.js';
-import { PREFIX } from '../plans/storage.js';
+import { PREFIX, store } from '../plans/storage.js';
 import { FIELDS, GROUPS, compareRows, derived, loadFicha, saveFicha, summaryLine } from '../plans/ficha.js';
 
 const $ = /** @type {(id: string) => any} */ ((id) => document.getElementById(id));
@@ -16,8 +16,8 @@ const eur = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGroupi
 function build() {
   built = true;
   const card = $('ficha');
-  card.open = localStorage.getItem(OPEN_KEY) === 'on';
-  card.addEventListener('toggle', () => localStorage.setItem(OPEN_KEY, card.open ? 'on' : 'off'));
+  card.open = store.get(OPEN_KEY) === 'on';
+  card.addEventListener('toggle', () => store.set(OPEN_KEY, card.open ? 'on' : 'off'));
 
   const body = $('fichaBody');
   body.replaceChildren(...GROUPS.map((group) => {

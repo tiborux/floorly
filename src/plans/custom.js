@@ -1,7 +1,7 @@
 // @ts-check
-// Plans created or imported by the user. They live in localStorage (no server), next to the ones shipped in src/plans/.
+// Plans created or imported by the user. They are kept through the storage layer (localStorage for now), next to the ones shipped in src/plans/.
 
-import { PREFIX } from './storage.js';
+import { PREFIX, store } from './storage.js';
 
 const KEY = PREFIX + 'planes-propios';
 /** Value of the "new plan" entry of the plan selector. */
@@ -9,28 +9,19 @@ export const NEW_PLAN = '__new__';
 
 /** @returns {any[]} */
 export function customPlans() {
-  try {
-    const list = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
+  const list = store.getJSON(KEY, []);
+  return Array.isArray(list) ? list : [];
 }
 
 /** Creates or replaces a stored plan (matched by `id`). */
 export function saveCustomPlan(/** @type {any} */ raw) {
   const list = customPlans().filter((p) => p.id !== raw.id);
   list.push(raw);
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list));
-    return true;
-  } catch {
-    return false; // storage full or blocked
-  }
+  return store.set(KEY, JSON.stringify(list)); // false: storage full or blocked
 }
 
 export function deleteCustomPlan(/** @type {string} */ id) {
-  localStorage.setItem(KEY, JSON.stringify(customPlans().filter((p) => p.id !== id)));
+  store.set(KEY, JSON.stringify(customPlans().filter((p) => p.id !== id)));
 }
 
 export const isCustom = (/** @type {string} */ id) => id.startsWith('custom-');
@@ -88,23 +79,15 @@ export function checkPlan(/** @type {any} */ p) {
 const overrideKey = (/** @type {string} */ id) => `${PREFIX}cambios:${id}`;
 
 export function getOverride(/** @type {string} */ id) {
-  try {
-    return JSON.parse(localStorage.getItem(overrideKey(id)) ?? 'null');
-  } catch {
-    return null;
-  }
+  return store.getJSON(overrideKey(id), null);
 }
 
 export function saveOverride(/** @type {string} */ id, /** @type {any} */ raw) {
-  try {
-    localStorage.setItem(overrideKey(id), JSON.stringify(raw));
-  } catch {
-    /* storage full or blocked: the edit simply lives until the page is closed */
-  }
+  store.set(overrideKey(id), JSON.stringify(raw)); // if storage is full or blocked the edit simply lives until the page is closed
 }
 
 export function clearOverride(/** @type {string} */ id) {
-  localStorage.removeItem(overrideKey(id));
+  store.remove(overrideKey(id));
 }
 
 // Shipped plans cannot be deleted (they are part of the project), but they can be hidden from the selector.
@@ -112,18 +95,14 @@ const HIDDEN = PREFIX + 'ocultos';
 
 /** @returns {string[]} */
 export function hiddenPlans() {
-  try {
-    const list = JSON.parse(localStorage.getItem(HIDDEN) ?? '[]');
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
+  const list = store.getJSON(HIDDEN, []);
+  return Array.isArray(list) ? list : [];
 }
 
 export function hidePlan(/** @type {string} */ id) {
-  localStorage.setItem(HIDDEN, JSON.stringify([...new Set([...hiddenPlans(), id])]));
+  store.set(HIDDEN, JSON.stringify([...new Set([...hiddenPlans(), id])]));
 }
 
 export function restoreHiddenPlans() {
-  localStorage.removeItem(HIDDEN);
+  store.remove(HIDDEN);
 }

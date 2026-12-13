@@ -1,8 +1,8 @@
 // @ts-check
 // The "ficha" of a dwelling: the data an estate agent gives (price, gas, façade, garage, IBI, lift…), kept next to the plan
-// so several dwellings can be compared. It lives in localStorage, keyed by plan id, and never touches the plan JSON.
+// so several dwellings can be compared. It lives in the storage layer, keyed by plan id, and never touches the plan JSON.
 
-import { PREFIX } from './storage.js';
+import { PREFIX, store } from './storage.js';
 
 /**
  * @typedef {{
@@ -53,25 +53,19 @@ const KEY = PREFIX + 'ficha:';
 
 /** @returns {Ficha} */
 export function loadFicha(/** @type {string} */ planId) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY + planId) ?? '{}');
-    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  } catch {
-    return {};
-  }
+  const raw = store.getJSON(KEY + planId, {});
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
 }
 
 /** Stores the ficha (empty values are dropped); an empty ficha removes the entry. */
 export function saveFicha(/** @type {string} */ planId, /** @type {Ficha} */ ficha) {
   const clean = Object.fromEntries(Object.entries(ficha).filter(([, v]) => v !== '' && v != null && !(typeof v === 'number' && !isFinite(v))));
-  try {
-    if (Object.keys(clean).length) localStorage.setItem(KEY + planId, JSON.stringify(clean));
-    else localStorage.removeItem(KEY + planId);
-  } catch { /* storage full or blocked: the ficha just isn't kept */ }
+  if (Object.keys(clean).length) store.set(KEY + planId, JSON.stringify(clean)); // storage full or blocked: the ficha just isn't kept
+  else store.remove(KEY + planId);
 }
 
 export function deleteFicha(/** @type {string} */ planId) {
-  localStorage.removeItem(KEY + planId);
+  store.remove(KEY + planId);
 }
 
 const num = (/** @type {any} */ v) => (typeof v === 'number' && isFinite(v) ? v : null);
