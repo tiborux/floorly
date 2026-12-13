@@ -23,7 +23,7 @@ npm run build      # genera dist/
 ```
 index.html, src/styles/        hoja de estilos por áreas (main.css las importa en orden)
 src/main.ts              arranque
-src/app/viewer/          el visor: cámara y bucle (viewer), entrada, postproceso, escenario exterior
+src/app/viewer/          el visor (viewer), render y calidad (rendering), jugador y cámara (player), entrada, postproceso, escenario exterior
 src/app/editor/          editor de muros y mobiliario, agarre en primera persona, catálogo
 src/app/ui/              interfaz: HUD, selector de planos, minimapa, etiquetas, ficha, nuevo plano
 src/engine/              escena, materiales, primitivas, mobiliario paramétrico, arquitectura, colisiones, luces

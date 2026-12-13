@@ -1,14 +1,13 @@
-// The viewer: renderer, camera, player state and render loop. A plan can be (re)opened at any time.
+// The viewer: owns the plan, the player state and the render loop. Drawing lives in rendering.ts, walking and the camera in player.ts.
 import * as T from 'three';
-import { ctx, scene, upper, exterior, furniture, S, P } from '../../engine/ctx';
+import { ctx, scene, upper, exterior, furniture } from '../../engine/ctx';
 import { initMaterials, initEnvironment } from '../../engine/materials';
-import { createPost } from './post';
-import { AdaptiveResolution } from './resolution';
+import { createRenderer, RenderPipeline } from './rendering';
+import { updateCamera, moveOutIfBlocked } from './player';
 import { setScenery, showScenery, setSceneryNight } from './scenery';
-import { setMirrors, syncMirrors, dirtyMirrors } from './mirrors';
 import { buildScene } from '../../engine/loader';
-import { optimizeStatic, cullDetail } from '../../engine/optimize';
-import { touchInput, touchLabels } from './touch';
+import { optimizeStatic } from '../../engine/optimize';
+import { touchLabels } from './touch';
 import { allPlans, loadPlan, DEFAULT_PLAN } from '../../plans/index';
 import { deleteFicha } from '../../plans/ficha';
 import { PREFIX, store } from '../../plans/storage';
@@ -23,9 +22,6 @@ import type { Plan, PlanModule, RawPlan, Room } from '../../types';
 import type { LoadedPlan, ViewerState } from '../../types/viewer';
 import type { createLighting } from '../../engine/lighting';
 import { $ } from '../ui/dom';
-
-const clamp = T.MathUtils.clamp;
-const DETAIL_RADIUS = 7; // metres: small details farther than this are not drawn in first person
 
 export class Viewer {
   plan!: Plan;
@@ -53,19 +49,10 @@ export class Viewer {
   readonly minimap: ReturnType<typeof createMinimap>;
   readonly labels: ReturnType<typeof createRoomLabels>;
   readonly editor: ReturnType<typeof lazyEditor>;
+  private readonly pipeline: RenderPipeline;
 
   constructor() {
-    this.renderer = new T.WebGLRenderer({ antialias: true });
-    const r = this.renderer;
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.25));
-    Object.assign(r.domElement.style, { position: 'absolute', inset: '0', zIndex: '1' });
-    r.shadowMap.enabled = true;
-    r.shadowMap.autoUpdate = false; // the room is static: shadows are recomputed only when something changes
-    r.shadowMap.type = T.PCFSoftShadowMap;
-    r.toneMapping = T.ACESFilmicToneMapping;
-    r.toneMappingExposure = 0.92;
-    r.outputColorSpace = T.SRGBColorSpace;
-    $('stage').prepend(r.domElement);
+    this.renderer = createRenderer();
     this.camera = new T.PerspectiveCamera(65, 1, 0.045, 320);
     this.scene = scene;
     scene.background = new T.Color('#c7d7de');
@@ -80,7 +67,7 @@ export class Viewer {
     this.labels = createRoomLabels($('roomLabels'), this.camera);
     attachInput(this);
     this.editor = lazyEditor(this);
-    this.#watchContext();
+    this.pipeline = new RenderPipeline(this);
     new ResizeObserver(() => this.resize()).observe($('stage'));
   }
 
@@ -162,7 +149,7 @@ export class Viewer {
     this.#install(raw);
     upper.visible = exterior.visible = !this.st.aerial;
     this.hud.setRoomText((this.rooms.get(this.st.currentRoom) ?? this.rooms.get(this.plan.startRoom)) as Room);
-    this.#moveOutIfBlocked();
+    moveOutIfBlocked(this);
     this.refreshLighting();
   }
 
@@ -221,7 +208,7 @@ export class Viewer {
 
   /** Something that moves collision boxes or changes what is drawn has been toggled. */
   changed() {
-    this.#moveOutIfBlocked();
+    moveOutIfBlocked(this);
     this.hud.updateActions();
     this.minimap.invalidate();
     this.shadowsDirty = true;
@@ -240,180 +227,20 @@ export class Viewer {
     await this.open(this.planId);
   }
 
-  #appliedHigh: boolean | null = null;
+  applyQuality() { this.pipeline.applyQuality(); }
 
-  applyQuality() {
-    const high = this.hud.quality === 'high', r = this.renderer;
-    // a plain rebuild (an edit in the editor) keeps what the controller learned; only a quality change starts over
-    const max = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25);
-    if (this.#appliedHigh !== high) { this.#appliedHigh = high; this.#res.reset(max, performance.now()); }
-    r.setPixelRatio(this.#res.ratio);
-    const size = Math.min(r.capabilities.maxTextureSize, high ? 4096 : 2048), sun = this.lighting.sun;
-    if (sun.shadow.mapSize.x !== size) {
-      sun.shadow.map?.dispose();
-      sun.shadow.map = null;
-      sun.shadow.mapSize.set(size, size);
-    }
-    this.shadowsDirty = true;
-    this.#syncPost(high);
-    setMirrors(high).catch((e) => console.error('mirrors unavailable', e));
-    this.resize();
-    this.hud.setStats('Materiales HD · ' + (high ? 'sombras altas' : 'modo compatible'));
-  }
-
-  #post: Awaited<ReturnType<typeof createPost>> | null = null;
-  #postBusy = false;
-
-  /** Turns the AO + bloom pipeline on for high quality and off (freeing its buffers) otherwise. */
-  async #syncPost(high: boolean) {
-    if (!high) {
-      this.#post?.dispose();
-      this.#post = null;
-      return;
-    }
-    if (this.#post || this.#postBusy) return;
-    this.#postBusy = true;
-    try {
-      const post = await createPost(this.renderer, scene, this.camera);
-      if (this.hud.quality === 'high') {
-        this.#post = post;
-        this.resize();
-        this.shadowsDirty = true;
-      } else post.dispose();
-    } catch (e) {
-      console.error('post-processing unavailable', e);
-    } finally {
-      this.#postBusy = false;
-    }
-  }
-
-  resize() {
-    const stage = $('stage');
-    const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
-    this.renderer.setSize(w, h, false);
-    this.#post?.resize(w, h);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-  }
-
-  #watchContext() {
-    const canvas = this.renderer.domElement;
-    canvas.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault();
-      this.contextLost = true;
-      this.hud.showMessage('Se ha perdido el contexto gráfico. Recarga la página para recuperar el visor.', true);
-    });
-    canvas.addEventListener('webglcontextrestored', () => {
-      this.contextLost = false;
-      this.hud.showMessage('');
-      this.shadowsDirty = true;
-      this.resize();
-    });
-  }
-
-  #syncActualRoom() {
-    const st = this.st;
-    if (st.aerial) return;
-    const id = this.roomAt(st.x, st.y);
-    if (id !== st.currentRoom) {
-      st.currentRoom = id;
-      this.hud.setRoomText(this.rooms.get(id) as Room);
-      this.hud.updateActions();
-    }
-  }
-
-  #moveOutIfBlocked() {
-    const st = this.st;
-    if (st.aerial || this.pass(st.x, st.y)) return;
-    const u = 1.9 / this.plan.unitCm;
-    for (let r = 5 * u; r <= 85 * u; r += 5 * u)
-      for (let i = 0; i < 32; i++) {
-        const a = (i * Math.PI) / 16, nx = st.x + r * Math.cos(a), ny = st.y + r * Math.sin(a);
-        if (this.roomAt(nx, ny) === st.currentRoom && this.pass(nx, ny)) {
-          st.x = nx;
-          st.y = ny;
-          return;
-        }
-      }
-  }
-
-  #updateCamera(dt: number) {
-    const { st, keys, camera, plan } = this;
-    if (st.aerial) {
-      const { min, max } = plan.overview, [cx, cy] = plan.overview.center.map((v) => v * S);
-      st.orbit += (-touchInput.move.x + touchInput.look.x) * dt * 1.35;
-      st.dist = clamp(st.dist + (touchInput.move.y + touchInput.look.y) * dt * 6, min, max);
-      if (keys.has('a') || keys.has('q')) st.orbit += dt;
-      if (keys.has('d') || keys.has('e')) st.orbit -= dt;
-      if (keys.has('w')) st.dist = Math.max(min, st.dist - dt * 6);
-      if (keys.has('s')) st.dist = Math.min(max, st.dist + dt * 6);
-      camera.position.set(cx + Math.sin(st.orbit) * st.dist * 0.45, st.dist * 0.92, cy + Math.cos(st.orbit) * st.dist * 0.45);
-      camera.lookAt(cx, 0.15, cy);
-      return;
-    }
-    const u = 1.9 / plan.unitCm; // speed was tuned in original 1.9 cm units
-    st.yaw -= touchInput.look.x * dt * 1.85;
-    st.pitch = clamp(st.pitch - touchInput.look.y * dt * 1.25, -1.1, 1.1);
-    if (keys.has('q') || keys.has('arrowleft')) st.yaw += dt * 1.65;
-    if (keys.has('e') || keys.has('arrowright')) st.yaw -= dt * 1.65;
-    const f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - touchInput.move.y;
-    const r = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0) + touchInput.move.x;
-    const v = (65 * u * dt) / Math.max(1, Math.hypot(f, r));
-    const dx = (Math.sin(st.yaw) * f - Math.cos(st.yaw) * r) * v, dy = (Math.cos(st.yaw) * f + Math.sin(st.yaw) * r) * v;
-    if (this.pass(st.x + dx, st.y)) st.x += dx;
-    if (this.pass(st.x, st.y + dy)) st.y += dy;
-    this.#syncActualRoom();
-    camera.position.copy(P(st.x, st.y, 1.65));
-    camera.lookAt(camera.position.clone().add(new T.Vector3(Math.sin(st.yaw) * Math.cos(st.pitch), Math.sin(st.pitch), Math.cos(st.yaw) * Math.cos(st.pitch))));
-  }
+  resize() { this.pipeline.resize(); }
 
   #prev = performance.now();
-  #lastStats = 0;
-  #lastCull = 0;
-  #res = new AdaptiveResolution();
 
   #frame(now: number) {
     const dt = Math.min(0.05, (now - this.#prev) / 1000);
-    const ratio = this.#res.tick(now, document.hidden);
-    if (ratio != null) {
-      this.renderer.setPixelRatio(ratio);
-      this.resize();
-      this.shadowsDirty = true;
-    }
+    this.pipeline.adaptResolution(now);
     this.#prev = now;
-    this.#updateCamera(dt);
+    updateCamera(this, dt);
     this.editor.tick(); // first-person furniture grab follows the camera of this frame
     if (this.contextLost) return;
-    const r = this.renderer;
-    try {
-      const radius = this.st.aerial ? Infinity : DETAIL_RADIUS;
-      if (this.shadowsDirty) {
-        // shadows are baked with every small detail visible, then distance culling resumes
-        cullDetail(this.detailMeshes, this.camera.position, Infinity);
-        r.shadowMap.needsUpdate = true;
-      } else if (now - this.#lastCull > 200) {
-        cullDetail(this.detailMeshes, this.camera.position, radius);
-        this.#lastCull = now;
-      }
-      r.setRenderTarget(null);
-      r.setScissorTest(false);
-      if (this.shadowsDirty) dirtyMirrors();
-      syncMirrors(!this.st.aerial, this.camera.position);
-      if (this.#post) this.#post.render();
-      else r.render(scene, this.camera);
-      if (this.shadowsDirty) {
-        this.shadowsDirty = false;
-        cullDetail(this.detailMeshes, this.camera.position, radius);
-      }
-      if (now - this.#lastStats > 1500) {
-        this.#lastStats = now;
-        const high = this.hud.quality === 'high';
-        this.hud.setStats(`${high ? 'Alta' : 'Normal'} · ${r.info.render.triangles.toLocaleString('es-ES')} triángulos · ${r.info.render.calls} llamadas/frame`);
-      }
-    } catch (e) {
-      this.hud.showMessage('Error de renderizado: ' + ((e as Error).message || e), true);
-      console.error(e);
-    }
+    this.pipeline.render(now);
     this.minimap.draw(this.st, this.plug);
     this.labels.update(this.st.aerial);
   }
