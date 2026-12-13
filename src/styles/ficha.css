@@ -42,6 +42,6 @@
 #compareTable td.best { color: #9be7a8; font-weight: 650; }
 #compareTable td.empty { color: rgba(255, 255, 255, 0.25); }
 #compareTable td.note { white-space: pre-wrap; font-size: 12px; max-width: 260px; }
-#ficha:not([open]) { width: auto; }
+#ficha:not([open]) { width: auto; border-radius: 999px; background: var(--glass); } /* closed, it is one more pill like the rest; open, it is a panel full of text and stays opaque */
 body.touch-mode #bottomBar { left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); } /* between the two sticks */
 body.touch-mode #ficha { max-height: calc(100vh - 200px); }
