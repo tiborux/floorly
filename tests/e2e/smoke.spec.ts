@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { openPlan, viewer } from './helpers';
 
 test('opens a plan at the entrance without errors', async ({ page }) => {
@@ -72,4 +72,31 @@ test('the view switch buttons sit evenly inside their pill', async ({ page }) =>
   expect(Math.abs(gaps.top - gaps.bottom)).toBeLessThan(0.6); // it used to overflow by 2px at the bottom
   expect(Math.abs(gaps.left - gaps.right)).toBeLessThan(0.6);
   expect(Math.abs(gaps.left - gaps.top)).toBeLessThan(0.6);
+});
+
+test.describe('liquid glass', () => {
+  const surface = (page: Page) =>
+    page.evaluate(() => getComputedStyle(document.querySelector('.pill')!).backgroundImage);
+
+  test('is on by default with a mouse and the setting turns it off, bringing the CSS surface back', async ({ page }) => {
+    const errors = await openPlan(page);
+    await expect(page.locator('body')).toHaveClass(/glass-on/);
+    expect(await surface(page)).toBe('none'); // the shader draws the glass under the pill
+    await page.locator('#settingsBtn').click();
+    await page.locator('#glass').selectOption('off');
+    await expect(page.locator('body')).not.toHaveClass(/glass-on/);
+    expect(await surface(page)).not.toBe('none'); // the pill is drawn by CSS again
+    await page.locator('#glass').selectOption('on');
+    await expect(page.locator('body')).toHaveClass(/glass-on/);
+    expect(errors).toEqual([]);
+  });
+
+  test('also runs on top of the high quality pipeline', async ({ page }) => {
+    const errors = await openPlan(page);
+    await page.locator('#settingsBtn').click();
+    await page.locator('#quality').selectOption('high');
+    await page.waitForTimeout(3000);
+    await expect(page.locator('body')).toHaveClass(/glass-on/);
+    expect(errors).toEqual([]);
+  });
 });

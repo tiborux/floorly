@@ -7,6 +7,7 @@ import { $ } from '../ui/dom';
 import { createPost } from './post';
 import { AdaptiveResolution } from './resolution';
 import { setMirrors, syncMirrors, dirtyMirrors } from './mirrors';
+import { GlassOverlay } from './glass';
 import type { Viewer } from './viewer';
 
 const DETAIL_RADIUS = 7; // metres: small details farther than this are not drawn in first person
@@ -32,6 +33,8 @@ export class RenderPipeline {
   #res = new AdaptiveResolution();
   #lastStats = 0;
   #lastCull = 0;
+  /** The liquid glass over the pills (null while it is switched off). */
+  #glass: GlassOverlay | null = null;
 
   constructor(private readonly v: Viewer) {
     this.#watchContext();
@@ -52,9 +55,27 @@ export class RenderPipeline {
     }
     v.shadowsDirty = true;
     this.#syncPost(high);
+    this.#syncGlass();
     setMirrors(high).catch((e) => console.error('mirrors unavailable', e));
     this.resize();
     v.hud.setStats('Materiales HD · ' + (high ? 'sombras altas' : 'modo compatible'));
+  }
+
+  /** Creates or frees the liquid glass overlay to match the setting; while it runs the pills' CSS surface steps aside. */
+  #syncGlass() {
+    const want = this.v.hud.glass;
+    if (want && !this.#glass) {
+      this.#glass = new GlassOverlay(this.v.renderer);
+      document.body.classList.add('glass-on');
+    } else if (!want && this.#glass) {
+      this.#dropGlass();
+    }
+  }
+
+  #dropGlass() {
+    this.#glass?.dispose();
+    this.#glass = null;
+    document.body.classList.remove('glass-on');
   }
 
   /** Turns the AO + bloom pipeline on for high quality and off (freeing its buffers) otherwise. */
@@ -117,6 +138,16 @@ export class RenderPipeline {
     }
   }
 
+  /** The glass is decoration: if it fails the pills simply go back to their CSS look. */
+  #paintGlass() {
+    try {
+      this.#glass?.render();
+    } catch (e) {
+      console.error('liquid glass unavailable', e);
+      this.#dropGlass();
+    }
+  }
+
   /** Draws one frame (small details are culled by distance; shadows are baked only when something changed). */
   render(now: number) {
     const { v } = this, r = v.renderer;
@@ -145,6 +176,7 @@ export class RenderPipeline {
         const high = v.hud.quality === 'high';
         v.hud.setStats(`${high ? 'Alta' : 'Normal'} · ${r.info.render.triangles.toLocaleString('es-ES')} triángulos · ${r.info.render.calls} llamadas/frame`);
       }
+      this.#paintGlass();
     } catch (e) {
       v.hud.showMessage('Error de renderizado: ' + ((e as Error).message || e), true);
       console.error(e);

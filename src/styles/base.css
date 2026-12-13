@@ -42,3 +42,10 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #14141a; col
 @media (prefers-reduced-transparency: reduce) {
   .pill, .panel, #ficha, #map, #contextActions button { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* With the liquid glass pass running (body.glass-on) the pills' glass is drawn by the shader under them: the CSS surface
+   steps aside and only the soft drop shadow stays. */
+body.glass-on .pill {
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-color: transparent; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+}

@@ -28,3 +28,12 @@ test('in the aerial view the map and sticks give way and a label opens on tap', 
   await expect(page.locator('#touchControls')).toBeHidden();
   expect(await viewer(page, (v) => v.st.aerial)).toBe(true);
 });
+
+test('liquid glass is off by default on a phone (it costs a pass per frame) and can be switched on', async ({ page }) => {
+  await openPlan(page);
+  await expect(page.locator('body')).not.toHaveClass(/glass-on/);
+  await page.locator('#moreBtn').tap();
+  await page.locator('#settingsBtn').tap();
+  await page.locator('#glass').selectOption('on');
+  await expect(page.locator('body')).toHaveClass(/glass-on/);
+});
