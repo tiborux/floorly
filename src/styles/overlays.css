@@ -21,7 +21,7 @@
 #fallback {
   position: absolute; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%);
   max-width: min(85vw, 480px); padding: 14px 20px; border-radius: 14px; text-align: center;
-  background: var(--glass-solid); border: 1px solid var(--border); color: var(--fg); box-shadow: var(--shadow);
+  background: var(--sheen), var(--glass-solid); border: 1px solid var(--rim); color: var(--fg); box-shadow: var(--shadow), var(--glass-edge);
 }
 #fallback[data-error='1'] { border-color: #e06c6c; }
 

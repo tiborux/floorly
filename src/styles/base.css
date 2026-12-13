@@ -1,13 +1,19 @@
 /* Variables, resets and the glass look shared by every floating surface. */
 /* Viewer-first layout: the 3D view fills the window; every control floats on top as translucent glass. */
 :root {
-  --glass: rgba(22, 22, 26, 0.58);
-  --glass-solid: rgba(24, 24, 28, 0.88);
+  --glass: rgba(30, 30, 36, 0.5);
+  --glass-solid: rgba(26, 26, 31, 0.82);
   --border: rgba(255, 255, 255, 0.14);
+  /* "Liquid glass": a soft sheen across the surface, a bright rim that is strongest on the top edge (light comes from above),
+     and a faint inner glow, over a heavily blurred and saturated backdrop. */
+  --rim: rgba(255, 255, 255, 0.24);
+  --sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 34%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.1) 100%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.1), inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset -1px 0 0 rgba(255, 255, 255, 0.07), inset 0 0 22px rgba(255, 255, 255, 0.06);
   --fg: #f5f5f4;
-  --fg-dim: rgba(245, 245, 244, 0.62);
+  --fg-dim: rgba(245, 245, 244, 0.76);
   --accent: #f2f0ea;
-  --shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.14);
   font: 14px/1.4 -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
   color-scheme: dark;
 }
@@ -20,11 +26,19 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #14141a; col
 
 /* ---- glass surfaces ---- */
 .pill, .panel, #ficha, #map, #contextActions button {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  backdrop-filter: blur(16px) saturate(1.3);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
+  background: var(--sheen), var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(0.94);
+  backdrop-filter: blur(22px) saturate(1.8) brightness(0.94);
+  border: 1px solid var(--rim);
+  box-shadow: var(--shadow), var(--glass-edge);
   color: var(--fg);
 }
 .pill { border-radius: 999px; }
+
+/* a browser without backdrop blur, or a person who asked for less transparency, gets near-solid surfaces */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pill, .panel, #ficha, #map, #contextActions button { background: var(--sheen), var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pill, .panel, #ficha, #map, #contextActions button { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
