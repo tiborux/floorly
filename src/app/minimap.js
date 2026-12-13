@@ -1,13 +1,36 @@
 // @ts-check
 // Top-down minimap. Redraws only when the player moved/turned or the scene changed.
 import { ctx, walls, obs } from '../engine/ctx.js';
+import { roomMetrics } from '../engine/plan.js';
 
-/** @param {HTMLCanvasElement} canvas */
-export function createMinimap(canvas) {
+const W = 180, H = 200; // logical size of the drawing; the canvas gets more pixels when it is shown bigger
+
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {(x: number, y: number) => void} [onTap]  a tap on the enlarged map, as a plan point
+ */
+export function createMinimap(canvas, onTap) {
   const mc = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   /** @type {import('../engine/types.js').Plan} */ let plan;
   let k = 1, u = 1, ox = 6, oy = 6;
   let dirty = true, last = '';
+  const phone = () => document.body.classList.contains('touch-mode');
+
+  // On a phone the map is small until tapped: then it grows, shows room names, and a tap on a room walks you there.
+  canvas.addEventListener('click', (e) => {
+    if (!phone()) return;
+    if (!canvas.classList.contains('expanded')) { setExpanded(true); return; }
+    const r = canvas.getBoundingClientRect();
+    const lx = ((e.clientX - r.left) / r.width) * W, ly = ((e.clientY - r.top) / r.height) * H;
+    setExpanded(false);
+    onTap?.((lx - ox) / k + plan.bounds.minX, (ly - oy) / k + plan.bounds.minY);
+  });
+  document.addEventListener('pointerdown', (e) => { if (canvas.classList.contains('expanded') && e.target !== canvas) setExpanded(false); });
+  /** @param {boolean} on */
+  function setExpanded(on) {
+    canvas.classList.toggle('expanded', on);
+    dirty = true;
+  }
 
   return {
     canvas,
@@ -16,23 +39,28 @@ export function createMinimap(canvas) {
       plan = p;
       const b = p.bounds;
       const w = b.maxX - b.minX, h = b.maxY - b.minY;
-      k = Math.min(168 / w, 188 / h);
-      ox = (180 - w * k) / 2; // the plan is centred in the canvas, not pinned to its top-left corner
-      oy = (200 - h * k) / 2;
+      k = Math.min((W - 12) / w, (H - 12) / h);
+      ox = (W - w * k) / 2; // the plan is centred in the canvas, not pinned to its top-left corner
+      oy = (H - h * k) / 2;
       u = 1.9 / p.unitCm; // stroke widths were tuned in the original 1.9 cm units
       dirty = true;
     },
     invalidate() {
       dirty = true;
     },
-    /** @param {{x: number, y: number, yaw: number, aerial: boolean}} st @param {any} plug */
+    /** @param {{x: number, y: number, yaw: number, aerial: boolean, currentRoom: number}} st @param {any} plug */
     draw(st, plug) {
-      const sig = `${st.x.toFixed(1)},${st.y.toFixed(1)},${st.yaw.toFixed(2)},${st.aerial}`;
+      const big = canvas.classList.contains('expanded'), compact = phone();
+      const sig = `${st.x.toFixed(1)},${st.y.toFixed(1)},${st.yaw.toFixed(2)},${st.aerial},${st.currentRoom},${big},${compact}`;
+      // enough pixels for the size it is shown at (it is sharper when enlarged)
+      const res = Math.max(1, Math.ceil((canvas.clientWidth * (window.devicePixelRatio || 1)) / W));
+      if (canvas.width !== W * res) { canvas.width = W * res; canvas.height = H * res; dirty = true; }
       if (!dirty && sig === last) return;
       dirty = false;
       last = sig;
       const b = plan.bounds;
-      mc.clearRect(0, 0, 180, 200);
+      mc.setTransform(res, 0, 0, res, 0, 0);
+      mc.clearRect(0, 0, W, H);
       mc.save();
       mc.translate(ox - b.minX * k, oy - b.minY * k);
       mc.scale(k, k);
@@ -41,8 +69,26 @@ export function createMinimap(canvas) {
       plan.outline.forEach(([px, py], i) => (i ? mc.lineTo(px, py) : mc.moveTo(px, py)));
       mc.closePath();
       mc.fill();
+      const here = compact ? plan.rooms.find((r) => r.id === st.currentRoom)?.polygon : null;
+      if (here?.length) { // the room you are in, lit up
+        mc.fillStyle = 'rgba(108,194,255,0.28)';
+        mc.beginPath();
+        here.forEach(([px, py], i) => (i ? mc.lineTo(px, py) : mc.moveTo(px, py)));
+        mc.closePath();
+        mc.fill();
+      }
+      if (compact) { // dark edge under the walls so they read on light and dark scenes alike
+        mc.strokeStyle = 'rgba(15,15,20,0.6)';
+        mc.lineWidth = 11 * u;
+        for (const [a, c, d, e] of walls) {
+          mc.beginPath();
+          mc.moveTo(a, c);
+          mc.lineTo(d, e);
+          mc.stroke();
+        }
+      }
       mc.strokeStyle = '#ece9e2';
-      mc.lineWidth = 7 * u;
+      mc.lineWidth = (compact ? 9 : 7) * u;
       for (const [a, c, d, e] of walls) {
         mc.beginPath();
         mc.moveTo(a, c);
@@ -65,7 +111,7 @@ export function createMinimap(canvas) {
       }
       if (!st.aerial) {
         // field-of-view cone fading out, plus a dot with a white ring on top
-        const a = Math.PI / 2 - st.yaw, R = 78 * u, half = 0.55;
+        const a = Math.PI / 2 - st.yaw, R = (compact ? 110 : 78) * u, half = compact ? 0.62 : 0.55;
         const g = mc.createRadialGradient(st.x, st.y, 0, st.x, st.y, R);
         g.addColorStop(0, 'rgba(108,194,255,0.85)');
         g.addColorStop(1, 'rgba(108,194,255,0)');
@@ -76,14 +122,29 @@ export function createMinimap(canvas) {
         mc.closePath();
         mc.fill();
         mc.beginPath();
-        mc.arc(st.x, st.y, 10 * u, 0, Math.PI * 2);
+        mc.arc(st.x, st.y, (compact ? 15 : 10) * u, 0, Math.PI * 2);
         mc.fillStyle = '#4aa8ff';
         mc.fill();
-        mc.lineWidth = 4 * u;
+        mc.lineWidth = (compact ? 5 : 4) * u;
         mc.strokeStyle = '#fff';
         mc.stroke();
       }
       mc.restore();
+      if (big && compact) { // names, drawn in screen space so they stay the same size whatever the plan scale
+        mc.font = '600 8px -apple-system, system-ui, sans-serif';
+        mc.textAlign = 'center';
+        mc.textBaseline = 'middle';
+        mc.lineJoin = 'round';
+        for (const r of plan.rooms) {
+          const m = roomMetrics(plan, r), c = m?.center ?? [r.spawn.x, r.spawn.y];
+          const x = ox + (c[0] - b.minX) * k, y = oy + (c[1] - b.minY) * k;
+          mc.lineWidth = 3;
+          mc.strokeStyle = 'rgba(15,15,20,0.75)';
+          mc.strokeText(r.name, x, y);
+          mc.fillStyle = r.id === st.currentRoom ? '#9bd4ff' : '#fff';
+          mc.fillText(r.name, x, y);
+        }
+      }
     },
   };
 }

@@ -139,7 +139,14 @@ body.touch-mode #touchControls{display:block}
 body.touch-mode #hint, body.touch-mode #planInfo { display: none; }
 body.touch-mode #map {
   top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 12px; right: auto; bottom: auto;
-  width: 84px !important; height: 94px !important; border-radius: 12px;
+  width: 100px !important; height: 112px !important; border-radius: 12px;
+  background: rgba(22, 22, 26, 0.36); pointer-events: auto; touch-action: manipulation; cursor: pointer;
+  transition: width 0.18s, height 0.18s;
+}
+/* tapped: the map grows, centred, with the room names; a tap on a room goes there */
+body.touch-mode #map.expanded {
+  --w: min(80vw, 340px, calc(56dvh * 0.9));
+  left: 50%; transform: translateX(-50%); width: var(--w) !important; height: calc(var(--w) * 200 / 180) !important; z-index: 7; background: rgba(22, 22, 26, 0.55);
 }
 body.touch-mode #contextActions { top: calc(max(12px, env(safe-area-inset-top)) + 54px); right: 12px; transform: none; }
 

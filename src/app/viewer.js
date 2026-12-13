@@ -66,7 +66,10 @@ export class Viewer {
     this.detailChoice = localStorage.getItem(PREFIX + 'detail') ?? 'auto';
 
     this.hud = createHud(this);
-    this.minimap = createMinimap(/** @type {HTMLCanvasElement} */ (document.getElementById('map')));
+    this.minimap = createMinimap(/** @type {HTMLCanvasElement} */ (document.getElementById('map')), (x, y) => {
+      const id = this.roomAt(x, y); // a tap on the enlarged map walks you to that room
+      if (this.rooms.has(id)) this.go(id);
+    });
     this.labels = createRoomLabels(/** @type {HTMLElement} */ (document.getElementById('roomLabels')), this.camera);
     attachInput(this);
     this.editor = lazyEditor(this);
