@@ -15,7 +15,10 @@ const REACH = 3.5; // metres
  * @property {() => number} unit                       plan units → cm
  * @property {(i: number) => {it: any, def: any} | null} piece
  * @property {(i: number, cursor?: boolean) => void} setHover
- * @property {(i: number, pos?: {x: number, y: number} | null) => string | null} showFurn
+ * @property {(i: number, pos?: {x: number, y: number} | null, extra?: {it: any, def: any} | null) => string | null} showFurn
+ * @property {() => void} toggleCatalog               opens / closes the furniture catalog panel
+ * @property {() => void} closeCatalog                closes it unless the editor is using it
+ * @property {() => boolean} catalogOpen
  * @property {() => void} ensureMarks                  puts the marks back into the scene (opening a plan clears it)
  * @property {T.Object3D} furnMark
  * @property {(change: (plan: any) => void) => void} walkCommit  edits a copy of the live plan and commits it
@@ -36,7 +39,7 @@ export function createGrab(viewer, ctx) {
   };
   canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') setPointer(e); }, true);
   const floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
-  /** @type {{i: number, planId: string, pos: {x: number, y: number, rot: number}, orig: {x: number, y: number}, group: T.Group, issue: string | null, msg: string} | null} */ let held = null;
+  /** `i` = index in the plan, or -1 for a new piece from the catalog that is not in the plan until it is put down. @type {{i: number, it: any, def: any, planId: string, pos: {x: number, y: number, rot: number}, orig: {x: number, y: number}, group: T.Group, issue: string | null, msg: string} | null} */ let held = null;
   let aimed = -1;
   const walking = () => !ctx.isActive() && !viewer.st.aerial && !!viewer.raw;
 
@@ -92,8 +95,8 @@ export function createGrab(viewer, ctx) {
   };
 
   /** The piece in hand, drawn on its own (the scene is built without it while it is carried). */
-  function carried(/** @type {number} */ i, /** @type {number} */ rot) {
-    const g = buildPlacedGroup({ ...planNow().furniture[i], rot }, unit());
+  function carried(/** @type {any} */ it, /** @type {number} */ rot) {
+    const g = buildPlacedGroup({ ...it, rot }, unit());
     scene.add(g);
     return g;
   }
@@ -105,36 +108,39 @@ export function createGrab(viewer, ctx) {
     const h = held;
     held = null;
     disposeGroup(h.group);
-    if (h.planId === viewer.planId && viewer.raw.furniture?.[h.i]?.hidden) {
+    if (h.i >= 0 && h.planId === viewer.planId && viewer.raw.furniture?.[h.i]?.hidden) {
       const clean = structuredClone(viewer.raw);
       delete clean.furniture[h.i].hidden;
       viewer.rebuild(clean);
     }
   }
 
+  const furnishBtn = /** @type {HTMLElement} */ (document.getElementById('furnish3d'));
   let grabCursor = false;
   /** Called every frame: lights up / carries the furniture. */
   function tick() {
+    furnishBtn.hidden = !walking();
     if (!walking()) {
       if (grabCursor) { canvas.style.cursor = ''; grabCursor = false; }
       if (held) release();
+      ctx.closeCatalog();
       if (aimed >= 0) { aimed = -1; ctx.setHover(-1, false); }
       if (!grabHint.hidden) setHint('');
       return;
     }
     ctx.ensureMarks();
     if (held) {
-      const q = piece(held.i);
+      const q = held.i >= 0 ? piece(held.i) : { it: held.it, def: held.def };
       if (!q || held.planId !== viewer.planId) { release(); return; }
       const grid = 5 / unit(), [fx, fy] = floorPoint();
       const [, , w, d] = footprint({ x: 0, y: 0, rot: held.pos.rot }, q.def, unit());
       const snapped = snapToWalls(planNow(), { x: Math.round(fx / grid) * grid, y: Math.round(fy / grid) * grid }, [w, d]);
       held.pos = { ...snapped, rot: held.pos.rot };
-      held.issue = ctx.showFurn(held.i, held.pos);
+      held.issue = ctx.showFurn(held.i, held.pos, held.i < 0 ? q : null);
       held.group.position.set((held.pos.x - held.orig.x) * (unit() / 100), 0, (held.pos.y - held.orig.y) * (unit() / 100));
       canvas.style.cursor = 'grabbing';
       grabCursor = true;
-      setHint(held.msg || `Clic o F soltar · R girar · Esc cancelar${held.issue ? ` · ⚠ ${ISSUES[held.issue]}` : ''}`);
+      setHint(held.msg || `Clic o F ${held.i < 0 ? 'colocar' : 'soltar'} · R girar · Esc cancelar${held.issue ? ` · ⚠ ${ISSUES[held.issue]}` : ''}`);
       return;
     }
     const i = aim();
@@ -150,12 +156,24 @@ export function createGrab(viewer, ctx) {
     const q = piece(aimed);
     if (!q || held) return;
     const i = aimed, rot = quarter(q.it.rot) * 90, orig = { x: q.it.x, y: q.it.y };
-    const group = carried(i, rot); // built from the plan as it is, then the plan is rebuilt without the piece
+    const group = carried(q.it, rot); // built from the plan as it is, then the plan is rebuilt without the piece
     const bare = structuredClone(viewer.raw);
     bare.furniture[i].hidden = true;
     viewer.rebuild(bare);
     scene.add(group);
-    held = { i, planId: viewer.planId, pos: { ...orig, rot }, orig, group, issue: null, msg: '' };
+    held = { i, it: q.it, def: q.def, planId: viewer.planId, pos: { ...orig, rot }, orig, group, issue: null, msg: '' };
+    aimed = -1;
+    ctx.setHover(-1, false);
+    tick();
+  }
+
+  /** A piece from the catalog goes into the hand, ready to be put down where the pointer points. */
+  function carryNew(/** @type {import('../furniture/index.js').CatalogItem} */ def) {
+    if (!walking() || held) return;
+    const [x, y] = floorPoint();
+    const it = { type: 'catalog', item: def.id, x, y, rot: 0 };
+    const group = carried(it, 0);
+    held = { i: -1, it, def, planId: viewer.planId, pos: { x, y, rot: 0 }, orig: { x, y }, group, issue: null, msg: '' };
     aimed = -1;
     ctx.setHover(-1, false);
     tick();
@@ -169,13 +187,16 @@ export function createGrab(viewer, ctx) {
       setTimeout(() => { h.msg = ''; }, 1500);
       return;
     }
-    const { i, pos, group } = held;
+    const { i, pos, group, it: it0 } = held;
     held = null;
     furnMark.visible = false;
     disposeGroup(group);
     ctx.walkCommit((next) => {
-      delete next.furniture[i].hidden;
-      Object.assign(next.furniture[i], pos);
+      if (i < 0) (next.furniture ??= []).push({ ...it0, ...pos }); // a new piece joins the plan
+      else {
+        delete next.furniture[i].hidden;
+        Object.assign(next.furniture[i], pos);
+      }
     });
   }
 
@@ -193,14 +214,16 @@ export function createGrab(viewer, ctx) {
     const tag = /** @type {HTMLElement} */ (e.target).tagName;
     if (tag === 'SELECT' || tag === 'INPUT') return;
     const k = e.key.toLowerCase();
-    if (k === 'f') {
+    if (k === 'b' && !held) ctx.toggleCatalog();
+    else if (k === 'escape' && !held && ctx.catalogOpen()) ctx.closeCatalog();
+    else if (k === 'f') {
       e.preventDefault();
       if (held) drop();
       else grab();
     } else if (k === 'r' && held) {
       held.pos.rot = ((quarter(held.pos.rot) + 1) % 4) * 90;
       disposeGroup(held.group);
-      held.group = carried(held.i, held.pos.rot);
+      held.group = carried(held.it, held.pos.rot);
       tick();
     } else if (k === 'escape' && held) release();
     else if ((k === 'delete' || k === 'backspace') && !held && aimed >= 0) {
@@ -211,5 +234,6 @@ export function createGrab(viewer, ctx) {
     }
   });
 
-  return { tick, release };
+  furnishBtn.onclick = () => { if (!held) ctx.toggleCatalog(); furnishBtn.blur(); };
+  return { tick, release, carryNew };
 }

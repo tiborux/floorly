@@ -373,3 +373,6 @@ body.touch-mode:has(#ficha[open]) #touchControls { display: none; }
 }
 #tooltip:not(:popover-open) { display: none; }
 #tooltip[hidden] { display: none; }
+
+body.touch-mode #furnish3d { display: none; }
+#furnish3d[hidden] { display: none; }

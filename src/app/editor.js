@@ -129,8 +129,8 @@ export function createEditor(viewer) {
   }
 
   /** Draws the selection around piece `i` (at `pos` while dragging) and returns why it does not fit, if so. */
-  function showFurn(/** @type {number} */ i, /** @type {{x: number, y: number} | null} */ pos = null) {
-    const p = piece(i);
+  function showFurn(/** @type {number} */ i, /** @type {{x: number, y: number} | null} */ pos = null, /** @type {{it: any, def: any} | null} */ extra = null) {
+    const p = extra ?? piece(i); // `extra`: a piece still in hand that is not in the plan yet
     if (!p) { furnMark.visible = false; return null; }
     const at = { ...p.it, ...(pos ?? {}) };
     const rect = footprint(at, p.def, unit());
@@ -465,6 +465,12 @@ export function createEditor(viewer) {
     describe();
   }
   const catalog = createCatalogPanel($('catalogPanel'), (def) => {
+    if (!active && !viewer.st.aerial) { // first person: the piece goes straight into the hand
+      catalog.show(false);
+      syncCatalogBtn();
+      grab.carryNew(def);
+      return;
+    }
     if (adding.on) setAdding(false);
     if (demolish) setDemolish(false);
     const next = structuredClone(work);
@@ -516,6 +522,9 @@ export function createEditor(viewer) {
   const grab = createGrab(viewer, {
     isActive: () => active,
     planNow, unit, piece, setHover, showFurn, furnMark, issues: ISSUES,
+    toggleCatalog() { catalog.show(!catalog.open); syncCatalogBtn(); },
+    closeCatalog() { if (!active && catalog.open) { catalog.show(false); syncCatalogBtn(); } },
+    catalogOpen: () => catalog.open,
     ensureMarks() { // opening a plan clears the scene, marks included
       if (!furnMark.parent) scene.add(furnMark);
       if (!hoverMark.parent) scene.add(hoverMark);
