@@ -19,13 +19,28 @@ export function createCatalogPanel(root: HTMLElement, onPick: (def: CatalogItem)
   const list = el('div', { class: 'catalog-list' });
   const close = el('button', { class: 'icon-btn', type: 'button', title: 'Cerrar', 'aria-label': 'Cerrar el catálogo' });
   close.textContent = '×';
-  root.replaceChildren(
-    el('header', {}, [el('strong', {}, ['Muebles']), close]),
-    search,
-    chips,
-    list,
-    el('p', { class: 'catalog-note' }, [CATALOG_NOTE]),
-  );
+  const catalogView = el('div', { class: 'catalog-view' }, [search, chips, list, el('p', { class: 'catalog-note' }, [CATALOG_NOTE])]);
+  // With the editor open the panel has tabs: the catalog plus whatever `addTab` registers (the flat's own furniture and versions).
+  const tabs = el('div', { class: 'catalog-tabs', role: 'tablist', hidden: '' });
+  const views: { id: string; view: HTMLElement; button: HTMLButtonElement; onShow?: () => void }[] = [];
+  root.replaceChildren(el('header', {}, [el('strong', {}, ['Muebles']), close]), tabs, catalogView);
+
+  function select(id: string) {
+    for (const v of views) {
+      v.view.hidden = v.id !== id;
+      v.button.classList.toggle('on', v.id === id);
+      v.button.setAttribute('aria-selected', String(v.id === id));
+      if (v.id === id) v.onShow?.();
+    }
+  }
+  function addView(id: string, label: string, view: HTMLElement, onShow?: () => void) {
+    const button = el('button', { type: 'button', class: 'chip', role: 'tab' }, [label]);
+    button.onclick = () => select(id);
+    tabs.append(button);
+    views.push({ id, view, button, onShow });
+  }
+  addView('catalog', 'Catálogo', catalogView);
+  select('catalog');
 
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -65,6 +80,20 @@ export function createCatalogPanel(root: HTMLElement, onPick: (def: CatalogItem)
   drawChips();
   drawList();
   return {
+    /** Adds a tab (its content goes under the tab row). */
+    addTab(id: string, label: string, view: HTMLElement, onShow?: () => void) {
+      view.hidden = true;
+      root.append(view);
+      addView(id, label, view, onShow);
+    },
+    /** Shows or hides the tab row; hiding it goes back to the catalog. */
+    setTabs(on: boolean) {
+      tabs.hidden = !on;
+      if (!on) select('catalog');
+    },
+    /** The tab being shown. */
+    get tab() { return views.find((v) => !v.view.hidden)?.id ?? 'catalog'; },
+    select,
     show(on: boolean) { root.hidden = !on; },
     get open() { return !root.hidden; },
     onClose(fn: () => void) { close.onclick = fn; },

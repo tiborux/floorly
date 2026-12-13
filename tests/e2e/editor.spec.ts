@@ -166,3 +166,38 @@ test.describe('wall editor', () => {
     await expect.poll(() => furniture(page)).toBe(0);
   });
 });
+
+test.describe('"Mi piso" tab', () => {
+  test('lists placed pieces, saves a version, and brings it back after the piece is removed', async ({ page }) => {
+    await startEditing(page);
+    await expect(page.locator('.catalog-tabs')).toBeHidden(); // no editor, no tabs
+    await page.locator('#editFurnish').click();
+    await expect(page.locator('.catalog-tabs')).toBeVisible();
+    await page.locator('.catalog-add').first().click();
+    expect(await furniture(page)).toBe(1);
+
+    await page.getByRole('tab', { name: 'Mi piso' }).click();
+    await page.locator('.mine-view select').selectOption('all');
+    await expect(page.locator('.mine-view .catalog-card')).toHaveCount(1);
+
+    await page.locator('.mine-view input[type=text]').fill('Con una pieza');
+    await page.getByRole('button', { name: 'Guardar versión' }).click();
+    await expect(page.locator('.mine-view .catalog-card')).toHaveCount(2); // the piece and the version
+
+    await page.getByRole('button', { name: /^Quitar /, exact: false }).first().click(); // take the piece out from the list
+    await expect.poll(() => furniture(page)).toBe(0);
+
+    await page.getByTitle('Volver a esta versión (se puede deshacer)').click();
+    await expect.poll(() => furniture(page)).toBe(1);
+    await page.locator('#editUndo').click(); // loading a version is an ordinary, undoable edit
+    await expect.poll(() => furniture(page)).toBe(0);
+
+    await page.reload();
+    await page.waitForFunction(() => !!window.__viewer?.plan, undefined, { timeout: 45_000 });
+    await page.locator('#modePlan').click();
+    await page.locator('#edit').click();
+    await page.locator('#editFurnish').click();
+    await page.getByRole('tab', { name: 'Mi piso' }).click();
+    await expect(page.getByTitle('Volver a esta versión (se puede deshacer)')).toHaveCount(1); // the version outlives the session
+  });
+});

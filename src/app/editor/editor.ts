@@ -17,6 +17,7 @@ import { EditSession } from './session';
 import { createWallTool } from './wallTool';
 import { createFurnitureTool, ISSUES } from './furnitureTool';
 import { createGrab } from './grab';
+import { createMineTab } from './mineTab';
 
 export function createEditor(viewer: Viewer) {
   const s = new EditSession(viewer, createOverlays());
@@ -27,9 +28,12 @@ export function createEditor(viewer: Viewer) {
   const furn = createFurnitureTool(s);
   s.tools = { walls, furniture: furn };
   const { catalog } = furn;
+  const mine = createMineTab(s, furn);
+  catalog.addTab('mine', 'Mi piso', mine.view, mine.refresh);
 
   /** The side panel text and which buttons apply to what is selected. */
   s.describe = function describe() {
+    mine.refresh();
     const w = s.work?.walls[s.selected];
     const fp = furn.piece(s.fsel);
     const tool = s.demolish || adding.on;
@@ -180,6 +184,8 @@ export function createEditor(viewer: Viewer) {
       s.history = [];
       s.selected = -1;
       s.fsel = -1;
+      mine.reset();
+      catalog.setTabs(true);
       if (!viewer.st.aerial) viewer.toggleAerial();
       panel.hidden = false;
       viewer.labels.setEditing(true);
@@ -204,6 +210,7 @@ export function createEditor(viewer: Viewer) {
       hoverMark.visible = false;
       canvas.style.cursor = '';
       catalog.show(false);
+      catalog.setTabs(false);
       furn.syncCatalogBtn();
       viewer.labels.setFurnishing(false);
       highlight.visible = false;
