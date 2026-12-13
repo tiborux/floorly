@@ -14,8 +14,7 @@ function attachJoystick(id,state){
 }
 export function resetTouch(){touchResets.forEach(fn=>fn());}
 attachJoystick('moveJoy',touchInput.move);attachJoystick('lookJoy',touchInput.look);
-function enableTouch(on){resetTouch();document.body.classList.toggle('touch-mode',on);const b=$('touchToggle');b.classList.toggle('on',on);b.title=on?'Ocultar joysticks':'Mostrar joysticks';b.setAttribute('aria-pressed',String(on));}
+function enableTouch(on){resetTouch();document.body.classList.toggle('touch-mode',on);}
 enableTouch(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
-$('touchToggle').onclick=()=>enableTouch(!document.body.classList.contains('touch-mode'));
 export function touchLabels(aerial){resetTouch();$('moveLabel').textContent=aerial?'ZOOM / GIRAR':'MOVER';$('lookLabel').textContent=aerial?'GIRAR / ZOOM':'MIRAR';}
 window.addEventListener('blur',resetTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch();});window.addEventListener('orientationchange',resetTouch);

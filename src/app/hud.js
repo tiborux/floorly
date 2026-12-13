@@ -135,18 +135,6 @@ export function createHud(viewer) {
   document.addEventListener('pointerdown', (e) => {
     if (!confirmBox.hidden && !confirmBox.contains(/** @type {Node} */ (e.target)) && !$('delPlan').contains(/** @type {Node} */ (e.target))) closeConfirm();
   });
-  $('full').onclick = async () => {
-    const stage = $('stage');
-    try {
-      const doc = /** @type {any} */ (document), el = /** @type {any} */ (stage);
-      if (doc.fullscreenElement) await doc.exitFullscreen();
-      else if (doc.webkitFullscreenElement) doc.webkitExitFullscreen?.();
-      else if (el.requestFullscreen) await el.requestFullscreen();
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    } catch (e) {
-      console.warn('Pantalla completa no disponible', e);
-    }
-  };
 
   const hud = {
     /** @param {string} text @param {boolean} [error] */
