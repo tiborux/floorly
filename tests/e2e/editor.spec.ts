@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openPlan, viewer } from './helpers';
+import { openPlan, openEmptyFlat, viewer } from './helpers';
 
 // Drives the wall editor with a real mouse. Plan coordinates are turned into screen pixels through the live camera, the
 // same way the editor turns pixels back into plan coordinates, so the tests do not depend on the window size.
@@ -25,8 +25,8 @@ async function screenOf(page: Page, x: number, y: number) {
   }, [x, y]);
 }
 
-async function startEditing(page: Page) {
-  await openPlan(page);
+async function startEditing(page: Page, empty = false) {
+  await (empty ? openEmptyFlat(page) : openPlan(page));
   await page.locator('#modePlan').click();
   await page.locator('#edit').click();
   await expect(page.locator('#editPanel')).toBeVisible();
@@ -145,7 +145,7 @@ test.describe('wall editor', () => {
   });
 
   test('moving a catalog piece by dragging it, rotating it with R and removing it with Delete', async ({ page }) => {
-    await startEditing(page);
+    await startEditing(page, true);
     await page.locator('#editFurnish').click();
     await page.locator('.catalog-add').first().click();
     expect(await furniture(page)).toBe(1);
@@ -169,7 +169,7 @@ test.describe('wall editor', () => {
 
 test.describe('"Mi piso" tab', () => {
   test('lists placed pieces, saves a version, and brings it back after the piece is removed', async ({ page }) => {
-    await startEditing(page);
+    await startEditing(page, true);
     await expect(page.locator('.catalog-tabs')).toBeHidden(); // no editor, no tabs
     await page.locator('#editFurnish').click();
     await expect(page.locator('.catalog-tabs')).toBeVisible();

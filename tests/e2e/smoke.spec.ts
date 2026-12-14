@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openPlan, viewer } from './helpers';
+import { openPlan, openEmptyFlat, viewer } from './helpers';
 
 test('opens a plan at the entrance without errors', async ({ page }) => {
   const errors = await openPlan(page);
@@ -13,7 +13,7 @@ test('toggles the aerial view and shows the room labels', async ({ page }) => {
   await page.locator('#modePlan').click();
   expect(await viewer(page, (v) => v.st.aerial)).toBe(true);
   await expect(page.locator('#modePlan')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.room-label').first()).toBeVisible();
+  await expect(page.locator('.room-label').first()).toBeVisible({ timeout: 20_000 }); // software rendering of a furnished flat is slow
   await page.locator('#modeWalk').click();
   expect(await viewer(page, (v) => v.st.aerial)).toBe(false);
   await expect(page.locator('#modeWalk')).toHaveAttribute('aria-pressed', 'true');
@@ -39,7 +39,7 @@ test('leaving the plan view closes the editor', async ({ page }) => {
 });
 
 test('adds a catalog piece from the editor and undoes it', async ({ page }) => {
-  await openPlan(page);
+  await openEmptyFlat(page);
   const pieces = () => viewer(page, (v) => (v.raw.furniture ?? []).filter((f) => f.type === 'catalog').length);
   await page.locator('#modePlan').click();
   await page.locator('#edit').click();
@@ -52,7 +52,7 @@ test('adds a catalog piece from the editor and undoes it', async ({ page }) => {
 });
 
 test('places a catalog piece from first person with B and F', async ({ page }) => {
-  await openPlan(page);
+  await openEmptyFlat(page);
   const pieces = () => viewer(page, (v) => (v.raw.furniture ?? []).filter((f) => f.type === 'catalog').length);
   await page.keyboard.press('b');
   await expect(page.locator('#catalogPanel')).toBeVisible();

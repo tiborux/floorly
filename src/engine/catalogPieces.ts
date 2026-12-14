@@ -4,7 +4,7 @@ import * as T from 'three';
 import { ctx, obs, rnd } from './ctx';
 import { box, soft, cylinder, mesh } from './primitives';
 import { mat, metal, black, clothtex } from './materials';
-import { catalogItem, footprint, quarter } from '../furniture/index';
+import { catalogItem, footprint, offFloor, quarter } from '../furniture/index';
 import type { CatalogItem, Placed, Rect } from '../types/furniture';
 import type { SurfaceMaterial } from '../types/render';
 
@@ -286,7 +286,7 @@ export function buildPlaced(it: Placed, unitCm: number) {
   } finally {
     ctx.seed = seed;
   }
-  if (def.kind !== 'rug') obs.push(footprint(it, def, unitCm));
+  if (!offFloor(def)) obs.push(footprint(it, def, unitCm)); // wall units hang above head height: nothing to bump into
 }
 
 /** One piece as a loose group of meshes (no collision), e.g. to carry it around while it is being moved. */

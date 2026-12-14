@@ -52,8 +52,8 @@ export function soft(x: number, y: number, w: number, d: number, z: number, h: n
   r = Math.max(0, Math.min(r, ...B));
   const large = Math.max(...B) > 0.22 && r > 0.009,
     low = ctx.detail === 'low',
-    seg = low ? (large ? 10 : 4) : large ? 24 : 12,
-    edge = low ? (large ? 3 : 1) : large ? 8 : 4;
+    edge = low ? (large ? 3 : 1) : large ? 6 : 4, // cells across each rounded edge
+    seg = 2 * edge + 1; // ...and one flat cell in the middle: a flat face needs no more, and this keeps big pieces (sofas, beds) light
   const geo = new T.BoxGeometry(w * S, h, d * S, seg, seg, seg),
     p = geo.attributes.position,
     n = geo.attributes.normal;

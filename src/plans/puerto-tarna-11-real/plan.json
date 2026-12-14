@@ -17,12 +17,12 @@
  "height": 2.55,
  "outline": [
   [
-   0.0,
-   0.0
+   0,
+   0
   ],
   [
    946.9,
-   0.0
+   0
   ],
   [
    946.9,
@@ -45,11 +45,11 @@
    1011.1
   ],
   [
-   516.0,
+   516,
    1011.1
   ],
   [
-   516.0,
+   516,
    867.9
   ],
   [
@@ -61,19 +61,19 @@
    524.1
   ],
   [
-   0.0,
+   0,
    524.1
   ]
  ],
  "walls": [
   {
    "from": [
-    0.0,
-    0.0
+    0,
+    0
    ],
    "to": [
     946.9,
-    0.0
+    0
    ],
    "thickness": 11,
    "loadBearing": true
@@ -81,7 +81,7 @@
   {
    "from": [
     946.9,
-    0.0
+    0
    ],
    "to": [
     946.9,
@@ -160,7 +160,7 @@
     1011.1
    ],
    "to": [
-    516.0,
+    516,
     1011.1
    ],
    "thickness": 11,
@@ -176,11 +176,11 @@
   },
   {
    "from": [
-    516.0,
+    516,
     1011.1
    ],
    "to": [
-    516.0,
+    516,
     867.9
    ],
    "thickness": 11,
@@ -188,7 +188,7 @@
   },
   {
    "from": [
-    516.0,
+    516,
     867.9
    ],
    "to": [
@@ -224,7 +224,7 @@
     524.1
    ],
    "to": [
-    0.0,
+    0,
     524.1
    ],
    "thickness": 11,
@@ -232,12 +232,12 @@
   },
   {
    "from": [
-    0.0,
+    0,
     524.1
    ],
    "to": [
-    0.0,
-    0.0
+    0,
+    0
    ],
    "thickness": 11,
    "openings": [
@@ -259,11 +259,11 @@
   {
    "from": [
     173.5,
-    0.0
+    0
    ],
    "to": [
     173.5,
-    242.0
+    242
    ],
    "thickness": 11,
    "openings": [
@@ -276,12 +276,12 @@
   },
   {
    "from": [
-    0.0,
-    242.0
+    0,
+    242
    ],
    "to": [
     532.7,
-    242.0
+    242
    ],
    "thickness": 11
   },
@@ -299,7 +299,7 @@
   {
    "from": [
     532.7,
-    0.0
+    0
    ],
    "to": [
     532.7,
@@ -327,7 +327,7 @@
   {
    "from": [
     640.7,
-    0.0
+    0
    ],
    "to": [
     640.7,
@@ -412,7 +412,7 @@
   },
   {
    "from": [
-    516.0,
+    516,
     635.8
    ],
    "to": [
@@ -430,11 +430,11 @@
   },
   {
    "from": [
-    516.0,
+    516,
     635.8
    ],
    "to": [
-    516.0,
+    516,
     867.9
    ],
    "thickness": 11
@@ -449,11 +449,11 @@
    "polygon": [
     [
      640.7,
-     0.0
+     0
     ],
     [
      946.9,
-     0.0
+     0
     ],
     [
      946.9,
@@ -536,24 +536,24 @@
    "polygon": [
     [
      173.5,
-     0.0
+     0
     ],
     [
      532.7,
-     0.0
+     0
     ],
     [
      532.7,
-     242.0
+     242
     ],
     [
      173.5,
-     242.0
+     242
     ]
    ],
    "spawn": {
     "x": 460.5,
-    "y": 121.0,
+    "y": 121,
     "yaw": -1.5708
    }
   },
@@ -564,25 +564,25 @@
    "area": 3.7,
    "polygon": [
     [
-     0.0,
-     0.0
+     0,
+     0
     ],
     [
      173.5,
-     0.0
+     0
     ],
     [
      173.5,
-     242.0
+     242
     ],
     [
-     0.0,
-     242.0
+     0,
+     242
     ]
    ],
    "spawn": {
     "x": 90.1,
-    "y": 84.0,
+    "y": 84,
     "yaw": 0
    }
   },
@@ -593,19 +593,19 @@
    "area": 13.7,
    "polygon": [
     [
-     0.0,
-     242.0
+     0,
+     242
     ],
     [
      532.7,
-     242.0
+     242
     ],
     [
      532.7,
      524.1
     ],
     [
-     0.0,
+     0,
      524.1
     ]
    ],
@@ -634,11 +634,11 @@
      635.8
     ],
     [
-     516.0,
+     516,
      635.8
     ],
     [
-     516.0,
+     516,
      867.9
     ],
     [
@@ -659,7 +659,7 @@
    "area": 9.85,
    "polygon": [
     [
-     516.0,
+     516,
      635.8
     ],
     [
@@ -671,12 +671,12 @@
      1011.1
     ],
     [
-     516.0,
+     516,
      1011.1
     ]
    ],
    "spawn": {
-    "x": 584.0,
+    "x": 584,
     "y": 701.2,
     "yaw": 0
    }
@@ -747,11 +747,11 @@
    "polygon": [
     [
      532.7,
-     0.0
+     0
     ],
     [
      640.7,
-     0.0
+     0
     ],
     [
      640.7,
@@ -771,5 +771,482 @@
  ],
  "defaultRoom": 0,
  "startRoom": 0,
- "furniture": []
+ "furniture": [
+  {
+   "type": "catalog",
+   "item": "cama-nogal-180",
+   "x": 230,
+   "y": 352.5
+  },
+  {
+   "type": "catalog",
+   "item": "mesilla-roble",
+   "x": 111,
+   "y": 266.5
+  },
+  {
+   "type": "catalog",
+   "item": "mesilla-roble",
+   "x": 348.5,
+   "y": 266.5
+  },
+  {
+   "type": "catalog",
+   "item": "armario-roble-150",
+   "x": 440,
+   "y": 488.6,
+   "rot": 180
+  },
+  {
+   "type": "catalog",
+   "item": "comoda-roble",
+   "x": 28,
+   "y": 420,
+   "rot": 270
+  },
+  {
+   "type": "catalog",
+   "item": "alfombra-redonda-terracota",
+   "x": 230,
+   "y": 430
+  },
+  {
+   "type": "catalog",
+   "item": "lampara-laton",
+   "x": 30,
+   "y": 495
+  },
+  {
+   "type": "catalog",
+   "item": "planta-monstera",
+   "x": 45,
+   "y": 285
+  },
+  {
+   "type": "catalog",
+   "item": "escritorio-roble-140",
+   "x": 211.5,
+   "y": 706,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "silla-roble",
+   "x": 269,
+   "y": 706,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "alfombra-redonda-lino",
+   "x": 290,
+   "y": 706
+  },
+  {
+   "type": "catalog",
+   "item": "estanteria-roble",
+   "x": 260,
+   "y": 847.4,
+   "rot": 180
+  },
+  {
+   "type": "catalog",
+   "item": "libreria-nogal",
+   "x": 370,
+   "y": 846.4,
+   "rot": 180
+  },
+  {
+   "type": "catalog",
+   "item": "sillon-verde",
+   "x": 468,
+   "y": 760,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "lampara-terracota",
+   "x": 485,
+   "y": 830
+  },
+  {
+   "type": "catalog",
+   "item": "planta-ficus",
+   "x": 215,
+   "y": 590
+  },
+  {
+   "type": "catalog",
+   "item": "escritorio-nogal-120",
+   "x": 678,
+   "y": 975.6
+  },
+  {
+   "type": "catalog",
+   "item": "silla-nogal",
+   "x": 678,
+   "y": 922
+  },
+  {
+   "type": "catalog",
+   "item": "libreria-nogal",
+   "x": 537.5,
+   "y": 800,
+   "rot": 270
+  },
+  {
+   "type": "catalog",
+   "item": "estanteria-roble",
+   "x": 536.5,
+   "y": 700,
+   "rot": 270
+  },
+  {
+   "type": "catalog",
+   "item": "sillon-terracota",
+   "x": 758,
+   "y": 740,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "auxiliar-terracota",
+   "x": 770,
+   "y": 805
+  },
+  {
+   "type": "catalog",
+   "item": "planta-monstera",
+   "x": 740,
+   "y": 880
+  },
+  {
+   "type": "catalog",
+   "item": "lampara-terracota",
+   "x": 770,
+   "y": 975
+  },
+  {
+   "type": "catalog",
+   "item": "alfombra-redonda-terracota",
+   "x": 660,
+   "y": 900
+  },
+  {
+   "type": "catalog",
+   "item": "lavadora-blanca",
+   "x": 35.5,
+   "y": 35.5
+  },
+  {
+   "type": "catalog",
+   "item": "bajo-80-salvia",
+   "x": 105.5,
+   "y": 35.5
+  },
+  {
+   "type": "catalog",
+   "item": "alto-60-salvia",
+   "x": 35.5,
+   "y": 23
+  },
+  {
+   "type": "catalog",
+   "item": "alto-80-salvia",
+   "x": 105.5,
+   "y": 23
+  },
+  {
+   "type": "catalog",
+   "item": "cesto-ropa",
+   "x": 30,
+   "y": 210
+  },
+  {
+   "type": "catalog",
+   "item": "planta-pequena",
+   "x": 150,
+   "y": 215
+  },
+  {
+   "type": "catalog",
+   "item": "alfombra-pasillo",
+   "x": 100,
+   "y": 130
+  },
+  {
+   "type": "catalog",
+   "item": "cajonero-60-salvia",
+   "x": 209,
+   "y": 35.5
+  },
+  {
+   "type": "catalog",
+   "item": "fregadero-120-salvia",
+   "x": 299,
+   "y": 35.5
+  },
+  {
+   "type": "catalog",
+   "item": "placa-60-salvia",
+   "x": 389,
+   "y": 35.5
+  },
+  {
+   "type": "catalog",
+   "item": "nevera-crema",
+   "x": 449,
+   "y": 38
+  },
+  {
+   "type": "catalog",
+   "item": "alto-60-salvia",
+   "x": 209,
+   "y": 23
+  },
+  {
+   "type": "catalog",
+   "item": "alto-120-salvia",
+   "x": 299,
+   "y": 23
+  },
+  {
+   "type": "catalog",
+   "item": "alto-60-salvia",
+   "x": 389,
+   "y": 23
+  },
+  {
+   "type": "catalog",
+   "item": "planta-pequena",
+   "x": 505,
+   "y": 25
+  },
+  {
+   "type": "catalog",
+   "item": "mesa-cocina-roble",
+   "x": 350,
+   "y": 165
+  },
+  {
+   "type": "catalog",
+   "item": "silla-terracota",
+   "x": 270.5,
+   "y": 165,
+   "rot": 270
+  },
+  {
+   "type": "catalog",
+   "item": "silla-verde",
+   "x": 429.5,
+   "y": 165,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "comedor-nogal-200",
+   "x": 1000,
+   "y": 335
+  },
+  {
+   "type": "catalog",
+   "item": "silla-terracota",
+   "x": 955,
+   "y": 261.5
+  },
+  {
+   "type": "catalog",
+   "item": "silla-verde",
+   "x": 1045,
+   "y": 261.5
+  },
+  {
+   "type": "catalog",
+   "item": "silla-verde",
+   "x": 955,
+   "y": 408.5,
+   "rot": 180
+  },
+  {
+   "type": "catalog",
+   "item": "silla-terracota",
+   "x": 1045,
+   "y": 408.5,
+   "rot": 180
+  },
+  {
+   "type": "catalog",
+   "item": "aparador-roble-160",
+   "x": 1142.4,
+   "y": 335,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "sofa-3-terracota",
+   "x": 859.2,
+   "y": 640,
+   "rot": 270
+  },
+  {
+   "type": "catalog",
+   "item": "tv-roble-150",
+   "x": 1142.4,
+   "y": 640,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "alfombra-arena-200",
+   "x": 995,
+   "y": 640
+  },
+  {
+   "type": "catalog",
+   "item": "centro-redonda-roble",
+   "x": 990,
+   "y": 640
+  },
+  {
+   "type": "catalog",
+   "item": "sillon-verde",
+   "x": 995,
+   "y": 800,
+   "rot": 180
+  },
+  {
+   "type": "catalog",
+   "item": "sillon-terracota",
+   "x": 995,
+   "y": 500
+  },
+  {
+   "type": "catalog",
+   "item": "lampara-laton",
+   "x": 870,
+   "y": 775
+  },
+  {
+   "type": "catalog",
+   "item": "libreria-nogal",
+   "x": 827.7,
+   "y": 475,
+   "rot": 270
+  },
+  {
+   "type": "catalog",
+   "item": "estanteria-roble",
+   "x": 826.7,
+   "y": 820,
+   "rot": 270
+  },
+  {
+   "type": "catalog",
+   "item": "planta-monstera",
+   "x": 1122,
+   "y": 826
+  },
+  {
+   "type": "catalog",
+   "item": "planta-olivo",
+   "x": 1130,
+   "y": 490
+  },
+  {
+   "type": "catalog",
+   "item": "consola-recibidor",
+   "x": 800,
+   "y": 20.5
+  },
+  {
+   "type": "catalog",
+   "item": "zapatero-roble",
+   "x": 700,
+   "y": 20.5
+  },
+  {
+   "type": "catalog",
+   "item": "espejo-bano",
+   "x": 890,
+   "y": 8
+  },
+  {
+   "type": "catalog",
+   "item": "banco-recibidor",
+   "x": 750,
+   "y": 192.4,
+   "rot": 180
+  },
+  {
+   "type": "catalog",
+   "item": "alfombra-pasillo",
+   "x": 800,
+   "y": 110,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "alfombra-pasillo",
+   "x": 586,
+   "y": 300
+  },
+  {
+   "type": "catalog",
+   "item": "planta-pequena",
+   "x": 586,
+   "y": 611
+  },
+  {
+   "type": "catalog",
+   "item": "estanteria-roble",
+   "x": 586,
+   "y": 20.5
+  },
+  {
+   "type": "catalog",
+   "item": "inodoro",
+   "x": 766.7,
+   "y": 300,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "lavabo-60",
+   "x": 690,
+   "y": 244
+  },
+  {
+   "type": "catalog",
+   "item": "armario-bano-60",
+   "x": 720,
+   "y": 335.7,
+   "rot": 180
+  },
+  {
+   "type": "catalog",
+   "item": "banera-150",
+   "x": 765.7,
+   "y": 555.3,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "inodoro",
+   "x": 766.7,
+   "y": 440,
+   "rot": 90
+  },
+  {
+   "type": "catalog",
+   "item": "lavabo-80",
+   "x": 705,
+   "y": 384.7
+  },
+  {
+   "type": "catalog",
+   "item": "cesto-ropa",
+   "x": 670,
+   "y": 610
+  }
+ ]
 }

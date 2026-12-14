@@ -30,10 +30,10 @@ exports[`plans build to a stable scene > puerto-tarna-11 1`] = `
     15.2,
   ],
   "collisionHash": 3271004225,
-  "meshHash": 3636825763,
+  "meshHash": 3635248790,
   "meshes": 2335,
   "obs": 57,
-  "triangles": 1128508,
+  "triangles": 824284,
   "walls": 48,
 }
 `;
@@ -48,11 +48,11 @@ exports[`plans build to a stable scene > puerto-tarna-11-real 1`] = `
     2.55,
     10.176,
   ],
-  "collisionHash": 4074376687,
-  "meshHash": 3753267634,
-  "meshes": 220,
-  "obs": 0,
-  "triangles": 2636,
+  "collisionHash": 8842768,
+  "meshHash": 3482178077,
+  "meshes": 985,
+  "obs": 63,
+  "triangles": 201252,
   "walls": 45,
 }
 `;

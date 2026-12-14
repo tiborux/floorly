@@ -3,7 +3,7 @@ import type * as T from 'three';
 import type { CatalogItem, Placed, Point, Rect } from '../../types';
 import type { PlacedPiece, PlacementIssue } from '../../types/editor';
 import { scene } from '../../engine/ctx';
-import { catalogItem, footprint, placementIssue, snapToWalls, newPiece, quarter } from '../../furniture/index';
+import { catalogItem, footprint, offFloor, placementIssue, snapToWalls, newPiece, quarter } from '../../furniture/index';
 import { $ } from '../ui/dom';
 import { createCatalogPanel } from './catalogPanel';
 import type { EditSession } from './session';
@@ -45,19 +45,19 @@ export function createFurnitureTool(s: EditSession) {
     if (!p) { furnMark.visible = false; return null; }
     const at = { ...p.it, ...(pos ?? {}) };
     const rect = footprint(at, p.def, s.unit());
-    const issue = placementIssue(s.planNow(), rect, i, p.def.kind === 'rug');
+    const issue = placementIssue(s.planNow(), rect, i, offFloor(p.def));
     placeMark(furnMark, rect, p.def.h / 100);
     for (const m of markMats) m.color.set(issue ? '#ff3b30' : '#4aa8ff'); // red = it does not fit
     furnMark.visible = true;
     return issue;
   }
 
-  /** Topmost catalog piece under a plan point (rugs only when nothing else is there). */
+  /** Topmost catalog piece under a plan point (rugs and wall units only when nothing else is there). */
   function hitFurn(p: Point) {
     for (const rugs of [false, true])
       for (let i = (s.planNow().furniture?.length ?? 0) - 1; i >= 0; i--) {
         const q = piece(i);
-        if (!q || (q.def.kind === 'rug') !== rugs) continue;
+        if (!q || offFloor(q.def) !== rugs) continue;
         const [x, y, w, d] = footprint(q.it, q.def, s.unit());
         if (p[0] >= x && p[0] <= x + w && p[1] >= y && p[1] <= y + d) return i;
       }
@@ -164,7 +164,7 @@ export function createFurnitureTool(s: EditSession) {
     const unit = s.unit();
     const moved = Math.hypot(pos.x - at[0], pos.y - at[1]) * unit >= 1;
     if (q && moved) {
-      const issue = placementIssue(s.edited(), footprint({ ...q.it, ...pos }, q.def, unit), s.fsel, q.def.kind === 'rug');
+      const issue = placementIssue(s.edited(), footprint({ ...q.it, ...pos }, q.def, unit), s.fsel, offFloor(q.def));
       if (issue) { s.describe(); info.textContent = `No se puede dejar ahí: ${ISSUES[issue]}`; showFurn(s.fsel); return true; }
       const next = structuredClone(s.edited());
       Object.assign(next.furniture![s.fsel], pos);

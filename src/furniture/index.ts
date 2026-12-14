@@ -29,6 +29,9 @@ export const CATEGORIES = [
   ['decoración', 'Decoración'],
 ];
 
+/** Pieces that do not stand on the floor: rugs lie under things and wall units hang over the base units. They take no floor space. */
+export const offFloor = (def: CatalogItem) => def.kind === 'rug' || !!def.params?.upper;
+
 /** Normalised rotation: 0, 90, 180 or 270. */
 export const quarter = (rot?: number) => ((Math.round((rot ?? 0) / 90) % 4) + 4) % 4;
 
@@ -55,7 +58,7 @@ const distToRect = (r: number[], x: number, y: number) =>
 function occupied(f: FurnitureEntry, u: number): Rect | null {
   if (f.type === 'catalog') {
     const def = catalogItem(f.item);
-    return def && def.kind !== 'rug' ? footprint(f, def, u) : null;
+    return def && !offFloor(def) ? footprint(f, def, u) : null;
   }
   if (f.type === 'chair') return [f.x, f.y, 26, 26];
   if (f.type === 'diningTable') return [f.x - (f.r ?? 26.3), f.y - (f.r ?? 26.3), 2 * (f.r ?? 26.3), 2 * (f.r ?? 26.3)];
@@ -131,7 +134,7 @@ export function newPiece(plan: PlanLike & Pick<RawPlan, 'outline'>, def: Catalog
   const step = 10 / u;
   for (let x = Math.min(...xs); x <= Math.max(...xs); x += step) for (let y = Math.min(...ys); y <= Math.max(...ys); y += step) spots.push([x, y]);
   spots.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
-  const rug = def.kind === 'rug', pad = 20 / u; // first try with some elbow room around it, then squeezed in
+  const rug = offFloor(def), pad = 20 / u; // first try with some elbow room around it, then squeezed in
   const roomy = ([x, y]: [number, number]) => { const [fx, fy, fw, fd] = footprint({ x, y }, def, u); return !placementIssue(plan, [fx - pad, fy - pad, fw + 2 * pad, fd + 2 * pad], -1, rug); };
   const fit = spots.find(roomy) ?? spots.find(([x, y]) => !placementIssue(plan, footprint({ x, y }, def, u), -1, rug));
   const [x, y] = fit ?? [cx, cy];
