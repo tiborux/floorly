@@ -1,5 +1,5 @@
 {
- "_note": "Medidas aproximadas en cm (ancho × fondo × alto), escritas de memoria: contrástalas con la ficha de cada producto (enlace) antes de decidir una compra. No hay precios: cambian y no se han consultado.",
+ "_note": "Medidas aproximadas en cm (ancho × fondo × alto), escritas de memoria: contrástalas con la ficha de cada producto (enlace) antes de decidir una compra. No hay precios: cambian y no se han consultado. Las piezas sin enlace (cocina, baño, decoración y las de madera, terracota y verde) son genéricas: medidas típicas, sin marca.",
  "items": [
   {
    "id": "kallax-77x77",
@@ -854,6 +854,1318 @@
    "kind": "rug",
    "color": "#a8a08f",
    "url": "https://www.ikea.com/es/es/search/?q=alfombra"
+  },
+  {
+   "id": "bajo-60-salvia",
+   "brand": "",
+   "name": "Bajo 60 salvia",
+   "cat": "cocina",
+   "w": 60,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 1,
+    "rows": 1
+   }
+  },
+  {
+   "id": "bajo-80-salvia",
+   "brand": "",
+   "name": "Bajo 80 salvia",
+   "cat": "cocina",
+   "w": 80,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 2,
+    "rows": 1
+   }
+  },
+  {
+   "id": "bajo-120-salvia",
+   "brand": "",
+   "name": "Bajo 120 salvia",
+   "cat": "cocina",
+   "w": 120,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 2,
+    "rows": 1
+   }
+  },
+  {
+   "id": "cajonero-60-salvia",
+   "brand": "",
+   "name": "Cajonero 60 salvia",
+   "cat": "cocina",
+   "w": 60,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 1,
+    "rows": 3
+   }
+  },
+  {
+   "id": "fregadero-120-salvia",
+   "brand": "",
+   "name": "Fregadero 120 salvia",
+   "cat": "cocina",
+   "w": 120,
+   "d": 60,
+   "h": 104,
+   "kind": "counter",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "sink": true
+   }
+  },
+  {
+   "id": "placa-60-salvia",
+   "brand": "",
+   "name": "Placa 60 salvia",
+   "cat": "cocina",
+   "w": 60,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 1,
+    "rows": 1,
+    "hob": true
+   }
+  },
+  {
+   "id": "alto-60-salvia",
+   "brand": "",
+   "name": "Alto 60 salvia",
+   "cat": "cocina",
+   "w": 60,
+   "d": 35,
+   "h": 210,
+   "kind": "counter",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 1,
+    "upper": true
+   }
+  },
+  {
+   "id": "alto-80-salvia",
+   "brand": "",
+   "name": "Alto 80 salvia",
+   "cat": "cocina",
+   "w": 80,
+   "d": 35,
+   "h": 210,
+   "kind": "counter",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 2,
+    "upper": true
+   }
+  },
+  {
+   "id": "alto-120-salvia",
+   "brand": "",
+   "name": "Alto 120 salvia",
+   "cat": "cocina",
+   "w": 120,
+   "d": 35,
+   "h": 210,
+   "kind": "counter",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 2,
+    "upper": true
+   }
+  },
+  {
+   "id": "bajo-60-terracota",
+   "brand": "",
+   "name": "Bajo 60 terracota",
+   "cat": "cocina",
+   "w": 60,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#b9694a",
+   "params": {
+    "cols": 1,
+    "rows": 1
+   }
+  },
+  {
+   "id": "bajo-80-terracota",
+   "brand": "",
+   "name": "Bajo 80 terracota",
+   "cat": "cocina",
+   "w": 80,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#b9694a",
+   "params": {
+    "cols": 2,
+    "rows": 1
+   }
+  },
+  {
+   "id": "bajo-120-terracota",
+   "brand": "",
+   "name": "Bajo 120 terracota",
+   "cat": "cocina",
+   "w": 120,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#b9694a",
+   "params": {
+    "cols": 2,
+    "rows": 1
+   }
+  },
+  {
+   "id": "cajonero-60-terracota",
+   "brand": "",
+   "name": "Cajonero 60 terracota",
+   "cat": "cocina",
+   "w": 60,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#b9694a",
+   "params": {
+    "cols": 1,
+    "rows": 3
+   }
+  },
+  {
+   "id": "fregadero-120-terracota",
+   "brand": "",
+   "name": "Fregadero 120 terracota",
+   "cat": "cocina",
+   "w": 120,
+   "d": 60,
+   "h": 104,
+   "kind": "counter",
+   "color": "#b9694a",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "sink": true
+   }
+  },
+  {
+   "id": "placa-60-terracota",
+   "brand": "",
+   "name": "Placa 60 terracota",
+   "cat": "cocina",
+   "w": 60,
+   "d": 60,
+   "h": 90,
+   "kind": "counter",
+   "color": "#b9694a",
+   "params": {
+    "cols": 1,
+    "rows": 1,
+    "hob": true
+   }
+  },
+  {
+   "id": "alto-60-terracota",
+   "brand": "",
+   "name": "Alto 60 terracota",
+   "cat": "cocina",
+   "w": 60,
+   "d": 35,
+   "h": 210,
+   "kind": "counter",
+   "color": "#b9694a",
+   "params": {
+    "cols": 1,
+    "upper": true
+   }
+  },
+  {
+   "id": "alto-80-terracota",
+   "brand": "",
+   "name": "Alto 80 terracota",
+   "cat": "cocina",
+   "w": 80,
+   "d": 35,
+   "h": 210,
+   "kind": "counter",
+   "color": "#b9694a",
+   "params": {
+    "cols": 2,
+    "upper": true
+   }
+  },
+  {
+   "id": "alto-120-terracota",
+   "brand": "",
+   "name": "Alto 120 terracota",
+   "cat": "cocina",
+   "w": 120,
+   "d": 35,
+   "h": 210,
+   "kind": "counter",
+   "color": "#b9694a",
+   "params": {
+    "cols": 2,
+    "upper": true
+   }
+  },
+  {
+   "id": "nevera-crema",
+   "brand": "",
+   "name": "Nevera crema",
+   "cat": "cocina",
+   "w": 60,
+   "d": 65,
+   "h": 185,
+   "kind": "appliance",
+   "color": "#e8dfd0",
+   "params": {
+    "type": "fridge"
+   }
+  },
+  {
+   "id": "nevera-inox",
+   "brand": "",
+   "name": "Nevera inox",
+   "cat": "cocina",
+   "w": 70,
+   "d": 68,
+   "h": 185,
+   "kind": "appliance",
+   "color": "#bfc3c4",
+   "params": {
+    "type": "fridge"
+   }
+  },
+  {
+   "id": "lavadora-blanca",
+   "brand": "",
+   "name": "Lavadora blanca",
+   "cat": "cocina",
+   "w": 60,
+   "d": 60,
+   "h": 85,
+   "kind": "appliance",
+   "color": "#f1efe9",
+   "params": {
+    "type": "washer"
+   }
+  },
+  {
+   "id": "lavavajillas-inox",
+   "brand": "",
+   "name": "Lavavajillas inox",
+   "cat": "cocina",
+   "w": 60,
+   "d": 60,
+   "h": 85,
+   "kind": "appliance",
+   "color": "#bfc3c4",
+   "params": {
+    "type": "dish"
+   }
+  },
+  {
+   "id": "mesa-cocina-roble",
+   "brand": "",
+   "name": "Mesa de cocina roble 110×70",
+   "cat": "mesas",
+   "w": 110,
+   "d": 70,
+   "h": 75,
+   "kind": "table",
+   "color": "#b98a5e"
+  },
+  {
+   "id": "inodoro",
+   "brand": "",
+   "name": "Inodoro",
+   "cat": "baño",
+   "w": 38,
+   "d": 68,
+   "h": 80,
+   "kind": "toilet",
+   "color": "#f1efe9"
+  },
+  {
+   "id": "lavabo-60",
+   "brand": "",
+   "name": "Lavabo 60",
+   "cat": "baño",
+   "w": 60,
+   "d": 46,
+   "h": 100,
+   "kind": "counter",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 1,
+    "rows": 1,
+    "sink": true,
+    "top": "#f1efe9"
+   }
+  },
+  {
+   "id": "lavabo-80",
+   "brand": "",
+   "name": "Lavabo 80",
+   "cat": "baño",
+   "w": 80,
+   "d": 46,
+   "h": 100,
+   "kind": "counter",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "sink": true,
+    "top": "#f1efe9"
+   }
+  },
+  {
+   "id": "lavabo-100",
+   "brand": "",
+   "name": "Lavabo 100",
+   "cat": "baño",
+   "w": 100,
+   "d": 46,
+   "h": 100,
+   "kind": "counter",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 2,
+    "rows": 2,
+    "sink": true,
+    "top": "#f1efe9"
+   }
+  },
+  {
+   "id": "ducha-80x120",
+   "brand": "",
+   "name": "Ducha 80×120",
+   "cat": "baño",
+   "w": 120,
+   "d": 80,
+   "h": 190,
+   "kind": "tub",
+   "color": "#f1efe9",
+   "params": {
+    "shallow": true
+   }
+  },
+  {
+   "id": "ducha-70x90",
+   "brand": "",
+   "name": "Ducha 70×90",
+   "cat": "baño",
+   "w": 90,
+   "d": 70,
+   "h": 190,
+   "kind": "tub",
+   "color": "#f1efe9",
+   "params": {
+    "shallow": true
+   }
+  },
+  {
+   "id": "banera-170",
+   "brand": "",
+   "name": "Bañera 170×70",
+   "cat": "baño",
+   "w": 170,
+   "d": 70,
+   "h": 58,
+   "kind": "tub",
+   "color": "#f1efe9"
+  },
+  {
+   "id": "banera-150",
+   "brand": "",
+   "name": "Bañera 150×70",
+   "cat": "baño",
+   "w": 150,
+   "d": 70,
+   "h": 58,
+   "kind": "tub",
+   "color": "#f1efe9"
+  },
+  {
+   "id": "armario-bano-60",
+   "brand": "",
+   "name": "Armario baño 60",
+   "cat": "baño",
+   "w": 60,
+   "d": 30,
+   "h": 80,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "espejo-bano",
+   "brand": "",
+   "name": "Espejo 60×170 roble",
+   "cat": "decoración",
+   "w": 60,
+   "d": 5,
+   "h": 170,
+   "kind": "mirror",
+   "color": "#b98a5e"
+  },
+  {
+   "id": "cesto-ropa",
+   "brand": "",
+   "name": "Cesto de ropa",
+   "cat": "baño",
+   "w": 38,
+   "d": 38,
+   "h": 55,
+   "kind": "pouf",
+   "color": "#c9b99a"
+  },
+  {
+   "id": "planta-monstera",
+   "brand": "",
+   "name": "Planta monstera",
+   "cat": "decoración",
+   "w": 70,
+   "d": 70,
+   "h": 130,
+   "kind": "plant",
+   "color": "#b9694a",
+   "params": {
+    "leaf": "#4f7a4a"
+   }
+  },
+  {
+   "id": "planta-ficus",
+   "brand": "",
+   "name": "Planta ficus",
+   "cat": "decoración",
+   "w": 60,
+   "d": 60,
+   "h": 170,
+   "kind": "plant",
+   "color": "#b9694a",
+   "params": {
+    "leaf": "#5f7f4c",
+    "trunk": true
+   }
+  },
+  {
+   "id": "planta-olivo",
+   "brand": "",
+   "name": "Olivo en maceta",
+   "cat": "decoración",
+   "w": 60,
+   "d": 60,
+   "h": 160,
+   "kind": "plant",
+   "color": "#7a5538",
+   "params": {
+    "leaf": "#7d8b6a",
+    "trunk": true
+   }
+  },
+  {
+   "id": "planta-pequena",
+   "brand": "",
+   "name": "Planta pequeña",
+   "cat": "decoración",
+   "w": 35,
+   "d": 35,
+   "h": 55,
+   "kind": "plant",
+   "color": "#b9694a",
+   "params": {
+    "leaf": "#6f8a4e",
+    "potH": 18
+   }
+  },
+  {
+   "id": "lampara-laton",
+   "brand": "",
+   "name": "Lámpara de pie crema",
+   "cat": "decoración",
+   "w": 38,
+   "d": 38,
+   "h": 165,
+   "kind": "lamp",
+   "color": "#e8dfd0"
+  },
+  {
+   "id": "lampara-terracota",
+   "brand": "",
+   "name": "Lámpara de pie terracota",
+   "cat": "decoración",
+   "w": 38,
+   "d": 38,
+   "h": 165,
+   "kind": "lamp",
+   "color": "#b9694a"
+  },
+  {
+   "id": "espejo-pie-80",
+   "brand": "",
+   "name": "Espejo 80×180 nogal",
+   "cat": "decoración",
+   "w": 80,
+   "d": 5,
+   "h": 180,
+   "kind": "mirror",
+   "color": "#5a3b27"
+  },
+  {
+   "id": "pouf-terracota",
+   "brand": "",
+   "name": "Pouf terracota",
+   "cat": "decoración",
+   "w": 45,
+   "d": 45,
+   "h": 40,
+   "kind": "pouf",
+   "color": "#b9694a"
+  },
+  {
+   "id": "pouf-verde",
+   "brand": "",
+   "name": "Pouf verde oliva",
+   "cat": "decoración",
+   "w": 45,
+   "d": 45,
+   "h": 40,
+   "kind": "pouf",
+   "color": "#6f7a4e"
+  },
+  {
+   "id": "pouf-crema",
+   "brand": "",
+   "name": "Pouf lino",
+   "cat": "decoración",
+   "w": 50,
+   "d": 50,
+   "h": 38,
+   "kind": "pouf",
+   "color": "#d9cdb8"
+  },
+  {
+   "id": "sofa-3-terracota",
+   "brand": "",
+   "name": "Sofá 3p terracota",
+   "cat": "sofás",
+   "w": 220,
+   "d": 95,
+   "h": 82,
+   "kind": "sofa",
+   "color": "#b9694a",
+   "params": {
+    "seats": 3
+   }
+  },
+  {
+   "id": "sofa-2-terracota",
+   "brand": "",
+   "name": "Sofá 2p terracota",
+   "cat": "sofás",
+   "w": 185,
+   "d": 92,
+   "h": 82,
+   "kind": "sofa",
+   "color": "#b9694a",
+   "params": {
+    "seats": 2
+   }
+  },
+  {
+   "id": "sillon-terracota",
+   "brand": "",
+   "name": "Sillón terracota",
+   "cat": "sofás",
+   "w": 80,
+   "d": 85,
+   "h": 85,
+   "kind": "sofa",
+   "color": "#b9694a",
+   "params": {
+    "seats": 1
+   }
+  },
+  {
+   "id": "sofa-3-verde",
+   "brand": "",
+   "name": "Sofá 3p verde",
+   "cat": "sofás",
+   "w": 220,
+   "d": 95,
+   "h": 82,
+   "kind": "sofa",
+   "color": "#6f7a4e",
+   "params": {
+    "seats": 3
+   }
+  },
+  {
+   "id": "sofa-2-verde",
+   "brand": "",
+   "name": "Sofá 2p verde",
+   "cat": "sofás",
+   "w": 185,
+   "d": 92,
+   "h": 82,
+   "kind": "sofa",
+   "color": "#6f7a4e",
+   "params": {
+    "seats": 2
+   }
+  },
+  {
+   "id": "sillon-verde",
+   "brand": "",
+   "name": "Sillón verde",
+   "cat": "sofás",
+   "w": 80,
+   "d": 85,
+   "h": 85,
+   "kind": "sofa",
+   "color": "#6f7a4e",
+   "params": {
+    "seats": 1
+   }
+  },
+  {
+   "id": "sofa-3-lino",
+   "brand": "",
+   "name": "Sofá 3p lino",
+   "cat": "sofás",
+   "w": 220,
+   "d": 95,
+   "h": 82,
+   "kind": "sofa",
+   "color": "#d9cdb8",
+   "params": {
+    "seats": 3
+   }
+  },
+  {
+   "id": "sofa-2-lino",
+   "brand": "",
+   "name": "Sofá 2p lino",
+   "cat": "sofás",
+   "w": 185,
+   "d": 92,
+   "h": 82,
+   "kind": "sofa",
+   "color": "#d9cdb8",
+   "params": {
+    "seats": 2
+   }
+  },
+  {
+   "id": "sillon-lino",
+   "brand": "",
+   "name": "Sillón lino",
+   "cat": "sofás",
+   "w": 80,
+   "d": 85,
+   "h": 85,
+   "kind": "sofa",
+   "color": "#d9cdb8",
+   "params": {
+    "seats": 1
+   }
+  },
+  {
+   "id": "centro-redonda-roble",
+   "brand": "",
+   "name": "Mesa de centro redonda roble",
+   "cat": "mesas",
+   "w": 80,
+   "d": 80,
+   "h": 40,
+   "kind": "table",
+   "color": "#b98a5e",
+   "params": {
+    "round": true
+   }
+  },
+  {
+   "id": "centro-nogal",
+   "brand": "",
+   "name": "Mesa de centro nogal 110×60",
+   "cat": "mesas",
+   "w": 110,
+   "d": 60,
+   "h": 42,
+   "kind": "table",
+   "color": "#5a3b27"
+  },
+  {
+   "id": "auxiliar-terracota",
+   "brand": "",
+   "name": "Mesa auxiliar redonda terracota",
+   "cat": "mesas",
+   "w": 45,
+   "d": 45,
+   "h": 50,
+   "kind": "table",
+   "color": "#b9694a",
+   "params": {
+    "round": true
+   }
+  },
+  {
+   "id": "comedor-roble-160",
+   "brand": "",
+   "name": "Mesa de comedor roble 160×90",
+   "cat": "mesas",
+   "w": 160,
+   "d": 90,
+   "h": 75,
+   "kind": "table",
+   "color": "#b98a5e"
+  },
+  {
+   "id": "comedor-nogal-200",
+   "brand": "",
+   "name": "Mesa de comedor nogal 200×100",
+   "cat": "mesas",
+   "w": 200,
+   "d": 100,
+   "h": 75,
+   "kind": "table",
+   "color": "#5a3b27"
+  },
+  {
+   "id": "comedor-redonda-110",
+   "brand": "",
+   "name": "Mesa de comedor redonda 110",
+   "cat": "mesas",
+   "w": 110,
+   "d": 110,
+   "h": 75,
+   "kind": "table",
+   "color": "#b98a5e",
+   "params": {
+    "round": true
+   }
+  },
+  {
+   "id": "banco-recibidor",
+   "brand": "",
+   "name": "Banco de recibidor roble 100×35",
+   "cat": "mesas",
+   "w": 100,
+   "d": 35,
+   "h": 45,
+   "kind": "table",
+   "color": "#b98a5e"
+  },
+  {
+   "id": "silla-terracota",
+   "brand": "",
+   "name": "Silla de comedor terracota",
+   "cat": "sillas",
+   "w": 42,
+   "d": 47,
+   "h": 85,
+   "kind": "chair",
+   "color": "#b9694a",
+   "params": {
+    "dining": true
+   }
+  },
+  {
+   "id": "silla-verde",
+   "brand": "",
+   "name": "Silla de comedor verde salvia",
+   "cat": "sillas",
+   "w": 42,
+   "d": 47,
+   "h": 85,
+   "kind": "chair",
+   "color": "#7d8b6a",
+   "params": {
+    "dining": true
+   }
+  },
+  {
+   "id": "silla-roble",
+   "brand": "",
+   "name": "Silla de comedor roble",
+   "cat": "sillas",
+   "w": 42,
+   "d": 47,
+   "h": 85,
+   "kind": "chair",
+   "color": "#b98a5e",
+   "params": {
+    "dining": true
+   }
+  },
+  {
+   "id": "silla-nogal",
+   "brand": "",
+   "name": "Silla de comedor nogal",
+   "cat": "sillas",
+   "w": 42,
+   "d": 47,
+   "h": 85,
+   "kind": "chair",
+   "color": "#5a3b27",
+   "params": {
+    "dining": true
+   }
+  },
+  {
+   "id": "aparador-roble-160",
+   "brand": "",
+   "name": "Aparador roble 160",
+   "cat": "almacenaje",
+   "w": 160,
+   "d": 40,
+   "h": 80,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 3,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "aparador-nogal-120",
+   "brand": "",
+   "name": "Aparador nogal 120",
+   "cat": "almacenaje",
+   "w": 120,
+   "d": 40,
+   "h": 80,
+   "kind": "cabinet",
+   "color": "#5a3b27",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "tv-roble-150",
+   "brand": "",
+   "name": "TV roble 150",
+   "cat": "almacenaje",
+   "w": 150,
+   "d": 40,
+   "h": 118,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 3,
+    "rows": 1,
+    "tv": 68
+   }
+  },
+  {
+   "id": "tv-nogal-180",
+   "brand": "",
+   "name": "TV nogal 180",
+   "cat": "almacenaje",
+   "w": 180,
+   "d": 42,
+   "h": 118,
+   "kind": "cabinet",
+   "color": "#5a3b27",
+   "params": {
+    "cols": 3,
+    "rows": 1,
+    "tv": 68
+   }
+  },
+  {
+   "id": "estanteria-roble",
+   "brand": "",
+   "name": "Estantería roble 80×180",
+   "cat": "almacenaje",
+   "w": 80,
+   "d": 30,
+   "h": 180,
+   "kind": "shelf",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 1,
+    "rows": 5,
+    "books": true
+   }
+  },
+  {
+   "id": "libreria-nogal",
+   "brand": "",
+   "name": "Librería nogal 100×200",
+   "cat": "almacenaje",
+   "w": 100,
+   "d": 32,
+   "h": 200,
+   "kind": "shelf",
+   "color": "#5a3b27",
+   "params": {
+    "cols": 2,
+    "rows": 5,
+    "books": true
+   }
+  },
+  {
+   "id": "comoda-roble",
+   "brand": "",
+   "name": "Cómoda roble 4 cajones",
+   "cat": "almacenaje",
+   "w": 100,
+   "d": 45,
+   "h": 90,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 1,
+    "rows": 4,
+    "drawers": true
+   }
+  },
+  {
+   "id": "comoda-terracota",
+   "brand": "",
+   "name": "Cómoda terracota 3 cajones",
+   "cat": "almacenaje",
+   "w": 90,
+   "d": 42,
+   "h": 80,
+   "kind": "cabinet",
+   "color": "#b9694a",
+   "params": {
+    "cols": 1,
+    "rows": 3,
+    "drawers": true
+   }
+  },
+  {
+   "id": "zapatero-roble",
+   "brand": "",
+   "name": "Zapatero roble 80×110",
+   "cat": "almacenaje",
+   "w": 80,
+   "d": 30,
+   "h": 110,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 2,
+    "rows": 3,
+    "doors": true
+   }
+  },
+  {
+   "id": "consola-recibidor",
+   "brand": "",
+   "name": "Consola de recibidor roble 90",
+   "cat": "almacenaje",
+   "w": 90,
+   "d": 30,
+   "h": 80,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "mesilla-roble",
+   "brand": "",
+   "name": "Mesilla roble",
+   "cat": "almacenaje",
+   "w": 45,
+   "d": 38,
+   "h": 55,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 1,
+    "rows": 2,
+    "drawers": true
+   }
+  },
+  {
+   "id": "mesilla-terracota",
+   "brand": "",
+   "name": "Mesilla terracota",
+   "cat": "almacenaje",
+   "w": 45,
+   "d": 38,
+   "h": 55,
+   "kind": "cabinet",
+   "color": "#b9694a",
+   "params": {
+    "cols": 1,
+    "rows": 2,
+    "drawers": true
+   }
+  },
+  {
+   "id": "armario-roble-200",
+   "brand": "",
+   "name": "Armario roble 200",
+   "cat": "armarios",
+   "w": 200,
+   "d": 60,
+   "h": 220,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 4,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "armario-roble-150",
+   "brand": "",
+   "name": "Armario roble 150",
+   "cat": "armarios",
+   "w": 150,
+   "d": 60,
+   "h": 220,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 3,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "armario-roble-100",
+   "brand": "",
+   "name": "Armario roble 100",
+   "cat": "armarios",
+   "w": 100,
+   "d": 60,
+   "h": 220,
+   "kind": "cabinet",
+   "color": "#b98a5e",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "armario-salvia-150",
+   "brand": "",
+   "name": "Armario verde salvia 150",
+   "cat": "armarios",
+   "w": 150,
+   "d": 60,
+   "h": 220,
+   "kind": "cabinet",
+   "color": "#7d8b6a",
+   "params": {
+    "cols": 3,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "armario-crema-100",
+   "brand": "",
+   "name": "Armario crema 100",
+   "cat": "armarios",
+   "w": 100,
+   "d": 60,
+   "h": 220,
+   "kind": "cabinet",
+   "color": "#e8dfd0",
+   "params": {
+    "cols": 2,
+    "rows": 1,
+    "doors": true
+   }
+  },
+  {
+   "id": "cama-roble-150",
+   "brand": "",
+   "name": "Cama 150 terracota",
+   "cat": "camas",
+   "w": 160,
+   "d": 210,
+   "h": 95,
+   "kind": "bed",
+   "color": "#b98a5e",
+   "params": {
+    "duvet": "#b9694a"
+   }
+  },
+  {
+   "id": "cama-roble-135",
+   "brand": "",
+   "name": "Cama 135 verde",
+   "cat": "camas",
+   "w": 145,
+   "d": 205,
+   "h": 95,
+   "kind": "bed",
+   "color": "#b98a5e",
+   "params": {
+    "duvet": "#6f7a4e"
+   }
+  },
+  {
+   "id": "cama-roble-90",
+   "brand": "",
+   "name": "Cama 90 lino",
+   "cat": "camas",
+   "w": 100,
+   "d": 205,
+   "h": 90,
+   "kind": "bed",
+   "color": "#b98a5e",
+   "params": {
+    "duvet": "#d9cdb8"
+   }
+  },
+  {
+   "id": "cama-nogal-180",
+   "brand": "",
+   "name": "Cama 180 verde nogal",
+   "cat": "camas",
+   "w": 190,
+   "d": 210,
+   "h": 95,
+   "kind": "bed",
+   "color": "#5a3b27",
+   "params": {
+    "duvet": "#7d8b6a"
+   }
+  },
+  {
+   "id": "escritorio-roble-140",
+   "brand": "",
+   "name": "Escritorio roble 140×65",
+   "cat": "escritorios",
+   "w": 140,
+   "d": 65,
+   "h": 75,
+   "kind": "desk",
+   "color": "#b98a5e",
+   "params": {
+    "legs": true
+   }
+  },
+  {
+   "id": "escritorio-nogal-120",
+   "brand": "",
+   "name": "Escritorio nogal 120×60",
+   "cat": "escritorios",
+   "w": 120,
+   "d": 60,
+   "h": 75,
+   "kind": "desk",
+   "color": "#5a3b27",
+   "params": {
+    "legs": true
+   }
+  },
+  {
+   "id": "alfombra-redonda-terracota",
+   "brand": "",
+   "name": "Alfombra redonda terracota 160",
+   "cat": "alfombras",
+   "w": 160,
+   "d": 160,
+   "h": 1,
+   "kind": "rug",
+   "color": "#b9694a",
+   "params": {
+    "round": true
+   }
+  },
+  {
+   "id": "alfombra-redonda-lino",
+   "brand": "",
+   "name": "Alfombra redonda lino 120",
+   "cat": "alfombras",
+   "w": 120,
+   "d": 120,
+   "h": 1,
+   "kind": "rug",
+   "color": "#d9cdb8",
+   "params": {
+    "round": true
+   }
+  },
+  {
+   "id": "alfombra-salvia-160",
+   "brand": "",
+   "name": "Alfombra verde salvia 160×230",
+   "cat": "alfombras",
+   "w": 160,
+   "d": 230,
+   "h": 1,
+   "kind": "rug",
+   "color": "#7d8b6a"
+  },
+  {
+   "id": "alfombra-arena-200",
+   "brand": "",
+   "name": "Alfombra arena 200×300",
+   "cat": "alfombras",
+   "w": 200,
+   "d": 300,
+   "h": 1,
+   "kind": "rug",
+   "color": "#c9b99a"
+  },
+  {
+   "id": "alfombra-terracota-200",
+   "brand": "",
+   "name": "Alfombra terracota 200×300",
+   "cat": "alfombras",
+   "w": 200,
+   "d": 300,
+   "h": 1,
+   "kind": "rug",
+   "color": "#b9694a"
+  },
+  {
+   "id": "alfombra-pasillo",
+   "brand": "",
+   "name": "Alfombra de pasillo terracota 70×200",
+   "cat": "alfombras",
+   "w": 70,
+   "d": 200,
+   "h": 1,
+   "kind": "rug",
+   "color": "#b9694a"
   }
  ]
 }

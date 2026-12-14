@@ -66,10 +66,10 @@
 
 /* ---- catalog: cards with a picture of the piece, grouped by series ---- */
 /* header, tabs, search and categories stay put; only the list scrolls */
-#catalogPanel { display: flex; flex-direction: column; overflow: hidden; }
+#catalogPanel { display: flex; flex-direction: column; overflow: clip; } /* `clip`, not `hidden`: a hidden box can still be scrolled sideways when a chip is focused */
 #catalogPanel > * { flex: none; }
 #catalogPanel > .catalog-view { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-#catalogPanel > .catalog-view:not(.mine-view):not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+#catalogPanel > .catalog-view:not(.mine-view):not([hidden]) { display: flex; flex-direction: column; overflow: clip; }
 #catalogPanel > .catalog-view:not(.mine-view) > * { flex: none; }
 #catalogPanel > .catalog-view:not(.mine-view) > .catalog-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
 .catalog-list { gap: 14px; }
@@ -82,6 +82,7 @@
 .piece-thumb:not(.ready)::after { content: ''; width: 34%; aspect-ratio: 1; border-radius: 8px; background: var(--tone); opacity: 0.55; } /* until the picture is drawn */
 .piece-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .catalog-add.piece .catalog-name, .catalog-add.piece .catalog-dims { padding: 0 4px; }
+.catalog-add.piece .catalog-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; } /* long names wrap onto a second line */
 .piece-link { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--fg-dim); background: rgba(24, 24, 28, 0.7); border: 1px solid var(--border); opacity: 0; transition: opacity 0.12s; }
 .piece-card:hover .piece-link, .piece-link:focus-visible { opacity: 1; }
 .piece-link:hover { color: var(--fg); }

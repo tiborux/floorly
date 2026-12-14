@@ -45,7 +45,7 @@ export function createEditor(viewer: Viewer) {
     if (fp && !s.demolish && !adding.on) {
       const issue = furn.showFurn(s.fsel, s.fdrag?.pos ?? null);
       const warn = issue ? ` · ⚠ ${ISSUES[issue]}` : '';
-      info.textContent = `${fp.def.brand} ${fp.def.name} · ${fp.def.w}×${fp.def.d}×${fp.def.h} cm${warn} · R gira · Supr quita`;
+      info.textContent = `${[fp.def.brand, fp.def.name].filter(Boolean).join(' ')} · ${fp.def.w}×${fp.def.d}×${fp.def.h} cm${warn} · R gira · Supr quita`;
       return;
     }
     $('editBearing').classList.toggle('on', !!w?.loadBearing);

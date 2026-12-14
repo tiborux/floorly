@@ -24,6 +24,9 @@ export const CATEGORIES = [
   ['escritorios', 'Escritorios'],
   ['sillas', 'Sillas'],
   ['alfombras', 'Alfombras'],
+  ['cocina', 'Cocina'],
+  ['baño', 'Baño'],
+  ['decoración', 'Decoración'],
 ];
 
 /** Normalised rotation: 0, 90, 180 or 270. */

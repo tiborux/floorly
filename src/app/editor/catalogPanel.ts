@@ -132,6 +132,7 @@ export function createCatalogPanel(root: HTMLElement, onPick: (def: CatalogItem)
       add.addEventListener('pointerenter', () => showPreview(i, add));
       add.addEventListener('pointerleave', () => { preview.hidden = true; });
     }
+    if (!i.url) return el('div', { class: 'piece-card' }, [add]);
     const link = el('a', { href: i.url, target: '_blank', rel: 'noopener noreferrer', title: 'Ver en la web de IKEA', 'aria-label': `Ver ${i.name} en la web de IKEA`, class: 'piece-link' });
     link.innerHTML = ICON_LINK;
     return el('div', { class: 'piece-card' }, [add, link]);
@@ -157,7 +158,7 @@ export function createCatalogPanel(root: HTMLElement, onPick: (def: CatalogItem)
     for (const i of shown) bySeries.set(series(i.name), [...(bySeries.get(series(i.name)) ?? []), i]);
     const singles: CatalogItem[] = [];
     for (const [name, items] of bySeries) {
-      if (items.length > 1) sections.push(group(name, items, (i) => i.name.slice(name.length).trim() || i.name));
+      if (items.length > 1) sections.push(group(name, items, (i) => { const rest = i.name.slice(name.length).trim(); return !rest || /^(y|de|con)\s/i.test(rest) ? i.name : rest; }));
       else singles.push(items[0]);
     }
     if (singles.length) sections.push(group(sections.length ? 'Otras piezas' : 'Piezas', singles, (i) => i.name));

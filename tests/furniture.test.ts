@@ -6,7 +6,7 @@ import { initMaterialsHeadless } from '../src/engine/materials';
 import { buildScene } from '../src/engine/loader';
 import { obs, furniture } from '../src/engine/ctx';
 import { isExterior } from '../src/engine/edit';
-import { CATALOG, catalogItem, footprint, placementIssue, snapToWalls, newPiece, sightLimit } from '../src/furniture/index';
+import { CATALOG, CATEGORIES, catalogItem, footprint, placementIssue, snapToWalls, newPiece, sightLimit } from '../src/furniture/index';
 import type { Placed, RawPlan } from '../src/types';
 
 beforeAll(() => initMaterialsHeadless());
@@ -19,10 +19,23 @@ describe('catalog data', () => {
     expect(new Set(CATALOG.map((i) => i.id)).size).toBe(CATALOG.length);
     for (const i of CATALOG) {
       expect(i.w).toBeGreaterThan(20);
-      expect(i.d).toBeGreaterThan(20);
+      expect(i.d).toBeGreaterThan(3);
       expect(i.h).toBeGreaterThan(0);
-      expect(['shelf', 'cabinet', 'bed', 'sofa', 'table', 'desk', 'chair', 'rug']).toContain(i.kind);
+      expect(['shelf', 'cabinet', 'counter', 'appliance', 'toilet', 'tub', 'bed', 'sofa', 'table', 'desk', 'chair', 'rug', 'plant', 'lamp', 'mirror', 'pouf']).toContain(i.kind);
     }
+  });
+});
+
+describe('catalog coverage', () => {
+  it('every piece is in a listed category and every category has pieces', () => {
+    const cats = CATEGORIES.map(([id]) => id);
+    for (const i of CATALOG) expect(cats, i.id).toContain(i.cat);
+    for (const c of cats) expect(CATALOG.some((i) => i.cat === c), c).toBe(true);
+  });
+
+  it('can furnish a whole flat: kitchen, bathroom, beds, living and storage', () => {
+    const kinds = new Set(CATALOG.map((i) => i.kind));
+    for (const k of ['counter', 'appliance', 'toilet', 'tub', 'bed', 'sofa', 'table', 'chair', 'desk', 'cabinet', 'shelf', 'rug', 'plant', 'lamp']) expect(kinds.has(k), k).toBe(true);
   });
 });
 

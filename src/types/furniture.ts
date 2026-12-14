@@ -32,7 +32,8 @@ export interface CatalogItem {
   h: number;
   kind: string;
   color: string;
-  url: string;
+  /** Where to read about the piece (a search on the shop's site); generic pieces have none. */
+  url?: string;
   params?: Record<string, unknown>;
 }
 
