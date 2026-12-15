@@ -212,15 +212,15 @@ const kinds: Record<string, Kind> = {
     if (p?.kura) { // reversible bed: pine canopy frame, low white skirt, white panel with two rails at the head
       const pine = mat('#dcb98a', 0.7), post = 4.5, top = 4;
       for (const x of [-w / 2, w / 2 - post]) for (const y of [-d / 2, d / 2 - post]) b(x, y, post, post, 0, h, pine);
-      b(-w / 2, -d / 2 + d * 0.38, post, post, 36, h - 36, pine); // the extra upright on one long side
+      b(-w / 2, -d / 2 + d * 0.38, post, post, 32, h - 32, pine); // the extra upright on one long side
       for (const x of [-w / 2, w / 2 - top]) b(x, -d / 2, top, d, h - top, top, pine); // top frame
       for (const y of [-d / 2, d / 2 - top]) b(-w / 2, y, w, top, h - top, top, pine);
-      b(-w / 2 + 1, -d / 2 + 1, w - 2, d - 2, 8, 28, base); // white skirt all round
-      for (const x of [-w / 2, w / 2 - 4]) { b(x, -d / 2, 4, d, 36, 4, pine); b(x, -d / 2, 4, d, 3, 4, pine); } // pine rails above and below it
-      for (const y of [-d / 2, d / 2 - 4]) { b(-w / 2, y, w, 4, 36, 4, pine); b(-w / 2, y, w, 4, 3, 4, pine); }
-      s(-w / 2 + 5, -d / 2 + 5, w - 10, d - 10, 40, 14, mat('#f3f1ec', 0.9), 0.04); // mattress with its sheet
-      b(-w / 2 + post, -d / 2 + 1, w - 2 * post, 2, 40, h - top - 40, base); // head panel
-      for (const z of [68, 90]) b(-w / 2 + post, -d / 2, w - 2 * post, 3, z, 4, pine);
+      b(-w / 2 + 1, -d / 2 + 1, w - 2, d - 2, 7, 21, base); // white skirt all round (the frame is 32 cm high)
+      for (const x of [-w / 2, w / 2 - 4]) { b(x, -d / 2, 4, d, 28, 4, pine); b(x, -d / 2, 4, d, 3, 4, pine); } // pine rails above and below it
+      for (const y of [-d / 2, d / 2 - 4]) { b(-w / 2, y, w, 4, 28, 4, pine); b(-w / 2, y, w, 4, 3, 4, pine); }
+      s(-w / 2 + 5, -d / 2 + 5, w - 10, d - 10, 22, 12, mat('#f3f1ec', 0.9), 0.04); // 90×200 mattress, 12 cm thick, with its sheet
+      b(-w / 2 + post, -d / 2 + 1, w - 2 * post, 2, 32, h - top - 32, base); // head panel
+      for (const z of [64, 88]) b(-w / 2 + post, -d / 2, w - 2 * post, 3, z, 4, pine);
       return;
     }
     s(-w / 2, -d / 2, w, d, 12, 16, base, 0.015);
