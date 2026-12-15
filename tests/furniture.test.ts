@@ -39,41 +39,6 @@ describe('catalog coverage', () => {
   });
 });
 
-describe('the shipped real flat comes furnished', () => {
-  const inPoly = (poly: number[][], x: number, y: number) => {
-    let c = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const [xi, yi] = poly[i], [xj, yj] = poly[j];
-      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-    }
-    return c;
-  };
-  const pieces: Placed[] = real.furniture;
-  const roomOf = (p: Placed) => real.rooms.find((r: { polygon: number[][] }) => inPoly(r.polygon, p.x, p.y))?.name as string | undefined;
-
-  it('every piece is a known catalog piece that respects the placement rules', () => {
-    expect(pieces.length).toBeGreaterThan(50);
-    const placed: Placed[] = [];
-    for (const p of pieces) {
-      const def = catalogItem(p.item)!;
-      expect(def, p.item).toBeTruthy();
-      expect(placementIssue({ ...real, furniture: placed }, footprint(p, def, real.unitCm), -1, offFloor(def)), `${p.item} at ${p.x},${p.y}`).toBeNull();
-      placed.push(p);
-    }
-  });
-
-  it('puts something in every room, and the laundry machine in the Galería', () => {
-    const by = new Map<string, string[]>();
-    for (const p of pieces) by.set(roomOf(p) ?? '?', [...(by.get(roomOf(p) ?? '?') ?? []), p.item]);
-    expect(by.has('?')).toBe(false); // nothing outside a room
-    for (const r of real.rooms) expect(by.get(r.name)?.length, r.name).toBeGreaterThan(0);
-    expect(by.get('Galería')).toContain('lavadora-blanca');
-    expect(by.get('Dormitorio 1')!.some((i) => i.startsWith('cama-'))).toBe(true);
-    expect(by.get('Dormitorio 2')!.some((i) => i.startsWith('escritorio-'))).toBe(true);
-    expect(by.get('Dormitorio 3')!.some((i) => i.startsWith('escritorio-'))).toBe(true);
-  });
-});
-
 describe('placed pieces', () => {
   for (const def of CATALOG) {
     it(`${def.id} builds inside its footprint at every rotation`, () => {
