@@ -631,6 +631,22 @@
    "url": "https://www.ikea.com/es/es/search/?q=MALM+cama"
   },
   {
+   "id": "kura-bed-90",
+   "brand": "IKEA",
+   "name": "KURA cama reversible 90×200",
+   "cat": "camas",
+   "w": 99,
+   "d": 209,
+   "h": 116,
+   "kind": "bed",
+   "color": "#f1efe9",
+   "params": {
+    "kura": true,
+    "duvet": "#cdd6cf"
+   },
+   "url": "https://www.ikea.com/es/es/p/kura-cama-reversible-blanco-pino-80253809/"
+  },
+  {
    "id": "malm-bed-180",
    "brand": "IKEA",
    "name": "MALM cama 180×200",
