@@ -293,12 +293,19 @@ export function buildPlaced(it: Placed, unitCm: number) {
     return;
   }
   const color = it.color ?? def.color,
-    seed = ctx.seed;
+    seed = ctx.seed,
+    first = ctx.group.children.length; // meshes added from here on belong to this piece
   ctx.seed = [...def.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7); // the same piece always gets the same books and boxes
   try {
     kind(frame(it, unitCm), { ...def, color, params: def.params ?? {} }, def.kind === 'rug' ? cloth(color) : mat(color, 0.6));
   } finally {
     ctx.seed = seed;
+  }
+  if (it.flip) { // turned over: every mesh is mirrored through the middle of the piece's height, so it still spans 0..h
+    for (const o of ctx.group.children.slice(first)) {
+      o.position.y = def.h / 100 - o.position.y;
+      o.scale.y *= -1; // a negative scale: three.js flips the face winding and the normals follow
+    }
   }
   if (!offFloor(def)) obs.push(footprint(it, def, unitCm)); // wall units hang above head height: nothing to bump into
 }

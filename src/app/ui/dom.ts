@@ -31,6 +31,7 @@ export interface Elements {
   editRemove: HTMLButtonElement;
   editReset: HTMLButtonElement;
   editRotate: HTMLButtonElement;
+  editFlip: HTMLButtonElement;
   editUndo: HTMLButtonElement;
   empty: HTMLButtonElement;
   exposure: HTMLInputElement;

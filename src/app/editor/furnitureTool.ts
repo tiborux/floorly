@@ -80,6 +80,16 @@ export function createFurnitureTool(s: EditSession) {
     s.commit(next, true);
   }
 
+  /** Turns the selected piece over (upside down), or back. */
+  function flip() {
+    const q = piece(s.fsel);
+    if (!q) return;
+    const next = structuredClone(s.edited());
+    const f = next.furniture![s.fsel] as Placed;
+    if (q.it.flip) delete f.flip; else f.flip = true;
+    s.commit(next, true);
+  }
+
   function remove() {
     if (!piece(s.fsel)) return;
     const next = structuredClone(s.edited());
@@ -179,5 +189,5 @@ export function createFurnitureTool(s: EditSession) {
     if (!hoverMark.parent) scene.add(hoverMark);
   }
 
-  return { piece, setHover, showFurn, hitFurn, selectFurn, rotate, remove, catalog, syncCatalogBtn, toggleCatalog, down, move, up, ensureMarks, setCarry: (fn: typeof carryNew) => { carryNew = fn; } };
+  return { piece, setHover, showFurn, hitFurn, selectFurn, rotate, flip, remove, catalog, syncCatalogBtn, toggleCatalog, down, move, up, ensureMarks, setCarry: (fn: typeof carryNew) => { carryNew = fn; } };
 }

@@ -40,7 +40,7 @@ interface Held extends PlacedPiece {
   /** Index in the plan, or -1 for a new piece from the catalog that is not in the plan until it is put down. */
   i: number;
   planId: string;
-  pos: { x: number; y: number; rot: number };
+  pos: { x: number; y: number; rot: number; flip: boolean };
   orig: { x: number; y: number };
   group: T.Group;
   issue: PlacementIssue | null;
@@ -105,9 +105,23 @@ export function createGrab(viewer: Viewer, ctx: GrabContext) {
     return to;
   }
 
-  function setHint(text: string) {
-    grabHint.hidden = !text;
-    if (text) grabHint.textContent = text;
+  /** The keys that work right now, each drawn as a key cap, and an optional warning. Redrawn only when it changes (it is called every frame). */
+  let hintKey = '';
+  function setHint(keys: { keys: string[]; text: string }[], warn = '') {
+    const key = JSON.stringify([keys, warn]);
+    grabHint.hidden = !keys.length && !warn;
+    if (key === hintKey) return;
+    hintKey = key;
+    const el = (tag: string, cls: string, text: string) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+    grabHint.replaceChildren(
+      ...keys.map(({ keys: caps, text }) => {
+        const item = el('span', 'hint-item', '');
+        caps.forEach((c, i) => item.append(...(i ? [el('span', 'hint-or', 'o')] : []), el('kbd', '', c)));
+        item.append(el('span', 'hint-text', text));
+        return item;
+      }),
+      ...(warn ? [el('span', 'hint-warn', `⚠ ${warn}`)] : []),
+    );
   }
 
   const disposeGroup = (g: T.Group) => {
@@ -116,8 +130,8 @@ export function createGrab(viewer: Viewer, ctx: GrabContext) {
   };
 
   /** The piece in hand, drawn on its own (the scene is built without it while it is carried). */
-  function carried(it: Placed, rot: number) {
-    const g = buildPlacedGroup({ ...it, rot }, unit());
+  function carried(it: Placed, rot: number, flip: boolean) {
+    const g = buildPlacedGroup({ ...it, rot, flip }, unit());
     scene.add(g);
     return g;
   }
@@ -146,7 +160,7 @@ export function createGrab(viewer: Viewer, ctx: GrabContext) {
       if (held) release();
       ctx.closeCatalog();
       if (aimed >= 0) { aimed = -1; ctx.setHover(-1, false); }
-      if (!grabHint.hidden) setHint('');
+      if (!grabHint.hidden) setHint([]);
       return;
     }
     ctx.ensureMarks();
@@ -156,12 +170,15 @@ export function createGrab(viewer: Viewer, ctx: GrabContext) {
       const grid = 5 / unit(), [fx, fy] = floorPoint();
       const [, , w, d] = footprint({ x: 0, y: 0, rot: held.pos.rot }, q.def, unit());
       const snapped = snapToWalls(planNow(), { x: Math.round(fx / grid) * grid, y: Math.round(fy / grid) * grid }, [w, d]);
-      held.pos = { ...snapped, rot: held.pos.rot };
+      held.pos = { ...snapped, rot: held.pos.rot, flip: held.pos.flip };
       held.issue = ctx.showFurn(held.i, held.pos, held.i < 0 ? q : null);
       held.group.position.set((held.pos.x - held.orig.x) * (unit() / 100), 0, (held.pos.y - held.orig.y) * (unit() / 100));
       canvas.style.cursor = 'grabbing';
       grabCursor = true;
-      setHint(held.msg || `Clic o F ${held.i < 0 ? 'colocar' : 'soltar'} · R girar · Esc cancelar${held.issue ? ` · ⚠ ${ISSUES[held.issue]}` : ''}`);
+      setHint(
+        [{ keys: ['Clic', 'F'], text: held.i < 0 ? 'colocar' : 'soltar' }, { keys: ['R'], text: 'girar' }, { keys: ['V'], text: 'voltear' }, { keys: ['Esc'], text: 'cancelar' }],
+        held.msg || (held.issue ? ISSUES[held.issue] : ''),
+      );
       return;
     }
     const i = aim();
@@ -169,20 +186,20 @@ export function createGrab(viewer: Viewer, ctx: GrabContext) {
     const q = piece(i);
     canvas.style.cursor = q ? 'grab' : '';
     grabCursor = !!q;
-    setHint(q ? `Clic o F coger ${q.def.name} · Supr quitar` : '');
+    setHint(q ? [{ keys: ['Clic', 'F'], text: `coger ${q.def.name}` }, { keys: ['Supr'], text: 'quitar' }] : []);
   }
 
   /** Picks up the piece under the pointer: the scene is rebuilt without it and a loose copy follows the pointer. */
   function grab() {
     const q = piece(aimed);
     if (!q || held) return;
-    const i = aimed, rot = quarter(q.it.rot) * 90, orig = { x: q.it.x, y: q.it.y };
-    const group = carried(q.it, rot); // built from the plan as it is, then the plan is rebuilt without the piece
+    const i = aimed, rot = quarter(q.it.rot) * 90, flip = !!q.it.flip, orig = { x: q.it.x, y: q.it.y };
+    const group = carried(q.it, rot, flip); // built from the plan as it is, then the plan is rebuilt without the piece
     const bare = structuredClone(viewer.raw);
     bare.furniture![i].hidden = true;
     viewer.rebuild(bare);
     scene.add(group);
-    held = { i, it: q.it, def: q.def, planId: viewer.planId, pos: { ...orig, rot }, orig, group, issue: null, msg: '' };
+    held = { i, it: q.it, def: q.def, planId: viewer.planId, pos: { ...orig, rot, flip }, orig, group, issue: null, msg: '' };
     aimed = -1;
     ctx.setHover(-1, false);
     tick();
@@ -193,8 +210,8 @@ export function createGrab(viewer: Viewer, ctx: GrabContext) {
     if (!walking() || held) return;
     const [x, y] = floorPoint();
     const it: Placed = { type: 'catalog', item: def.id, x, y, rot: 0 };
-    const group = carried(it, 0);
-    held = { i: -1, it, def, planId: viewer.planId, pos: { x, y, rot: 0 }, orig: { x, y }, group, issue: null, msg: '' };
+    const group = carried(it, 0, false);
+    held = { i: -1, it, def, planId: viewer.planId, pos: { x, y, rot: 0, flip: false }, orig: { x, y }, group, issue: null, msg: '' };
     aimed = -1;
     ctx.setHover(-1, false);
     tick();
@@ -213,10 +230,13 @@ export function createGrab(viewer: Viewer, ctx: GrabContext) {
     furnMark.visible = false;
     disposeGroup(group);
     ctx.walkCommit((next) => {
-      if (i < 0) (next.furniture ??= []).push({ ...it0, ...pos }); // a new piece joins the plan
+      const { flip, ...place } = pos; // `flip` is only written when it is on
+      if (i < 0) (next.furniture ??= []).push({ ...it0, ...place, ...(flip ? { flip } : {}) }); // a new piece joins the plan
       else {
-        delete next.furniture![i].hidden;
-        Object.assign(next.furniture![i], pos);
+        const f = next.furniture![i] as Placed;
+        delete f.hidden;
+        Object.assign(f, place);
+        if (flip) f.flip = true; else delete f.flip;
       }
     });
   }
@@ -244,13 +264,18 @@ export function createGrab(viewer: Viewer, ctx: GrabContext) {
     } else if (k === 'r' && held) {
       held.pos.rot = ((quarter(held.pos.rot) + 1) % 4) * 90;
       disposeGroup(held.group);
-      held.group = carried(held.it, held.pos.rot);
+      held.group = carried(held.it, held.pos.rot, held.pos.flip);
+      tick();
+    } else if (k === 'v' && held) { // turned over, upside down
+      held.pos.flip = !held.pos.flip;
+      disposeGroup(held.group);
+      held.group = carried(held.it, held.pos.rot, held.pos.flip);
       tick();
     } else if (k === 'escape' && held) release();
     else if ((k === 'delete' || k === 'backspace') && !held && aimed >= 0) {
       const i = aimed;
       aimed = -1;
-      setHint('');
+      setHint([]);
       ctx.walkCommit((next) => next.furniture!.splice(i, 1));
     }
   });

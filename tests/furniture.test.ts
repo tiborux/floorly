@@ -41,9 +41,9 @@ describe('catalog coverage', () => {
 
 describe('placed pieces', () => {
   for (const def of CATALOG) {
-    it(`${def.id} builds inside its footprint at every rotation`, () => {
-      for (const rot of [0, 90, 180, 270]) {
-        const piece: Placed = { type: 'catalog', item: def.id, x: 300, y: 300, rot };
+    it(`${def.id} builds inside its footprint at every rotation, upright or turned over`, () => {
+      for (const [rot, flip] of [0, 90, 180, 270].flatMap((r) => [[r, false], [r, true]] as const)) {
+        const piece: Placed = { type: 'catalog', item: def.id, x: 300, y: 300, rot, ...(flip ? { flip } : {}) };
         buildScene({ raw: withPiece(piece), module: null });
         const [x, y, w, d] = footprint(piece, def, real.unitCm);
         const S = real.unitCm / 100, box = new T.Box3().setFromObject(furniture);
@@ -55,10 +55,27 @@ describe('placed pieces', () => {
         expect(box.max.z).toBeLessThan((y + d) * S + 0.011);
         if (def.kind !== 'chair') expect(box.max.x - box.min.x).toBeGreaterThan(w * S * 0.95);
         expect(box.max.y).toBeLessThan(def.h / 100 + 0.02);
+        expect(box.min.y).toBeGreaterThan(-0.011); // turned over it still stands on the floor, not below it
         expect(obs.length > 0 || offFloor(def)).toBe(true);
       }
     });
   }
+
+  it('a piece turned over has its heights mirrored: the KURA mattress ends up high, the frame stays the same size', () => {
+    const def = catalogItem('kura-bed-90')!;
+    const measure = (flip: boolean) => {
+      buildScene({ raw: withPiece({ type: 'catalog', item: def.id, x: 300, y: 300, rot: 0, ...(flip ? { flip } : {}) }), module: null });
+      let sum = 0, n = 0;
+      furniture.traverse((o) => { if ((o as T.Mesh).isMesh) { sum += new T.Box3().setFromObject(o).getCenter(new T.Vector3()).y; n++; } });
+      const box = new T.Box3().setFromObject(furniture);
+      return { mean: sum / n, size: box.getSize(new T.Vector3()).toArray().map((v) => Math.round(v * 100) / 100), n };
+    };
+    const up = measure(false), down = measure(true);
+    expect(down.size).toEqual(up.size);
+    expect(down.n).toBe(up.n);
+    expect(down.mean).toBeCloseTo(def.h / 100 - up.mean, 3); // every mesh is reflected through the middle of the height
+    expect(down.mean).toBeGreaterThan(up.mean); // the bulk of the bed (mattress, skirt) was low and is now high
+  });
 
   it('an unknown piece is skipped instead of breaking the plan', () => {
     expect(() => buildScene({ raw: withPiece({ type: 'catalog', item: 'nope', x: 1, y: 1 }), module: null })).not.toThrow();

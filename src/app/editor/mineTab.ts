@@ -49,7 +49,7 @@ export function createMineTab(s: EditSession, furn: FurnitureTool) {
     const room = currentRoom();
     const vers = listVersions(s.viewer.planId);
     const mine = pieces().filter((p) => room === ALL || String(roomOf(p.it)) === room);
-    const signature = JSON.stringify([room, mine.map((p) => [p.i, p.it.item, p.it.x, p.it.y, p.it.rot]), s.fsel, vers.map((v) => v.id), plan.rooms.map((r) => r.name)]);
+    const signature = JSON.stringify([room, mine.map((p) => [p.i, p.it.item, p.it.x, p.it.y, p.it.rot, p.it.flip]), s.fsel, vers.map((v) => v.id), plan.rooms.map((r) => r.name)]);
     if (signature === drawn) return;
     drawn = signature;
 

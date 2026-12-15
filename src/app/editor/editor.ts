@@ -39,13 +39,13 @@ export function createEditor(viewer: Viewer) {
     const tool = s.demolish || adding.on;
     $('editBearing').disabled = !w || tool;
     $('editBearing').hidden = !w || tool; // only the buttons that apply to what is selected
-    $('editRotate').hidden = $('editRemove').hidden = !fp || tool;
+    $('editRotate').hidden = $('editFlip').hidden = $('editRemove').hidden = !fp || tool;
     viewer.labels.setFurnishing(s.active && (catalog.open || !!fp)); // name tags would cover the furniture
-    $('editRotate').disabled = $('editRemove').disabled = !fp || s.demolish || adding.on;
+    $('editRotate').disabled = $('editFlip').disabled = $('editRemove').disabled = !fp || s.demolish || adding.on;
     if (fp && !s.demolish && !adding.on) {
       const issue = furn.showFurn(s.fsel, s.fdrag?.pos ?? null);
       const warn = issue ? ` · ⚠ ${ISSUES[issue]}` : '';
-      info.textContent = `${[fp.def.brand, fp.def.name].filter(Boolean).join(' ')} · ${fp.def.w}×${fp.def.d}×${fp.def.h} cm${warn} · R gira · Supr quita`;
+      info.textContent = `${[fp.def.brand, fp.def.name].filter(Boolean).join(' ')} · ${fp.def.w}×${fp.def.d}×${fp.def.h} cm${warn} · R gira · V voltea · Supr quita`;
       return;
     }
     $('editBearing').classList.toggle('on', !!w?.loadBearing);
@@ -101,6 +101,7 @@ export function createEditor(viewer: Viewer) {
     const del = e.key === 'Delete' || e.key === 'Backspace';
     if (del && furn.piece(s.fsel)) { e.preventDefault(); furn.remove(); }
     else if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey && furn.piece(s.fsel)) { e.preventDefault(); furn.rotate(); }
+    else if (e.key.toLowerCase() === 'v' && !e.metaKey && !e.ctrlKey && furn.piece(s.fsel)) { e.preventDefault(); furn.flip(); }
     else if (del && s.selected >= 0) { e.preventDefault(); walls.deleteSelected(); }
     else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); s.undo(); }
     else if (e.key === 'Escape') {
@@ -115,6 +116,7 @@ export function createEditor(viewer: Viewer) {
 
   $('editFurnish').onclick = furn.toggleCatalog;
   $('editRotate').onclick = furn.rotate;
+  $('editFlip').onclick = furn.flip;
   $('editRemove').onclick = furn.remove;
   $('editDemolish').onclick = () => walls.setDemolish(!s.demolish);
   $('editBearing').onclick = walls.toggleBearing;

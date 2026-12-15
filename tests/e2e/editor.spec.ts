@@ -165,6 +165,24 @@ test.describe('wall editor', () => {
     await page.keyboard.press('Delete');
     await expect.poll(() => furniture(page)).toBe(0);
   });
+
+  test('turning a catalog piece over (upside down) with V or the button, and undoing it', async ({ page }) => {
+    await startEditing(page, true);
+    await page.locator('#editFurnish').click();
+    await page.locator('.catalog-add').first().click();
+    const flip = () => viewer(page, (v) => !!(v.raw.furniture![0] as { flip?: boolean }).flip);
+    await expect(page.locator('#editFlip')).toBeVisible();
+    expect(await flip()).toBe(false);
+    await page.keyboard.press('v');
+    await expect.poll(flip).toBe(true);
+    await page.locator('#editFlip').click();
+    await expect.poll(flip).toBe(false);
+    expect(await viewer(page, (v) => 'flip' in v.raw.furniture![0])).toBe(false); // nothing saved when it is upright
+    await page.keyboard.press('v');
+    await expect.poll(flip).toBe(true);
+    await page.keyboard.press('Control+z');
+    await expect.poll(flip).toBe(false);
+  });
 });
 
 test.describe('"Mi piso" tab', () => {

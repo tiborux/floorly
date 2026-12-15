@@ -44,6 +44,8 @@ export interface Placed {
   x: number;
   y: number;
   rot?: number;
+  /** Upside down: what is at the bottom goes to the top (a KURA bed turned over becomes the high position). Same footprint and height. */
+  flip?: boolean;
   color?: string;
   /** Transient: left out of the scene while the piece is carried in first person. Never saved. */
   hidden?: boolean;

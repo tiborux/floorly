@@ -61,6 +61,7 @@
         "x": { "type": "number" }, "y": { "type": "number" },
         "item": { "type": "string", "description": "catalog only: id from src/furniture/catalog.json; x, y are then the footprint centre" },
         "rot": { "enum": [0, 90, 180, 270], "description": "catalog only: clockwise degrees" },
+        "flip": { "type": "boolean", "description": "catalog only: upside down (what is at the bottom goes to the top)" },
         "w": { "type": "number" }, "d": { "type": "number" }, "h": { "type": "number" }, "z": { "type": "number" },
         "r": { "type": "number" }, "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "side": { "type": "boolean" }, "solid": { "type": "boolean" },
