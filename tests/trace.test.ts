@@ -59,6 +59,12 @@ describe('traceImage', () => {
     expect(plan.startRoom).not.toBe(plan.rooms.find((r) => r.name === 'Salón')!.id);
   });
 
+  it('refuses a picture that turns into hundreds of rooms (it would not be a floor plan, and the lights would break the renderer)', () => {
+    const W = 700, H = 500, gray = new Uint8Array(W * H).fill(255);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x % 30 < 10 || y % 30 < 10) gray[y * W + x] = 0; // a thick grid: ~350 cells
+    expect(() => traceImage({ gray, width: W, height: H }, { widthM: 8 })).toThrow(/demasiado detalle/);
+  });
+
   it('fails clearly on an empty picture', () => {
     expect(() => traceImage({ gray: new Uint8Array(100 * 100).fill(255), width: 100, height: 100 }, { widthM: 5 })).toThrow(/muros/);
   });

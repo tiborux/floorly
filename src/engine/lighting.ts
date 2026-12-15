@@ -6,19 +6,24 @@ import { scene, P, S } from './ctx';
 import { glow } from './materials';
 import { pointInPolygon } from './plan';
 
-/** Fallback lighting for plans that do not define their own: a spot per window and a lamp per room. */
-function autoLighting(plan: Plan) {
+/** Every light is paid for by every pixel of every surface, and a shader holds only so many: past these the GPU gives up. */
+export const MAX_AUTO_LAMPS = 12, MAX_AUTO_WINDOWS = 12;
+
+/** Fallback lighting for plans that do not define their own: a spot per window and a lamp per room (the biggest rooms, within the limits). */
+export function autoLighting(plan: Plan) {
   const windows: WindowLightConfig[] = [], lamps: LampConfig[] = [];
   for (const s of plan.segments) {
     if (s.type !== 'window') continue;
     const mx = (s.x + s.X) / 2, my = (s.y + s.Y) / 2, L = Math.hypot(s.X - s.x, s.Y - s.y);
     let nx = -(s.Y - s.y) / L, ny = (s.X - s.x) / L;
     if (!pointInPolygon(mx + nx * 15, my + ny * 15, plan.outline)) { nx = -nx; ny = -ny; }
+    if (windows.length >= MAX_AUTO_WINDOWS) break;
     windows.push({ x: mx, y: my, z: 1.98, to: [mx + nx * 150, my + ny * 150, 0.65], power: 12, distance: 4.7 });
   }
-  for (const r of plan.rooms) {
-    if (!r.polygon) continue;
-    const xs = r.polygon.map((p) => p[0]), ys = r.polygon.map((p) => p[1]);
+  const span = (r: { polygon?: number[][] }) => { const xs = r.polygon!.map((p) => p[0]), ys = r.polygon!.map((p) => p[1]); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };
+  const rooms = plan.rooms.filter((r) => r.polygon).sort((a, b) => span(b) - span(a)).slice(0, MAX_AUTO_LAMPS);
+  for (const r of rooms) {
+    const xs = r.polygon!.map((p) => p[0]), ys = r.polygon!.map((p) => p[1]);
     lamps.push({
       x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2,
       z: 2.22, color: '#ffdfb4', power: 5, distance: 3.7,

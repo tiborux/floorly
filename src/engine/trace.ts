@@ -105,6 +105,9 @@ function lines(list: Bar[], T: number, maxGap: number): Line[] {
  * `cmPerPx` the scale measured on the picture (two points a known distance apart), which wins over `widthM`;
  * `words` the text read from the picture (OCR), in image pixels, used to name the rooms and take their listed area.
  */
+/** More rooms than this out of a picture means it was not read as a floor plan. */
+const MAX_ROOMS = 60;
+
 export function traceImage(
   img: { gray: Uint8Array | Uint8ClampedArray; width: number; height: number },
   { widthM, cmPerPx, title = 'Plano importado', words = [] }: { widthM?: number; cmPerPx?: number; title?: string; words?: Word[] },
@@ -282,6 +285,8 @@ export function traceImage(
     startRoom: 0,
     furniture: [],
   });
+  // a clean drawing gives a handful of rooms; hundreds mean dimension lines, hatching or drawn furniture were read as walls
+  if (plan.rooms.length > MAX_ROOMS) throw new Error(`La imagen ha dado ${plan.rooms.length} estancias: tiene demasiado detalle (cotas, sombreados, muebles dibujados, baldosas…). Prueba con una imagen más limpia, recortada a los muros y con buen contraste.`);
   labelRooms(plan, words, (x, y) => [toCm(x, ox), toCm(y, oy)]);
   const first = plan.rooms[0];
   plan.defaultRoom = first.id;
